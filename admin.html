@@ -782,6 +782,8 @@
 @media (min-width:700px){.pol-adm-grid{grid-template-columns:repeat(4,1fr)}}
 .pol-adm-grid figure{margin:0;background:#fff;padding:6px 6px 0;border-radius:4px;box-shadow:0 2px 8px rgba(120,55,70,.2);border:1px solid #f3e6ec;min-width:0}
 .pol-adm-grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pol-adm-dl{display:block;text-align:center;font-size:.8rem;font-weight:700;color:var(--rosa-fuerte,#d6498f);padding:0 0 10px;text-decoration:underline}
+.pol-adm-grid a{display:block}
 .pol-adm-falta{aspect-ratio:1;display:grid;place-items:center;font-size:.75rem;color:#b16a91;background:#fdf1f6;text-align:center}
 .pol-adm-grid figcaption{padding:8px 2px 10px;font-size:.8rem;text-align:center;overflow-wrap:anywhere;font-style:italic}
 </style>
@@ -3716,16 +3718,20 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
   async function firmarPol(k) {
     return Promise.all((k.fotos || []).map(async f => { try { const { data } = await db.storage.from("polaroids").createSignedUrl(`${k.carpeta}/${f}`, 3600); return data ? data.signedUrl : ""; } catch (e) { return ""; } }));
   }
+  // enlace que baja la foto directo (sirve en celular, donde las descargas en cadena se bloquean)
+  async function firmarPolDl(k, nombre) {
+    return Promise.all((k.fotos || []).map(async (f, n) => { try { const { data } = await db.storage.from("polaroids").createSignedUrl(`${k.carpeta}/${f}`, 3600, { download: `${nombre}-${n + 1}.jpg` }); return data ? data.signedUrl : ""; } catch (e) { return ""; } }));
+  }
   async function pintarPol() {
     const box = $("#ped-pol"); if (!box) return;
     const L = ((ED && ED.extra) || {}).polaroids || [], tok = ++polTok;
     if (!L.length) { box.innerHTML = ""; return; }
     box.innerHTML = `<div class="extra-box"><b>📸 Polaroids</b><p class="ayuda" style="margin:6px 0 0">Cargando las fotos…</p></div>`;
-    const packs = await Promise.all(L.map(async k => ({ k, urls: await firmarPol(k) })));
+    const packs = await Promise.all(L.map(async k => ({ k, urls: await firmarPol(k), dls: await firmarPolDl(k, `pedido-${(ED && ED.numero) || "nuevo"}-polaroid`) })));
     if (tok !== polTok) return;
     box.innerHTML = `<div class="extra-box pol-adm"><b>📸 Polaroids</b>` + packs.map((pk, j) => `
       <div class="pol-adm-pack"><h4>Pack ${j + 1} · 4 fotos</h4>
-        <div class="pol-adm-grid">${pk.urls.map((u, n) => `<figure>${u ? `<img src="${esc(u)}" alt="Polaroid ${n + 1}" loading="lazy">` : `<div class="pol-adm-falta">No se pudo cargar</div>`}<figcaption>${esc((pk.k.textos || [])[n] || "—")}</figcaption></figure>`).join("")}</div>
+        <div class="pol-adm-grid">${pk.urls.map((u, n) => `<figure>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Polaroid ${n + 1}" decoding="async" onerror="this.outerHTML='<div class=&quot;pol-adm-falta&quot;>No se pudo mostrar.<br>Toca para abrir</div>'"></a>` : `<div class="pol-adm-falta">No se pudo cargar</div>`}<figcaption>${esc((pk.k.textos || [])[n] || "—")}</figcaption>${pk.dls[n] ? `<a class="pol-adm-dl" href="${esc(pk.dls[n])}">Descargar foto ${n + 1}</a>` : ""}</figure>`).join("")}</div>
         <button type="button" class="btn btn-sec btn-sm" data-pol-dl="${j}">⬇️ Descargar fotos</button>
       </div>`).join("") + `</div>`;
   }
