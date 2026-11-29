@@ -2193,7 +2193,9 @@ El universo Obakenu está organizado en familias, y cada personaje tiene su prop
     $("#menu").classList.remove("abierto");
     ({ catalogo: () => catalogo(arg), novedades: () => catalogo(null, null, "nuevos"), buscar: () => catalogo(null, decodeURIComponent(arg || "")), todo: () => catalogo(), producto: () => producto(arg), nosotros, contacto, ayuda: contacto, scoops, sellitos, "amigo-secreto": () => amigoSecreto(arg), sala: () => sala(arg) }[sec] || inicio)();
     cerrarBuscar();
-    window.scrollTo(0, 0);
+    // al cambiar de página el salto es instantáneo (sin deslizarse), y si vuelves de un producto aparece ya en tu lugar
+    const yv = window.__volverY || 0; window.__volverY = 0;
+    window.scrollTo({ top: yv, left: 0, behavior: "instant" });
   }
   { let ant = "", act = location.hash, yAS = 0, salida = null;
     window.__hashPrev = () => ant;
@@ -2203,7 +2205,7 @@ El universo Obakenu está organizado en familias, y cada personaje tiene su prop
       if (ant.startsWith("#/amigo-secreto") && !act.startsWith("#/amigo-secreto")) yAS = window.scrollY;
       // al entrar a un producto se guarda dónde ibas; al volver, la página regresa a ese lugar
       if (!ant.startsWith("#/producto") && !ant.startsWith("#/amigo-secreto") && act.startsWith("#/producto")) salida = { h: ant, y: window.scrollY };
-      if (salida && ant.startsWith("#/producto") && act === salida.h && salida.y > 0) { const y = salida.y; [0, 120, 400, 900, 1600].forEach(t => setTimeout(() => { if (location.hash === salida.h || location.hash === act) window.scrollTo(0, y); }, t + 30)); }
+      if (salida && ant.startsWith("#/producto") && act === salida.h && salida.y > 0) { const y = salida.y; window.__volverY = y; setTimeout(() => { if (location.hash === act && Math.abs(window.scrollY - y) > 8) window.scrollTo({ top: y, left: 0, behavior: "instant" }); }, 350); }
       if (act.startsWith("#/amigo-secreto") && ant.startsWith("#/producto") && yAS) { [150, 500, 1200].forEach(t => setTimeout(() => { if (location.hash.startsWith("#/amigo-secreto")) window.scrollTo(0, yAS); }, t)); }
     }); }
   window.addEventListener("hashchange", ruta);
