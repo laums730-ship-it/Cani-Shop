@@ -616,6 +616,8 @@
     const PS = PERS(), CS = CATEG().length ? CATEG() : CATS.filter(c => !PS.some(p => p.id === c.id));
     const selP = new Set(), selC = new Set();
     if (cat) (PS.some(p => p.id === cat) ? selP : selC).add(cat);
+    // al volver desde un producto, se conservan los filtros que tenías (personaje / tipo)
+    try { const st = JSON.parse(sessionStorage.getItem("cani-cat") || "null"); if (st && st.h === location.hash && /^#\/producto/.test(window.__hashPrev ? window.__hashPrev() : "")) { selP.clear(); selC.clear(); (st.p || []).forEach(x => selP.add(x)); (st.c || []).forEach(x => selC.add(x)); } } catch (e) {}
     let base = PRODS;
     if (modo === "nuevos") base = PRODS.filter(p => p.nuevo).concat(PRODS.filter(p => !p.nuevo));
     if (q) { const t = sinAcento(q).trim(); base = base.filter(p => sinAcento(p.nombre + " " + (p.descripcion || "") + " " + (p.variantes || []).map(v => v.nombre).join(" ")).includes(t)); }
@@ -650,6 +652,7 @@
       <div id="grilla-cat"></div></section>`;
     const pintar = () => {
       const l = filtrar(), hay = selP.size || selC.size;
+      try { sessionStorage.setItem("cani-cat", JSON.stringify({ h: location.hash, p: [...selP], c: [...selC] })); } catch (e) {}
       $("#cat-titulo").innerHTML = titulo();
       $("#cat-filtros").innerHTML = `
         ${PS.length ? `<div class="filtro-grupo"><span class="filtro-tit">Personaje</span><div class="filtros">${PS.map(c => chip(c, "p")).join("")}</div></div>` : ""}
@@ -2192,12 +2195,15 @@ El universo Obakenu está organizado en familias, y cada personaje tiene su prop
     cerrarBuscar();
     window.scrollTo(0, 0);
   }
-  { let ant = "", act = location.hash, yAS = 0;
+  { let ant = "", act = location.hash, yAS = 0, salida = null;
     window.__hashPrev = () => ant;
     window.addEventListener("hashchange", () => {
       ant = act; act = location.hash;
       if (!act.startsWith("#/amigo-secreto") && !act.startsWith("#/producto")) window.__asSalio = true;
       if (ant.startsWith("#/amigo-secreto") && !act.startsWith("#/amigo-secreto")) yAS = window.scrollY;
+      // al entrar a un producto se guarda dónde ibas; al volver, la página regresa a ese lugar
+      if (!ant.startsWith("#/producto") && !ant.startsWith("#/amigo-secreto") && act.startsWith("#/producto")) salida = { h: ant, y: window.scrollY };
+      if (salida && ant.startsWith("#/producto") && act === salida.h && salida.y > 0) { const y = salida.y; [0, 120, 400, 900, 1600].forEach(t => setTimeout(() => { if (location.hash === salida.h || location.hash === act) window.scrollTo(0, y); }, t + 30)); }
       if (act.startsWith("#/amigo-secreto") && ant.startsWith("#/producto") && yAS) { [150, 500, 1200].forEach(t => setTimeout(() => { if (location.hash.startsWith("#/amigo-secreto")) window.scrollTo(0, yAS); }, t)); }
     }); }
   window.addEventListener("hashchange", ruta);
