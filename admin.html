@@ -716,6 +716,48 @@
       .fechas .campo,.fechas input{min-width:0;max-width:100%;box-sizing:border-box}
       .fechas input[type=date]{width:100%;min-height:46px;text-align:left}
     }
+    /* ===== Pedido: secciones claras y cómodas ===== */
+    #f-ped .sep{display:none}
+    #f-ped .fila.fila-c{grid-template-columns:1fr 1fr!important;gap:10px}
+    #ped-extra:not(:empty){margin-bottom:14px}
+    #f-ped.ed-cuerpo{padding:14px 14px 20px}
+    .pb{background:#fff;border:2px solid var(--borde);border-radius:18px;padding:14px 14px 4px;margin-bottom:14px}
+    .pb.pb-tot{padding-bottom:14px}
+    .pb-t{font-family:var(--f-tit);font-size:1.02rem;color:var(--rosa-osc);margin:0 0 12px}
+    .pb .campo{margin-bottom:12px}
+    .pb .campo label{font-size:.8rem;font-weight:700;color:var(--gris)}
+    .pb input,.pb textarea,.pb select{font-size:16px}
+    .pb .estados{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+    .pb .estados span{display:block;text-align:center;padding:11px 6px;white-space:nowrap}
+    .pb .ayuda{font-size:.78rem;color:var(--gris);margin:8px 0 4px;line-height:1.4}
+    .pb .ayuda:empty{display:none}
+    .pb-det{margin:12px 0 10px;border-top:1px dashed var(--borde);padding-top:10px}
+    .pb-det summary{cursor:pointer;font-weight:800;font-size:.88rem;color:var(--rosa-osc);list-style:none;display:flex;align-items:center;gap:8px;padding:4px 0}
+    .pb-det summary::-webkit-details-marker{display:none}
+    .pb-det summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+    .pb-det[open] summary::before{transform:rotate(45deg)}
+    .pb-det summary span{font-weight:600;color:var(--gris)}
+    .pb-det .fechas{margin-top:8px}
+    .cli-buscar{position:relative;margin-bottom:12px;scroll-margin-top:12px}
+    .cli-buscar input{width:100%;border:2px solid var(--rosa-fuerte);border-radius:12px;padding:12px 13px;background:#fff}
+    .cli-res{margin-top:6px}
+    .cr-cab{padding:8px 12px;font-size:.76rem;font-weight:800;color:var(--gris);background:var(--rosa-claro);position:sticky;top:0;z-index:1}
+    .cr{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-bottom:1px solid var(--borde);padding:10px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+    .cr:last-child{border-bottom:0}
+    .cr:hover,.cr:active{background:var(--rosa-claro)}
+    .cr i{flex:none;width:38px;height:38px;border-radius:50%;background:var(--rosa);color:var(--rosa-osc);font-style:normal;font-weight:800;display:grid;place-items:center}
+    .cr span{flex:1;min-width:0;display:flex;flex-direction:column}
+    .cr b{font-size:.95rem;line-height:1.25;overflow-wrap:anywhere}
+    .cr small{color:var(--gris);font-weight:700;font-size:.8rem}
+    .cr mark{background:#fdd3e6;color:inherit;border-radius:4px;padding:0 1px}
+    .cr-vacio{padding:14px;color:var(--gris);font-weight:700;font-size:.88rem}
+    @media (max-width:640px){ #f-ped.ed-cuerpo{padding:12px 10px 20px} .pb{padding:12px 12px 2px;border-radius:16px} .totales{max-width:none}
+      .ed-pie.ped-pie{gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+      .ed-pie.ped-pie .btn{padding:10px 14px}
+      .ed-pie.ped-pie .btn:first-child{flex:1 1 0;order:1}
+      .ed-pie.ped-pie #ped-wa,.ed-pie.ped-pie #ped-borrar{order:1;flex:0 0 48px}
+      .ed-pie.ped-pie #ped-as,.ed-pie.ped-pie #ped-nota{order:2;flex:1 1 0}
+      .ed-pie.ped-pie #ped-as{order:3} }
     .bloqueado .pit input,.bloqueado .pit select,.bloqueado .pit .q,.bloqueado .agregar-prod{pointer-events:none;opacity:.6}
     @media (max-width:640px){ .pit .nums{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .pr-vars{padding-left:4px} .ped-card{grid-template-columns:1fr} .ped-card .der{text-align:left} }
 
@@ -1369,7 +1411,8 @@
 <aside class="editor editor-ancho" id="ped" hidden>
   <div class="ed-cab"><h2 id="ped-titulo">Pedido</h2><button class="x" id="ped-cerrar" aria-label="Cerrar">✕</button></div>
   <form class="ed-cuerpo" id="f-ped" autocomplete="off">
-    <div class="campo"><label>Estado</label>
+    <section class="pb">
+      <h3 class="pb-t">Estado del pedido</h3>
       <div class="estados" id="ped-estados">
         <label><input type="radio" name="estado" value="nuevo"><span>🆕 Nuevo</span></label>
         <label><input type="radio" name="estado" value="confirmado"><span>✅ Confirmado</span></label>
@@ -1379,34 +1422,40 @@
       </div>
       <p class="ayuda" id="ped-stock-info"></p>
       <label class="check" id="ped-sinstock-fila" hidden><input type="checkbox" id="ped-sinstock"> No descontar stock (solo registrar la venta)</label>
-    </div>
-    <div class="campo" id="ped-fechas-caja">
+      <details class="pb-det" id="ped-fechas-caja">
+      <summary>Fechas <span id="ped-fechas-res"></span></summary>
       <div class="fechas">
         <div class="campo"><label>Fecha del pedido</label><input type="date" name="fecha_pedido"></div>
         <div class="campo" id="cf-pago"><label>Fecha de pago</label><input type="date" name="fecha_pago"></div>
         <div class="campo" id="cf-ent"><label>Fecha de entrega</label><input type="date" name="fecha_entrega"></div>
       </div>
       <p class="ayuda">Cámbialas para registrar un pedido de otro día. Si dejas pago o entrega vacías, se usa la fecha de hoy al guardar.</p>
-    </div>
+      </details>
+    </section>
 
-    <div class="campo"><label>👤 Cliente registrado</label><input id="ped-cli" list="ped-clis" placeholder="Busca por nombre o teléfono…"><datalist id="ped-clis"></datalist></div>
-    <div class="fila">
-      <div class="campo"><label>Cliente</label><input name="cliente"></div>
+    <section class="pb">
+    <h3 class="pb-t">Cliente</h3>
+    <div class="cli-buscar">
+      <input id="ped-cli" type="search" autocomplete="off" placeholder="Buscar cliente: nombre o teléfono">
+      <div id="ped-cli-res" class="ped-res cli-res" hidden></div>
+    </div>
+    <div class="campo"><label>Nombre del cliente</label><input name="cliente"></div>
+    <div class="fila fila-c">
       <div class="campo"><label>Teléfono</label><input name="telefono" inputmode="tel"></div>
-    </div>
-    <div class="fila">
       <div class="campo"><label>Ciudad</label><input name="ciudad"></div>
-      <div class="campo"><label>Entrega</label><input name="entrega" list="ped-entregas"><datalist id="ped-entregas"></datalist></div>
     </div>
+    <div class="campo"><label>Entrega</label><input name="entrega" list="ped-entregas" placeholder="Ej: Envío miércoles, recojo en tienda…"><datalist id="ped-entregas"></datalist></div>
     <div class="campo"><label>Dirección</label><input name="direccion"></div>
     <a class="btn btn-sec btn-sm" id="ped-mapa" target="_blank" rel="noopener" style="align-self:flex-start;margin:-6px 0 10px" hidden>📍 Abrir en Google Maps</a>
     <div class="campo"><label>Nota</label><textarea name="nota" rows="2"></textarea></div>
     <div class="carta-fila" id="ped-carta-fila" hidden><b>💌 Este pedido trae carta de amigo secreto</b><label><input type="checkbox" id="ped-carta-ok"> Ya la imprimí</label></div>
+    </section>
 
     <div id="ped-extra"></div>
     <div id="ped-pol"></div>
-    <div class="sep"></div>
-    <div class="campo"><label>Productos</label>
+    <section class="pb">
+    <h3 class="pb-t">Productos</h3>
+    <div class="campo">
       <div class="agregar-prod">
         <input id="ped-add" type="search" autocomplete="off" placeholder="🔍 Buscar producto para agregar… (ej: obakenu goma)">
         <div id="ped-res" class="ped-res" hidden></div>
@@ -1418,8 +1467,10 @@
       <label>📦 Empaque usado <small style="font-weight:600;color:var(--gris)">(solo tú lo ves)</small></label>
       <div id="ped-emp"></div>
     </div>
+    </section>
 
-    <div class="sep"></div>
+    <section class="pb pb-tot">
+    <h3 class="pb-t">Cobro</h3>
     <div class="totales">
       <div><span>Subtotal</span><b id="pt-sub"></b></div>
       <div><span>Descuentos</span><b id="pt-desc"></b></div>
@@ -1429,6 +1480,7 @@
       <div id="pt-medio-fila"><span>Medio de pago</span><select name="medio_pago"><option>QR</option><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></div>
       <div><span>Saldo</span><b id="pt-saldo"></b></div>
     </div>
+    </section>
     <div class="ped-sel" id="ped-sel" hidden></div>
     <div class="ped-gan" id="ped-gan" hidden>
       <h4>Ganancia de este pedido (solo tú la ves)</h4>
@@ -2759,11 +2811,17 @@
 
   // Editor
   const FP = $("#f-ped");
+  function resFechas() {
+    const f = n => { const v = FP[n].value; return v ? v.split("-").reverse().join("/") : ""; };
+    const r = [["pedido", "fecha_pedido"], ["pago", "fecha_pago"], ["entrega", "fecha_entrega"]].map(([t, n]) => f(n) ? `${t} ${f(n)}` : "").filter(Boolean).join(" · ");
+    $("#ped-fechas-res").textContent = r ? "· " + r : "";
+  }
+  ["fecha_pedido", "fecha_pago", "fecha_entrega"].forEach(n => FP[n].addEventListener("change", resFechas));
   function abrirPedido(p) {
     ED = p ? JSON.parse(JSON.stringify(p)) : { numero: null, estado: "nuevo", origen: "manual", items: [], envio: 0, pagado: 0, creado: new Date().toISOString(), stock_descontado: false,
       cliente: "", telefono: "", ciudad: "", direccion: "", entrega: "", nota: "" };
     $("#ped-titulo").textContent = ED.numero ? `Pedido #${ED.numero}` : "Nuevo pedido";
-    $("#ped-cli").value = "";
+    $("#ped-cli").value = ""; $("#ped-cli-res").hidden = true;
     ["cliente", "telefono", "ciudad", "direccion", "entrega", "nota"].forEach(k => FP[k].value = ED[k] || "");
     FP.envio.value = num(ED.envio); FP.pagado.value = num(ED.pagado);
     FP.medio_pago.value = ED.medio_pago || "QR"; $("#pt-medio-fila").hidden = !TX_COLS;
@@ -2772,7 +2830,7 @@
     $("#ped-add").value = ""; $("#ped-res").hidden = true;
     $("#ped-borrar").hidden = !ED.numero;
     FP.fecha_pedido.value = ymd(ED.creado); FP.fecha_pedido.dataset.prev = FP.fecha_pedido.value;
-    FP.fecha_pago.value = ymd(ED.pagado_en); FP.fecha_entrega.value = ymd(ED.entregado_en);
+    FP.fecha_pago.value = ymd(ED.pagado_en); FP.fecha_entrega.value = ymd(ED.entregado_en); resFechas();
     $("#ped-sinstock").checked = !!(ED.extra || {}).sin_stock && !ED.stock_descontado;
     ajustarEstado();
     if (!p && EMP) { const d = EMP.filter(e => e.defecto); if (d.length) { ED.extra = ED.extra || {}; ED.extra.empaques = d.map(e => ({ id: e.id, nombre: e.nombre, cant: 1, costo: e.costo })); } }
@@ -3347,7 +3405,6 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
     const { data, error } = await db.from("clientes").select("*").order("nombre");
     if (error) { $("#cli-falta").hidden = false; CLIS = []; return; }
     $("#cli-falta").hidden = true; CLIS = data || [];
-    $("#ped-clis").innerHTML = CLIS.map(c => `<option value="${esc(c.nombre || "Sin nombre")} · ${esc(c.telefono)}">`).join("");
     if (!$("#t-clientes").hidden) pintarClientes();
   }
   const pedsDe = c => PEDS.filter(p => c.tel_norm && telWa(p.telefono) === c.tel_norm);
@@ -3409,10 +3466,33 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
     $("#ped-cli").value = "";
     pintarSelPed();
   }
-  $("#ped-cli").addEventListener("change", e => {
-    const v = e.target.value, c = CLIS.find(c => `${c.nombre || "Sin nombre"} · ${c.telefono}` === v);
-    if (c) { llenarCliente(c); toast(`Cliente: ${c.nombre}`); }
+  // Buscador de clientes: lista grande y cómoda (nombre, teléfono y ciudad), con lo que escribes resaltado
+  function resaltar(txt, q) {
+    const t = String(txt || ""), i = sinTilde(t.toLowerCase()).indexOf(q);
+    return i < 0 || !q ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length));
+  }
+  function pintarCliRes() {
+    const box = $("#ped-cli-res"), q = sinTilde($("#ped-cli").value.trim().toLowerCase());
+    if (!q) { box.hidden = true; return; }
+    const dig = q.replace(/\D/g, "");
+    let l = CLIS.map((c, i) => ({ c, i })).filter(({ c }) => sinTilde(`${c.nombre || ""} ${c.telefono || ""} ${c.ciudad || ""}`.toLowerCase()).includes(q) || (dig.length >= 3 && String(c.telefono || "").replace(/\D/g, "").includes(dig)));
+    const emp = x => sinTilde((x.c.nombre || "").toLowerCase()).startsWith(q) ? 0 : 1;
+    l.sort((a, b) => emp(a) - emp(b) || String(a.c.nombre || "").localeCompare(String(b.c.nombre || "")));
+    const tot = l.length; l = l.slice(0, 50);
+    box.innerHTML = tot ? `<div class="cr-cab">${tot} cliente${tot === 1 ? "" : "s"}${tot > 50 ? " · escribe más para afinar" : ""}</div>` + l.map(({ c, i }) =>
+      `<button type="button" class="cr" data-ci="${i}"><i>${esc((c.nombre || "?").trim().charAt(0).toUpperCase())}</i><span><b>${resaltar(c.nombre || "Sin nombre", q)}</b><small>${resaltar(c.telefono || "sin teléfono", q)}${c.ciudad ? " · " + esc(c.ciudad) : ""}</small></span></button>`).join("")
+      : `<div class="cr-vacio">No hay ningún cliente así. Escribe sus datos abajo y se guardará con el pedido.</div>`;
+    box.hidden = false;
+  }
+  $("#ped-cli").addEventListener("input", pintarCliRes);
+  $("#ped-cli").addEventListener("focus", () => { pintarCliRes(); const b = $(".cli-buscar"); if (b && innerWidth < 700) setTimeout(() => b.scrollIntoView({ block: "start", behavior: "smooth" }), 250); });
+  $("#ped-cli").addEventListener("keydown", e => { if (e.key === "Escape") $("#ped-cli-res").hidden = true; });
+  $("#ped-cli-res").addEventListener("click", e => {
+    const b = e.target.closest("[data-ci]"); if (!b) return;
+    const c = CLIS[+b.dataset.ci]; if (!c) return;
+    llenarCliente(c); $("#ped-cli-res").hidden = true; toast(`Cliente: ${c.nombre}`);
   });
+  document.addEventListener("click", e => { if (!e.target.closest(".cli-buscar")) { const r = $("#ped-cli-res"); if (r) r.hidden = true; } });
 
   // ---------- Sellitos en el pedido ----------
   const RX_VALE = /vale sellitos/i;
