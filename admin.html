@@ -3756,18 +3756,17 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
     const e = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carta de amigo secreto</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Comfortaa:wght@700&family=Caveat:wght@500;600&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Comfortaa:wght@700&family=Sue+Ellen+Francisco&display=block" rel="stylesheet">
 <style>@page{size:A4 portrait;margin:0}html,body{margin:0;color:#783746}
 .h{position:relative;width:150mm;height:100mm;margin:0 auto;overflow:hidden;background:#fef2f9;page-break-after:always;box-sizing:border-box}
 .h>img.f{position:absolute;inset:0;width:100%;height:100%;display:block}
-.msg,.para,.de{letter-spacing:0}
-.msg{position:absolute;left:5.6%;width:44%;top:30.9%;height:39.1%;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Caveat,cursive;font-weight:600;font-size:7.6mm;line-height:7.71mm;color:#783746;padding-top:.6mm;box-sizing:border-box}
-.para,.de{position:absolute;font-family:Caveat,cursive;font-weight:600;color:#c8213c;white-space:nowrap;overflow:visible;line-height:1;text-overflow:clip;display:flex;align-items:flex-end;box-sizing:border-box;padding-bottom:.4mm}
-.para{left:65.6%;width:30.6%;top:61.5%;height:8.2%;font-size:8.6mm}
-.de{left:22.4%;width:27.5%;top:79.6%;height:6.6%;font-size:8mm}
+.msg{position:absolute;left:5.6%;width:44%;top:30.9%;height:39.1%;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font-family:'Sue Ellen Francisco',cursive;font-weight:400;font-size:8.6mm;line-height:7.71mm;color:#783746;padding-top:.6mm;box-sizing:border-box}
+.para,.de{position:absolute;font-family:'Sue Ellen Francisco',cursive;font-weight:400;color:#c8213c;white-space:nowrap;overflow:visible;line-height:1;text-overflow:clip;display:flex;align-items:flex-end;box-sizing:border-box;padding-bottom:.4mm}
+.para{left:65.6%;width:30.6%;top:61.5%;height:8.2%;font-size:9.4mm}
+.de{left:22.4%;width:27.5%;top:79.6%;height:6.6%;font-size:8.6mm}
 .et{position:absolute;width:62mm;height:62mm;border-radius:50%;background:#fce3ee;border:1mm solid #c8213c;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:6mm;top:19mm}
 .et b{font-family:Fredoka,sans-serif;font-size:5.6mm;line-height:1.1}
-.et span{font-family:Caveat,cursive;font-weight:600;font-size:9mm;margin:1.5mm 0;color:#c8213c}
+.et span{font-family:'Sue Ellen Francisco',cursive;font-weight:400;font-size:10mm;margin:1.5mm 0;color:#c8213c}
 .et small{font-family:Comfortaa,sans-serif;font-size:3mm}
 .et img{width:9mm;margin-bottom:1mm}
 .corte{position:absolute;left:0;right:0;top:5mm;text-align:center;font:3mm Comfortaa,sans-serif;color:#b4708a;margin:0}
@@ -3780,31 +3779,41 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
 .barra button.p{background:#fd95c8;flex:1 1 100%}.barra button:disabled{opacity:.6}}
 @media print{.barra{display:none!important}}</style></head>
 <body>
-<div class="pag"><div class="h"><img class="f" src="${fondo}" alt="">
-  <div class="msg" id="msg">${e(a.msg || "¡Feliz Navidad! Espero que este regalito te saque una sonrisa.")}</div>
-  <div class="para" id="para">${e(a.para || "ti")}</div>
-  <div class="de" id="de">${e(a.firma || "tu amigo secreto")}</div>
-</div></div>
+<div class="pag"><div class="h"><img class="f" id="cartaimg" alt=""></div></div>
 <div class="barra"><button class="p" id="b-pdf" type="button">Descargar PDF</button><button id="b-comp" type="button" hidden>Compartir</button><button id="b-imp" type="button">Imprimir</button></div>
 <script>
-document.fonts.ready.then(()=>{
-const t=document.getElementById("msg");let k=1;
-while(t.scrollHeight>t.clientHeight+1&&k>.3){k-=.05;t.style.fontSize="calc(7.6mm*"+k+")";if(k<.62)t.style.lineHeight="3.85mm";}
-["para","de"].forEach(id=>{const n=document.getElementById(id);let q=1;while(n.scrollWidth>n.clientWidth+1&&q>.4){q-=.05;n.style.fontSize="calc("+getComputedStyle(n).fontSize+" * .95)";}});
-const movil=matchMedia("(pointer:coarse)").matches||Math.min(innerWidth,screen.width||innerWidth)<700;
+const D=${JSON.stringify({msg:a.msg||"¡Feliz Navidad! Espero que este regalito te saque una sonrisa.",para:a.para||"ti",de:a.firma||"tu amigo secreto",fondo:fondo})};
+const FF='"Sue Ellen Francisco",cursive',PX=12,W=150*PX,H=100*PX;
+function partir(g,txt,ancho){const out=[];String(txt).split("\\n").forEach(par=>{let ln="";par.split(/\\s+/).filter((x,i,ar)=>x||ar.length==1).forEach(w=>{while(g.measureText(w).width>ancho&&w.length>1){let n=w.length-1;while(n>1&&g.measureText(w.slice(0,n)).width>ancho)n--;if(ln){out.push(ln);ln="";}out.push(w.slice(0,n));w=w.slice(n);}const t=ln?ln+" "+w:w;if(g.measureText(t).width>ancho&&ln){out.push(ln);ln=w;}else ln=t;});out.push(ln);});return out;}
+async function dibujar(){
+  await Promise.all(["80px "+FF.split(",")[0]].map(f=>document.fonts.load(f,D.msg+D.para+D.de)));await document.fonts.ready;
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=D.fondo;});
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.fillStyle="#fef2f9";g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H);
+  g.textBaseline="alphabetic";g.textAlign="left";
+  const base=(top,lh,a,d)=>top+(lh-(a+d))/2+a;
+  // mensaje
+  const bx=.056*W,bw=.44*W,by=.309*H+.6*PX,bh=.391*H-.6*PX;let k=1,lh=7.71*PX,ls;
+  const med=()=>{g.font=(8.6*PX*k)+"px "+FF;ls=partir(g,D.msg,bw);};
+  med();while(ls.length*lh>bh+1&&k>.3){k-=.05;if(k<.62)lh=3.85*PX;med();}
+  const m=g.measureText("Hg"),a1=m.fontBoundingBoxAscent||8.6*PX*k*.8,d1=m.fontBoundingBoxDescent||8.6*PX*k*.2;
+  g.fillStyle="#783746";ls.forEach((l,n)=>g.fillText(l,bx,base(by+n*lh,lh,a1,d1)));
+  // para y de (una línea, pegadas abajo de su caja)
+  const una=(txt,x,w,top,h,mm,col)=>{let fs=mm*PX;g.font=fs+"px "+FF;while(g.measureText(txt).width>w&&fs>mm*PX*.4){fs*=.95;g.font=fs+"px "+FF;}
+    const q=g.measureText("Hg"),a=q.fontBoundingBoxAscent||fs*.8,d=q.fontBoundingBoxDescent||fs*.2,bot=top+h-.4*PX;g.fillStyle=col;g.fillText(txt,x,base(bot-fs,fs,a,d));};
+  una(D.para,.656*W,.306*W,.615*H,.082*H,9.4,"#c8213c");
+  una(D.de,.224*W,.275*W,.796*H,.066*H,8.6,"#c8213c");
+  return cv;
+}
+let CV=null;
+const cargado=dibujar().then(cv=>{CV=cv;document.getElementById("cartaimg").src=cv.toDataURL("image/png");}).catch(e=>{console.warn(e);});
+cargado.then(()=>{const movil=matchMedia("(pointer:coarse)").matches||Math.min(innerWidth,screen.width||innerWidth)<700;
 const hojas=[...document.querySelectorAll(".pag")];
 const ancho=Math.min(innerWidth,screen.width||innerWidth);if(ancho<700){const z=Math.min(1,(ancho-24)/hojas[0].offsetWidth);hojas.forEach(h=>h.style.zoom=z);}
 const nombre="Carta-amigo-secreto-"+(${JSON.stringify(String(a.para||"").replace(/[^\wáéíóúñ ]+/gi,"").trim().replace(/\s+/g,"-"))}||"carta");
 async function hacerPDF(){
-  await document.fonts.ready;
-  const caja=document.createElement("div");caja.style.cssText="position:fixed;left:-10000px;top:0";document.body.appendChild(caja);
+  await cargado;if(!CV)throw new Error("sin carta");
   const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
-  try{for(let i=0;i<hojas.length;i++){
-    const c=hojas[i].querySelector(".h").cloneNode(true);c.style.zoom="1";c.style.position="relative";c.style.left="0";c.style.top="0";c.style.margin="0";c.style.boxShadow="none";caja.innerHTML="";caja.appendChild(c);
-    const cv=await html2canvas(c,{scale:3,useCORS:true,backgroundColor:"#ffffff"});
-    if(i)pdf.addPage("a4","portrait");
-    pdf.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",30,20,150,100);
-  }}finally{caja.remove();}
+  pdf.addImage(CV.toDataURL("image/jpeg",.95),"JPEG",30,20,150,100);
   return pdf;
 }
 const bp=document.getElementById("b-pdf"),bc=document.getElementById("b-comp"),bi=document.getElementById("b-imp");
