@@ -709,8 +709,11 @@
       <div class="pdx-fotos" id="pdx-fotos"></div>
       <aside class="pdx-pan" id="pdx-pan"></aside>
     </section>`;
+    let visor = null;   // en compu: foto grande del modelo que tocó la clienta
+    const compu = () => matchMedia("(min-width:821px)").matches;
     const pintarFotos = () => {
       const f = fotos();
+      if (visor && compu()) { $("#pdx-fotos").innerHTML = `<div class="pdx-visor"><img src="${esc(visor)}" alt=""><button type="button" class="pdx-todas" data-todas="1">Ver todas las fotos</button></div>`; return; }
       document.querySelector(".pdx").classList.toggle("una-foto", f.length === 1);
       $("#pdx-fotos").innerHTML = `<div class="pdx-pista" id="pdx-pista">${f.map((u, k) => `<div class="pdx-ph"><img src="${esc(u)}" alt="${k ? "" : esc(sinEmoji(p.nombre))}" ${k > 1 ? 'loading="lazy"' : ""}></div>`).join("")}</div>
         ${f.length > 1 ? `<div class="pdx-puntos">${f.map((_, k) => `<i class="${k ? "" : "on"}"></i>`).join("")}</div>` : ""}`;
@@ -789,6 +792,7 @@
     app.onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.vid !== undefined) { abrirVideo(PV, +b.dataset.vid, CTXP); return; }
+      if (b.dataset.todas) { visor = null; pintarFotos(); return; }
       if (b.id === "pdx-mas") { abierto = !abierto; pintarPan(); }
       else if (b.dataset.var) {
         const nom = b.dataset.var, mas = e.target.closest("[data-menos]"); if (!mas) ult = nom;
@@ -802,7 +806,8 @@
         falta = false; pintarPan();
         // al elegir un modelo, la galería se desplaza (solo de lado) a la foto de ese modelo; la página no se mueve
         const v = (p.variantes || []).find(x => x.nombre === nom), k = v && v.imagen ? base.indexOf(v.imagen) : -1, pista = $("#pdx-pista"), ph = k >= 0 && pista ? pista.querySelectorAll(".pdx-ph")[k] : null;
-        if (ph) pista.scrollTo({ left: ph.offsetLeft - pista.offsetLeft, behavior: "smooth" });
+        if (v && v.imagen && compu()) { visor = v.imagen; pintarFotos(); }
+        else if (ph) pista.scrollTo({ left: ph.offsetLeft - pista.offsetLeft, behavior: "smooth" });
       }
       else if (b.dataset.paq) { const n = +b.dataset.paq, mx = maxCant(); if (n > mx) toast(`Solo quedan ${mx} en total`); cant = Math.max(1, Math.min(mx, n)); pintarPan(); }
       else if (b.dataset.c) { cant = Math.min(maxCant(), Math.max(1, cant + +b.dataset.c)); pintarPan(); }
