@@ -1032,9 +1032,9 @@
       </section>
       <form id="sc-form" class="sc-form" novalidate>
         <section class="sc-paso scp-info-paso"><div class="sc-num">0</div><div class="sc-cont">
-          <div class="scp-info scp-cuchara">
-            <img class="scp-cuchara-img" src="cuchara-scoops.webp" alt="Cani Scoops: letras de gelatina brillante sobre una cuchara con leche" width="800" height="999" fetchpriority="high">
-            <h2>¿De qué trata?</h2>
+          <div class="scp-info scp-cuchara scp-garra">
+            <div class="gar-tit"><span class="gar-t1">Cani Scoops</span><span class="gar-t2">¿de qué trata?</span></div>
+            <div class="gar-mov"><div class="gar-bal"><i class="gar-cable" aria-hidden="true"></i><img class="gar-img" src="garra-scoops.webp" alt="Una garra de máquina de peluches sostiene un neceser kawaii" width="560" height="714" fetchpriority="high"></div></div>
             <p>Sacamos piedritas de nuestra taza al azar, y cada piedrita que sale es un producto sorpresa que va directo a tu caja.</p>
           </div>
         </div></section>

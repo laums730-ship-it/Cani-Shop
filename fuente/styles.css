@@ -2891,3 +2891,17 @@ body.en-asw .sl-pag.sl-ancha{max-width:1300px;padding:0 24px}
 .pdx-visor{position:sticky;top:96px;border-radius:28px;overflow:hidden;background:var(--rosa);aspect-ratio:1;max-height:calc(100vh - 116px);margin:0 auto}
 .pdx-visor img{width:100%;height:100%;object-fit:cover;display:block}
 .pdx-todas{position:absolute;left:14px;bottom:14px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#783746;font:inherit;font-weight:700;font-size:.8rem;padding:8px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+
+/* Portada de Scoops: garra de máquina que cuelga y se mueve */
+.scp-garra{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(165deg,#fbdcf3 0%,#efc9f6 55%,#d8b0f7 100%);padding:0 18px 24px;min-height:min(580px,calc(100dvh - 240px));display:flex;flex-direction:column;align-items:center;text-align:center;gap:0}
+.gar-tit{position:relative;z-index:3;margin-top:32px;display:flex;flex-direction:column;align-items:center}
+.gar-t1{background:#fff;color:var(--cafe);font-family:var(--f-tit);font-weight:700;font-size:clamp(1.9rem,8.4vw,2.6rem);line-height:1.1;padding:4px 18px 6px;border-radius:12px}
+.gar-t2{margin-top:-3px;background:var(--cafe);color:#fff;font-family:var(--f-tit);font-size:1.15rem;padding:6px 22px 7px;border-radius:999px}
+.gar-mov{position:relative;z-index:1;width:min(250px,66%,calc((100dvh - 430px)*.78));min-width:150px;margin:-10px 0 30px;animation:gar-baja 4.4s ease-in-out infinite}
+.gar-bal{position:relative;transform-origin:50% -420px;animation:gar-sway 3.2s ease-in-out infinite}
+.gar-img{display:block;width:100%;height:auto;position:relative}
+.gar-cable{position:absolute;left:50.2%;transform:translateX(-50%);width:7.5%;bottom:calc(100% - 1px);height:700px;background:url(garra-cable.webp) repeat-y 0 100%/100% auto}
+.scp-garra p{margin:auto 0 0;padding-top:14px;max-width:34ch}
+@keyframes gar-baja{0%,100%{transform:translateY(0)}38%,58%{transform:translateY(26px)}}
+@keyframes gar-sway{0%,100%{transform:rotate(-1.8deg)}50%{transform:rotate(1.8deg)}}
+@media (prefers-reduced-motion:reduce){.gar-mov,.gar-bal{animation:none}}
