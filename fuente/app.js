@@ -686,6 +686,7 @@
     const p = PRODS.find(x => x.id === id);
     if (!p) return catalogo();
     let cant = 1, vari = null, abierto = false;
+    let ult = null;
     const PK = tieneVar(p) && paqDe(p).length > 0, sel = {};   // PK: con precio por paquete se eligen varios modelos (mezclados o repetidos)
     const selTot = () => Object.values(sel).reduce((a, n) => a + n, 0);
     const maxCant = () => PK ? Math.min(99, p.variantes.reduce((a, v) => a + (disp(v.stock) ? maxDe(p, v.nombre) : 0), 0)) : maxDe(p, vari);
@@ -737,8 +738,9 @@
           <div class="pdx-det" ${abierto ? "" : "hidden"}>${resto.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : ""}
         <div class="pdx-precio">${bs(p.precio)}</div>
         ${paqDe(p).length ? `<div class="pdx-paq"><div class="pdx-etq">Elige tu precio</div><div class="pdx-paq-fila">${[{ cant: 1, precio: p.precio }, ...paqDe(p)].map(t => `<button type="button" class="pdx-paqb ${cant === t.cant ? "on" : ""}" data-paq="${t.cant}"><b>${t.cant} ${t.cant === 1 ? "unidad" : "unid."}</b><span>${bs(t.precio)}</span>${t.cant > 1 && t.precio < p.precio * t.cant ? `<i>ahorras ${bs(p.precio * t.cant - t.precio)}</i>` : ""}</button>`).join("")}</div>
-          <small class="pdx-paq-tot">Tu total: <b>${bs(costoPaq(p, cant))}</b>${cant > 1 ? ` por ${cant} unidades` : ""}. Elige los modelos que quieras: distintos o repetidos.</small></div>` : ""}
+          <small class="pdx-paq-tot">Tu total: <b>${bs(costoPaq(p, cant))}</b>${cant > 1 ? ` por ${cant} unidades` : ""}.</small></div>` : ""}
         ${tieneVar(p) ? `<div class="pdx-etq">${PK ? `Tus modelos: <b>${selTot()} de ${cant}</b>${cant > 1 ? " · toca varias veces para repetir" : ""}` : `Modelo: <b>${esc(vari || "elige uno")}</b>`}</div>
+          ${(() => { const nm = PK ? (sel[ult] ? ult : Object.keys(sel)[Object.keys(sel).length - 1]) : vari, vv = nm && p.variantes.find(x => x.nombre === nm); return vv ? `<div class="pdx-vista"><img src="${esc(vv.imagen || foto(p))}" alt=""><div><b>${esc(vv.nombre)}</b>${PK && sel[nm] > 1 ? `<small>×${sel[nm]}</small>` : ""}</div></div>` : ""; })()}
           <div class="pdx-mods ${falta ? "falta" : ""}" id="pdx-mods">${p.variantes.map(v => { const q = PK ? (sel[v.nombre] || 0) : 0; return `<button type="button" class="pdx-mod ${PK ? (q ? "on" : "") : (v.nombre === vari ? "on" : "")}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}${q ? ` <em class="pdx-q">×${q}</em><span class="pdx-menos" data-menos="${esc(v.nombre)}" role="button" aria-label="Quitar uno">−</span>` : ""}</button>`; }).join("")}</div>` : ""}
         ${dispo ? `<div class="pdx-fila">
             <div class="pdx-cant"><button type="button" data-c="-1" aria-label="Menos">−</button><span>${cant}</span><button type="button" data-c="1" aria-label="Más">+</button></div>
@@ -747,7 +749,7 @@
           : `<button type="button" class="pdx-btn" disabled>Agotado</button>`}
         <small class="pdx-nota">Envíos a toda Bolivia. El costo del envío y el pago con QR los coordinamos contigo por WhatsApp al finalizar tu pedido.</small>
         ${PV.length ? `<div class="pdx-vids marcas-fila">${circulosVideo(PV)}</div>` : ""}`;
-      pan.scrollTop = yPan; if (window.scrollY !== yPag) window.scrollTo({ top: yPag, behavior: "instant" });
+      pan.classList.toggle("pk", PK); pan.scrollTop = yPan; if (window.scrollY !== yPag) window.scrollTo({ top: yPag, behavior: "instant" });
       const bb = $("#pdx-b-add"), bv = $("#pdx-b-var"); if (bb) bb.textContent = textoBtn(); if (bv) bv.textContent = textoVar();
     };
     pintarFotos(); pintarPan(); window.scrollTo(0, 0);
@@ -789,7 +791,7 @@
       if (b.dataset.vid !== undefined) { abrirVideo(PV, +b.dataset.vid, CTXP); return; }
       if (b.id === "pdx-mas") { abierto = !abierto; pintarPan(); }
       else if (b.dataset.var) {
-        const nom = b.dataset.var, mas = e.target.closest("[data-menos]");
+        const nom = b.dataset.var, mas = e.target.closest("[data-menos]"); if (!mas) ult = nom;
         if (PK) {
           if (mas) { sel[nom] = (sel[nom] || 0) - 1; if (sel[nom] <= 0) delete sel[nom]; falta = false; pintarPan(); return; }
           if (cant === 1) { for (const k in sel) delete sel[k]; sel[nom] = 1; }
