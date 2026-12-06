@@ -1519,6 +1519,7 @@
     <div class="campo"><label>Nombre del producto *</label><input name="nombre" required placeholder="Ej: Stickers Kuromi"></div>
     <div class="fila">
       <div class="campo"><label>Precio (Bs) *</label><input name="precio" type="number" min="0" step="0.5" required placeholder="12"></div>
+      <div class="campo"><label>Precios especiales por cantidad (opcional)</label><input name="paquetes" maxlength="120" placeholder="Ej: 3=55, 5=85, 10=160"><p class="ayuda">Cantidad = precio total. La clienta los elige en la página del producto y en el carrito se cobra siempre la opción más barata. Déjalo vacío si no hay.</p></div>
       <div class="campo"><label>Orden</label><input name="orden" type="number" step="1" placeholder="0"><p class="ayuda">Número más bajo = aparece primero</p></div>
     </div>
     <div class="fila">
@@ -1809,6 +1810,7 @@
     F.orden.value = p?.orden ?? 0;
     F.descripcion.value = p?.descripcion || "";
     F.frase.value = p?.frase || "";
+    F.paquetes.value = (Array.isArray(p?.paquetes) ? p.paquetes : []).map(t => t.cant + "=" + t.precio).join(", ");
     pvids = (p && Array.isArray(p.videos) ? p.videos : []).map(v => ({ ...v })); pintarPVids();
     $("#campo-videos").hidden = !TIENE_VIDEOS(); $("#aviso-videos").hidden = TIENE_VIDEOS();
     $("#campo-frase").hidden = !TIENE_FRASE();
@@ -1980,6 +1982,7 @@
       orden: parseInt(F.orden.value) || 0,
       descripcion: F.descripcion.value.trim(),
       ...(TIENE_VIDEOS() ? { videos: pvids.filter(v => v.video || (v.url || "").trim()).map(v => ({ titulo: (v.titulo || "").trim(), url: (v.url || "").trim(), video: v.video || "", imagen: v.imagen || "" })) } : {}),
+      ...(PRODS.some(p => p && Object.prototype.hasOwnProperty.call(p, "paquetes")) ? { paquetes: F.paquetes.value.split(/[,;\n]+/).map(x => x.split(/[=:]/).map(n => parseFloat(String(n).replace(",", ".")))).filter(([c, pr]) => c >= 2 && pr > 0).map(([c, pr]) => ({ cant: Math.floor(c), precio: pr })) } : {}),
       ...(TIENE_FRASE() ? { frase: F.frase.value.replace(/,/g, " ✦ ").replace(/\s+/g, " ").trim() } : {}),
       nuevo: F.nuevo.checked, activo: F.activo.checked,
       categorias: [...document.querySelectorAll("#ed-cats input:checked")].map(i => i.value),

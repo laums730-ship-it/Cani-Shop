@@ -27,6 +27,11 @@
   const hayStock = p => tieneVar(p) ? p.variantes.some(v => disp(v.stock)) : (p.stock === undefined || disp(p.stock));
   const sinEmoji = t => String(t ?? "").replace(/(?!♡)[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu, "").replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+|[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
   const foto = p => (p.imagenes && p.imagenes[0]) || T.logo;
+  // Precios especiales por paquete (ej. 3 por Bs 55): siempre se cobra la combinación más barata
+  const paqDe = p => (Array.isArray(p.paquetes) ? p.paquetes : []).map(t => ({ cant: Math.floor(+t.cant), precio: +t.precio })).filter(t => t.cant >= 1 && t.precio > 0).sort((x, y) => x.cant - y.cant);
+  const costoPaq = (p, q) => { const paq = paqDe(p), best = [0]; for (let i = 1; i <= q; i++) { let b = best[i - 1] + p.precio; paq.forEach(t => { if (t.cant <= i) b = Math.min(b, best[i - t.cant] + t.precio); }); best.push(b); } return best[q] || 0; };
+  const totalProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + costoPaq(p, q[id]) : a; }, 0); };
+  const ahorroProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoPaq(p, q[id]) : a; }, 0); };
   const maxDe = (p, vari) => { const s = tieneVar(p) ? (p.variantes.find(v => v.nombre === vari) || {}).stock : p.stock; return typeof s === "number" ? s : 99; };
 
   // Copia guardada en el teléfono: si Supabase no responde (límite, internet lento), se muestra lo último que se vio
@@ -199,7 +204,8 @@
         </div>
         <button class="quitar" data-quitar="${i.k}">Quitar</button>
       </div>`).join("") + htmlPol : `<div class="carrito-vacio"><div class="cv-cani" aria-hidden="true"></div><p>Hay tantas cositas lindas esperándote…</p><a class="btn cv-btn" href="#/catalogo" data-cerrar-carrito>Ver la tienda</a></div>`;
-    $("#subtotal").textContent = bs(items.reduce((a, i) => a + i.p.precio * i.cant, 0) + packsPol.length * polPrecio());
+    $("#subtotal").textContent = bs(totalProds(items) + packsPol.length * polPrecio());
+    { const ah = ahorroProds(items); $("#carrito-items").insertAdjacentHTML("beforeend", ah > 0 ? `<p class="item-ahorro">Precio especial aplicado: ahorras ${bs(ah)}</p>` : ""); }
     $("#carrito-pie").style.display = items.length || packsPol.length ? "" : "none";
   }
   $("#carrito-items").addEventListener("click", e => {
@@ -310,8 +316,9 @@
       const p = PRODS.find(x => x.id === i.id);
       return `• ${i.cant} x ${p.nombre}${i.variante ? ` (${i.variante})` : ""} — ${bs(p.precio * i.cant)}`;
     });
+    { const ah = ahorroProds(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); }
     packsPol.forEach(k => lineas.push(`• 1 x Pack 4 polaroids — ${bs(polPrecio())}`, `   📸 Pack 4 polaroids (fotos subidas en la web, código ${k.carpeta.slice(5)})`));
-    const total = items.reduce((a, i) => a + PRODS.find(p => p.id === i.id).precio * i.cant, 0) + packsPol.length * polPrecio();
+    const total = totalProds(items) + packsPol.length * polPrecio();
     const msg = [`🌸 *NUEVO PEDIDO · ${String(T.nombre).toUpperCase()}* 🌸`, numero ? `Pedido #${numero}` : null, "",
       "🛍️ *Mi pedido*", ...lineas, "",
       "👤 *Mis datos*", `Nombre: ${f.get("nombre")}`, `WhatsApp: ${f.get("telefono")}`, "",
@@ -717,6 +724,8 @@
         ${resto.length ? `<button type="button" class="pdx-mas" id="pdx-mas" aria-expanded="${abierto}">${abierto ? "Ocultar detalles" : "Ver detalles"}</button>
           <div class="pdx-det" ${abierto ? "" : "hidden"}>${resto.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : ""}
         <div class="pdx-precio">${bs(p.precio)}</div>
+        ${paqDe(p).length ? `<div class="pdx-paq"><div class="pdx-etq">Elige tu precio</div><div class="pdx-paq-fila">${[{ cant: 1, precio: p.precio }, ...paqDe(p)].map(t => `<button type="button" class="pdx-paqb ${cant === t.cant ? "on" : ""}" data-paq="${t.cant}"><b>${t.cant} ${t.cant === 1 ? "unidad" : "unidades"}</b><span>${bs(t.precio)}</span>${t.cant > 1 && t.precio < p.precio * t.cant ? `<i>ahorras ${bs(p.precio * t.cant - t.precio)}</i>` : ""}</button>`).join("")}</div>
+          <small class="pdx-paq-tot">Tu total: <b>${bs(costoPaq(p, cant))}</b>${cant > 1 ? ` por ${cant} unidades` : ""}. Puedes mezclar modelos: el precio especial se aplica en el carrito.</small></div>` : ""}
         ${tieneVar(p) ? `<div class="pdx-etq">Modelo: <b>${esc(vari || "elige uno")}</b></div>
           <div class="pdx-mods ${falta ? "falta" : ""}" id="pdx-mods">${p.variantes.map(v => `<button type="button" class="pdx-mod ${v.nombre === vari ? "on" : ""}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}</button>`).join("")}</div>` : ""}
         ${dispo ? `<div class="pdx-fila">
@@ -771,6 +780,7 @@
         const v = (p.variantes || []).find(x => x.nombre === vari), k = v && v.imagen ? base.indexOf(v.imagen) : -1, ph = k >= 0 ? document.querySelectorAll("#pdx-pista .pdx-ph")[k] : null;
         if (ph) ph.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
       }
+      else if (b.dataset.paq) { const n = +b.dataset.paq, mx = maxDe(p, vari); if (n > mx) toast(`De este modelo solo hay ${mx}. Puedes mezclar modelos en el carrito.`); cant = Math.max(1, Math.min(mx, n)); pintarPan(); }
       else if (b.dataset.c) { cant = Math.min(maxDe(p, vari), Math.max(1, cant + +b.dataset.c)); pintarPan(); }
       else if (b.id === "agregar") {
         if (tieneVar(p) && !vari) { falta = true; pintarPan(); const m = $("#pdx-mods"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" }); return; }

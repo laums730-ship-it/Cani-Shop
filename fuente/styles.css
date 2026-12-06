@@ -2844,3 +2844,15 @@ body.en-asw .sl-pag.sl-ancha{max-width:1300px;padding:0 24px}
 .en-scoop .scp-cuchara h2{text-align:center;font-size:1.85rem;color:var(--cafe);margin:8px 0 10px}
 .scp-cuchara p{margin:0 0 10px;color:var(--cafe);font-family:var(--f-txt,Comfortaa),sans-serif;font-size:1.02rem;line-height:1.55;text-align:center;text-wrap:pretty}
 .scp-cuchara .scp-vid{font-size:.92rem;color:var(--gris);margin-bottom:0}
+
+/* Precios especiales por paquete (página de producto) */
+.pdx-paq{margin:14px 0 6px}
+.pdx-paq-fila{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.pdx-paqb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border:2px solid #f3c9dd;border-radius:16px;background:#fff;color:#783746;font:inherit;cursor:pointer;line-height:1.2}
+.pdx-paqb b{font-size:.95rem}.pdx-paqb span{font-size:1.05rem;font-weight:700}
+.pdx-paqb i{font-style:normal;font-size:.75rem;color:#c0407f}
+.pdx-paqb.on{border-color:#fd95c8;background:#fff1f8;box-shadow:0 3px 0 #fd95c8}
+.pdx-paq-tot{display:block;margin-top:8px;color:#9a6b78;font-size:.82rem}
+.pdx-paq-tot b{color:#783746}
+.item-ahorro{margin:10px 4px 0;padding:8px 12px;border-radius:12px;background:#fff1f8;color:#c0407f;font-size:.85rem;text-align:center}
+@media (min-width:700px){.pdx-paq-fila{grid-template-columns:repeat(4,1fr)}}
