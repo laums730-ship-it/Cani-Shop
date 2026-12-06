@@ -2856,3 +2856,8 @@ body.en-asw .sl-pag.sl-ancha{max-width:1300px;padding:0 24px}
 .pdx-paq-tot b{color:#783746}
 .item-ahorro{margin:10px 4px 0;padding:8px 12px;border-radius:12px;background:#fff1f8;color:#c0407f;font-size:.85rem;text-align:center}
 @media (min-width:700px){.pdx-paq-fila{grid-template-columns:repeat(4,1fr)}}
+
+.pdx-paqb b{white-space:nowrap}
+.pdx-mod{position:relative}
+.pdx-q{font-style:normal;font-weight:700;margin-left:4px}
+.pdx-menos{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;border-radius:50%;background:#fff;color:#783746;font-weight:700;line-height:1}

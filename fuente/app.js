@@ -155,10 +155,10 @@
   try { packsPol = (JSON.parse(localStorage.getItem("cani-polaroids") || "[]") || []).filter(k => k && /^pack\/[a-z0-9]{8,32}$/.test(k.carpeta)); } catch (e) {}
   const guardarPol = () => { try { localStorage.setItem("cani-polaroids", JSON.stringify(packsPol)); } catch (e) {} pintarCarrito(); };
   const polPrecio = () => Number((T.polaroids || {}).precio) > 0 ? Number(T.polaroids.precio) : 15;
-  const agregar = (id, variante, cant) => {
+  const agregar = (id, variante, cant, mudo) => {
     const ex = carrito.find(i => i.id === id && i.variante === variante);
     ex ? ex.cant += cant : carrito.push({ id, variante, cant });
-    guardar(); avisoAgregado(id, variante);
+    guardar(); if (!mudo) avisoAgregado(id, variante);
   };
   // Ventanita "¡Agregado!" con la foto, y botones para ver el carrito o seguir comprando
   function avisoAgregado(id, variante) {
@@ -686,6 +686,16 @@
     const p = PRODS.find(x => x.id === id);
     if (!p) return catalogo();
     let cant = 1, vari = null, abierto = false;
+    const PK = tieneVar(p) && paqDe(p).length > 0, sel = {};   // PK: con precio por paquete se eligen varios modelos (mezclados o repetidos)
+    const selTot = () => Object.values(sel).reduce((a, n) => a + n, 0);
+    const maxCant = () => PK ? Math.min(99, p.variantes.reduce((a, v) => a + (disp(v.stock) ? maxDe(p, v.nombre) : 0), 0)) : maxDe(p, vari);
+    const faltan = () => PK ? Math.max(0, cant - selTot()) : (tieneVar(p) && !vari ? 1 : 0);
+    const textoBtn = () => faltan() ? (PK && cant > 1 ? `Elige ${faltan()} modelo${faltan() > 1 ? "s" : ""} más` : "Elige un modelo") : "Agregar al carrito";
+    const textoVar = () => PK ? (cant > 1 ? `${selTot()} de ${cant} modelos` : (selTot() ? "Modelo elegido" : "Elige un modelo")) : (vari ? "Modelo: " + vari : (tieneVar(p) ? "Elige un modelo" : ""));
+    const ponerEnCarrito = () => {
+      if (PK) { const nombres = Object.keys(sel).filter(n => sel[n] > 0); nombres.forEach(n => agregar(p.id, n, sel[n], true)); avisoAgregado(p.id, nombres[0]); const r = $("#ag-var"); if (r) r.textContent = nombres.map(n => sel[n] > 1 ? `${n} ×${sel[n]}` : n).join(", "); for (const k in sel) delete sel[k]; pintarPan(); }
+      else agregar(p.id, vari, cant);
+    };
     // Con varios modelos disponibles NO se elige ninguno solo: la clienta tiene que escoger. Si hay uno solo, va elegido.
     if (tieneVar(p)) { const libres = p.variantes.filter(v => disp(v.stock)); if (libres.length === 1) vari = libres[0].nombre; }
     const base = (p.imagenes && p.imagenes.length ? p.imagenes : [foto(p)]).slice();
@@ -708,15 +718,17 @@
     };
     const PV = (Array.isArray(p.videos) ? p.videos : []).filter(vidOk);
     let falta = false;
-    const CTXP = { prod: () => p, texto: () => hayStock(p) ? (tieneVar(p) && !vari ? "Elegir modelo" : "Agregar al carrito") : "Agotado",
+    const CTXP = { prod: () => p, texto: () => hayStock(p) ? (faltan() ? "Elegir modelo" : "Agregar al carrito") : "Agotado",
       boton: (pr, cerrar) => { cerrar(); if (!hayStock(p)) return;
-        if (tieneVar(p) && !vari) { falta = true; pintarPan(); const m = $("#pdx-mods"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-        agregar(p.id, vari, cant); } };
+        if (faltan()) { falta = true; pintarPan(); const m = $("#pdx-mods"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+        ponerEnCarrito(); } };
     const pocas = (p, v) => { const n = maxDe(p, v); return n > 0 && n <= 3 && (v || !tieneVar(p)) ? n : 0; };
     const pintarPan = () => {
-      const dispo = hayStock(p), sinElegir = tieneVar(p) && !vari;
-      const max = maxDe(p, vari); if (cant > max) cant = Math.max(1, max);
-      $("#pdx-pan").innerHTML = `
+      const dispo = hayStock(p), sinElegir = faltan() > 0;
+      const max = maxCant(); if (cant > max) cant = Math.max(1, max);
+      if (PK) { let ex = selTot() - cant; for (const k of Object.keys(sel)) { while (ex > 0 && sel[k] > 0) { sel[k]--; ex--; } if (!sel[k]) delete sel[k]; } }
+      const pan = $("#pdx-pan"), yPan = pan.scrollTop, yPag = window.scrollY;
+      pan.innerHTML = `
         <a class="pdx-volver" href="${(window.__hashPrev && window.__hashPrev().startsWith("#/amigo-secreto")) ? esc(window.__hashPrev()) : "#/catalogo"}">← Volver</a>
         ${per ? `<a class="pdx-per" href="#/catalogo/${per.id}">${esc(per.nombre)}</a>` : ""}
         <h1 class="pdx-tit">${esc(sinEmoji(p.nombre))}</h1>
@@ -724,25 +736,27 @@
         ${resto.length ? `<button type="button" class="pdx-mas" id="pdx-mas" aria-expanded="${abierto}">${abierto ? "Ocultar detalles" : "Ver detalles"}</button>
           <div class="pdx-det" ${abierto ? "" : "hidden"}>${resto.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : ""}
         <div class="pdx-precio">${bs(p.precio)}</div>
-        ${paqDe(p).length ? `<div class="pdx-paq"><div class="pdx-etq">Elige tu precio</div><div class="pdx-paq-fila">${[{ cant: 1, precio: p.precio }, ...paqDe(p)].map(t => `<button type="button" class="pdx-paqb ${cant === t.cant ? "on" : ""}" data-paq="${t.cant}"><b>${t.cant} ${t.cant === 1 ? "unidad" : "unidades"}</b><span>${bs(t.precio)}</span>${t.cant > 1 && t.precio < p.precio * t.cant ? `<i>ahorras ${bs(p.precio * t.cant - t.precio)}</i>` : ""}</button>`).join("")}</div>
-          <small class="pdx-paq-tot">Tu total: <b>${bs(costoPaq(p, cant))}</b>${cant > 1 ? ` por ${cant} unidades` : ""}. Puedes mezclar modelos: el precio especial se aplica en el carrito.</small></div>` : ""}
-        ${tieneVar(p) ? `<div class="pdx-etq">Modelo: <b>${esc(vari || "elige uno")}</b></div>
-          <div class="pdx-mods ${falta ? "falta" : ""}" id="pdx-mods">${p.variantes.map(v => `<button type="button" class="pdx-mod ${v.nombre === vari ? "on" : ""}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}</button>`).join("")}</div>` : ""}
+        ${paqDe(p).length ? `<div class="pdx-paq"><div class="pdx-etq">Elige tu precio</div><div class="pdx-paq-fila">${[{ cant: 1, precio: p.precio }, ...paqDe(p)].map(t => `<button type="button" class="pdx-paqb ${cant === t.cant ? "on" : ""}" data-paq="${t.cant}"><b>${t.cant} ${t.cant === 1 ? "unidad" : "unid."}</b><span>${bs(t.precio)}</span>${t.cant > 1 && t.precio < p.precio * t.cant ? `<i>ahorras ${bs(p.precio * t.cant - t.precio)}</i>` : ""}</button>`).join("")}</div>
+          <small class="pdx-paq-tot">Tu total: <b>${bs(costoPaq(p, cant))}</b>${cant > 1 ? ` por ${cant} unidades` : ""}. Elige los modelos que quieras: distintos o repetidos.</small></div>` : ""}
+        ${tieneVar(p) ? `<div class="pdx-etq">${PK ? `Tus modelos: <b>${selTot()} de ${cant}</b>${cant > 1 ? " · toca varias veces para repetir" : ""}` : `Modelo: <b>${esc(vari || "elige uno")}</b>`}</div>
+          <div class="pdx-mods ${falta ? "falta" : ""}" id="pdx-mods">${p.variantes.map(v => { const q = PK ? (sel[v.nombre] || 0) : 0; return `<button type="button" class="pdx-mod ${PK ? (q ? "on" : "") : (v.nombre === vari ? "on" : "")}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}${q ? ` <em class="pdx-q">×${q}</em><span class="pdx-menos" data-menos="${esc(v.nombre)}" role="button" aria-label="Quitar uno">−</span>` : ""}</button>`; }).join("")}</div>` : ""}
         ${dispo ? `<div class="pdx-fila">
             <div class="pdx-cant"><button type="button" data-c="-1" aria-label="Menos">−</button><span>${cant}</span><button type="button" data-c="1" aria-label="Más">+</button></div>
-            <button type="button" class="pdx-btn ${sinElegir ? "pide" : ""}" id="agregar">${sinElegir ? "Elige un modelo" : "Agregar al carrito"}</button></div>
+            <button type="button" class="pdx-btn ${sinElegir ? "pide" : ""}" id="agregar">${textoBtn()}</button></div>
         `
           : `<button type="button" class="pdx-btn" disabled>Agotado</button>`}
         <small class="pdx-nota">Envíos a toda Bolivia. El costo del envío y el pago con QR los coordinamos contigo por WhatsApp al finalizar tu pedido.</small>
         ${PV.length ? `<div class="pdx-vids marcas-fila">${circulosVideo(PV)}</div>` : ""}`;
+      pan.scrollTop = yPan; if (window.scrollY !== yPag) window.scrollTo({ top: yPag, behavior: "instant" });
+      const bb = $("#pdx-b-add"), bv = $("#pdx-b-var"); if (bb) bb.textContent = textoBtn(); if (bv) bv.textContent = textoVar();
     };
     pintarFotos(); pintarPan(); window.scrollTo(0, 0);
     if (PV.length) activarVideos(PV, $("#pdx-pan"), false);
     // Barra fija abajo (celular) con precio y "agregar": aparece cuando el botón grande no se ve
     {
-      app.insertAdjacentHTML("beforeend", `<div class="pdx-barra" id="pdx-barra" aria-hidden="true"><div><small id="pdx-b-var"></small><b>${bs(p.precio)}</b></div><button type="button" class="pdx-btn" id="pdx-b-add">${tieneVar(p) && !vari ? "Elige un modelo" : "Agregar al carrito"}</button></div>`);
+      app.insertAdjacentHTML("beforeend", `<div class="pdx-barra" id="pdx-barra" aria-hidden="true"><div><small id="pdx-b-var"></small><b>${bs(p.precio)}</b></div><button type="button" class="pdx-btn" id="pdx-b-add">${textoBtn()}</button></div>`);
       const barra = $("#pdx-barra");
-      const vigilar = () => { const a = $("#agregar"), r = a ? a.getBoundingClientRect() : null; const fuera = !r || r.bottom < 70 || r.top > innerHeight; barra.classList.toggle("ver", !!a && fuera && barra.isConnected); $("#pdx-b-var").textContent = vari ? "Modelo: " + vari : (tieneVar(p) ? "Elige un modelo" : ""); };
+      const vigilar = () => { const a = $("#agregar"), r = a ? a.getBoundingClientRect() : null; const fuera = !r || r.bottom < 70 || r.top > innerHeight; barra.classList.toggle("ver", !!a && fuera && barra.isConnected); $("#pdx-b-var").textContent = textoVar(); };
       const ab = new AbortController();
       addEventListener("scroll", () => { if (!barra.isConnected) return ab.abort(); vigilar(); }, { passive: true, signal: ab.signal });
       setTimeout(vigilar, 300);
@@ -775,16 +789,24 @@
       if (b.dataset.vid !== undefined) { abrirVideo(PV, +b.dataset.vid, CTXP); return; }
       if (b.id === "pdx-mas") { abierto = !abierto; pintarPan(); }
       else if (b.dataset.var) {
-        vari = b.dataset.var; falta = false; pintarPan();
-        // al elegir un modelo, la galería se desplaza a la foto de ese modelo (sin cambiar el orden)
-        const v = (p.variantes || []).find(x => x.nombre === vari), k = v && v.imagen ? base.indexOf(v.imagen) : -1, ph = k >= 0 ? document.querySelectorAll("#pdx-pista .pdx-ph")[k] : null;
-        if (ph) ph.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+        const nom = b.dataset.var, mas = e.target.closest("[data-menos]");
+        if (PK) {
+          if (mas) { sel[nom] = (sel[nom] || 0) - 1; if (sel[nom] <= 0) delete sel[nom]; falta = false; pintarPan(); return; }
+          if (cant === 1) { for (const k in sel) delete sel[k]; sel[nom] = 1; }
+          else if (selTot() >= cant) return toast(`Ya elegiste los ${cant}. Quita uno con − para cambiar.`);
+          else if ((sel[nom] || 0) >= maxDe(p, nom)) return toast(`De este modelo solo hay ${maxDe(p, nom)}`);
+          else sel[nom] = (sel[nom] || 0) + 1;
+        } else vari = nom;
+        falta = false; pintarPan();
+        // al elegir un modelo, la galería se desplaza (solo de lado) a la foto de ese modelo; la página no se mueve
+        const v = (p.variantes || []).find(x => x.nombre === nom), k = v && v.imagen ? base.indexOf(v.imagen) : -1, pista = $("#pdx-pista"), ph = k >= 0 && pista ? pista.querySelectorAll(".pdx-ph")[k] : null;
+        if (ph) pista.scrollTo({ left: ph.offsetLeft - pista.offsetLeft, behavior: "smooth" });
       }
-      else if (b.dataset.paq) { const n = +b.dataset.paq, mx = maxDe(p, vari); if (n > mx) toast(`De este modelo solo hay ${mx}. Puedes mezclar modelos en el carrito.`); cant = Math.max(1, Math.min(mx, n)); pintarPan(); }
-      else if (b.dataset.c) { cant = Math.min(maxDe(p, vari), Math.max(1, cant + +b.dataset.c)); pintarPan(); }
+      else if (b.dataset.paq) { const n = +b.dataset.paq, mx = maxCant(); if (n > mx) toast(`Solo quedan ${mx} en total`); cant = Math.max(1, Math.min(mx, n)); pintarPan(); }
+      else if (b.dataset.c) { cant = Math.min(maxCant(), Math.max(1, cant + +b.dataset.c)); pintarPan(); }
       else if (b.id === "agregar") {
-        if (tieneVar(p) && !vari) { falta = true; pintarPan(); const m = $("#pdx-mods"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-        agregar(p.id, vari, cant);
+        if (faltan()) { falta = true; pintarPan(); const m = $("#pdx-mods"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+        ponerEnCarrito();
       }
     };
   }
