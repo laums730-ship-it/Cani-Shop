@@ -1041,7 +1041,14 @@
 
         <section class="sc-paso"><div class="sc-num">1</div><div class="sc-cont">
           <h2>Elige tu scoop</h2>
-          <div class="sc-ops">${ops.map((o, i) => `<label class="sc-op">
+          <div class="maq-wrap">
+            <div class="maq-esc"><img class="maq-img" src="maquina-chicles.webp" alt="Máquina de chicles rosa de Cani Shop" width="600" height="912"><i class="maq-cae bola"></i></div>
+            <div class="maq-sombra"></div>
+            <p class="maq-ayuda">Toca una bolita y la máquina te la entrega</p>
+            <div class="maq-ops">${ops.map((o, i) => `<button type="button" class="maq-op" data-i="${i}"><span class="bola mb${i % 6}">${/^\d/.test(o.nombre) ? o.nombre.match(/^\d+/)[0] : "✦"}</span><b>${esc(o.nombre)}</b><small>${bs(+o.precio)}</small></button>`).join("")}</div>
+            <div class="maq-tar" id="maq-tar"></div>
+          </div>
+          <div class="sc-ops" hidden>${ops.map((o, i) => `<label class="sc-op">
             <input type="radio" name="op" value="${i}">
             <span class="sc-op-in">${o.imagen ? `<img src="${esc(o.imagen)}" alt="">` : `<span class="sc-op-emoji circ-letra">${esc(inicial(o.nombre))}</span>`}
               <b>${esc(o.nombre)}</b><em>${bs(+o.precio)}</em>${o.detalle ? `<small>${esc(o.detalle)}</small>` : ""}</span></label>`).join("")}</div>
@@ -1139,6 +1146,28 @@
       if (e.target.name === "entrega") ajustarEntrega(F);
       pintarTotal();
     });
+    // Máquina de chicles: cada bolita elige una opción (por debajo se marca el mismo radio de siempre)
+    let maqOcup = false;
+    const pintaMaq = () => {
+      F.querySelectorAll(".maq-op").forEach(b => b.classList.toggle("on", +b.dataset.i === st.op));
+      const o = st.op === null ? null : ops[st.op], tar = $("#maq-tar"); if (!tar) return;
+      tar.innerHTML = o ? `${o.imagen ? `<img src="${esc(o.imagen)}" alt="">` : `<span class="bola mb${st.op % 6}"></span>`}<div><h3>${esc(o.nombre)}</h3>${o.detalle ? `<p>${esc(o.detalle)}</p>` : ""}<span class="maq-precio">${bs(+o.precio)}</span></div>` : `<span class="maq-vacio">Aún no elegiste nada</span>`;
+    };
+    pintaMaq();
+    F.addEventListener("click", e => {
+      const b = e.target.closest(".maq-op"); if (!b || maqOcup) return;
+      const i = +b.dataset.i; if (st.op === i) return;
+      const radio = F.querySelector(`[name=op][value="${i}"]`); if (!radio) return;
+      const quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      radio.click();
+      if (quieto) return pintaMaq();
+      maqOcup = true;
+      const m = F.querySelector(".maq-img"), c = F.querySelector(".maq-cae");
+      F.querySelectorAll(".maq-op").forEach(x => x.classList.toggle("on", x === b));
+      m.classList.remove("tiembla"); c.className = `maq-cae bola mb${i % 6}`; void m.offsetWidth; m.classList.add("tiembla");
+      setTimeout(() => c.classList.add("va"), 350);
+      setTimeout(() => { pintaMaq(); maqOcup = false; }, 1300);
+    });
     F.addEventListener("click", e => {
       const b = e.target.closest(".sc-chip"); if (!b) return;
       const arr = st[b.parentElement.dataset.grupo], v = b.dataset.v, i = arr.indexOf(v);
@@ -1162,7 +1191,7 @@
     });
     F.addEventListener("submit", async e => {
       e.preventDefault();
-      if (st.op === null) { toast("Elige tu scoop"); return ir(".sc-ops"); }
+      if (st.op === null) { toast("Elige tu scoop"); return ir(".maq-wrap"); }
       if (st.colores.length < minC) { toast(`Elige mínimo ${minC} colores`); return ir("[data-grupo=colores]"); }
       if (st.personajes.length < minP) { toast(`Elige mínimo ${minP} personajes`); return ir("[data-grupo=personajes]"); }
       if (st.carta && !($("#carta-txt").value || "").trim()) { toast("Escribe el mensaje de tu carta"); return ir("#carta-txt"); }
