@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Borrador · Máquina de Scoops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--cafe:#783746;--rosa:#fd95c8;--rosa-c:#fce3ee;--lila:#cca1e8;--crema:#fdf1e7}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--cafe);font-family:Comfortaa,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.pag{max-width:460px;margin:0 auto;padding:14px 16px 30px}
+.aviso{font-size:.72rem;text-align:center;color:#b07f8e;margin:0 0 6px}
+h1{font-family:Fredoka,sans-serif;font-weight:700;font-size:1.7rem;text-align:center;margin:6px 0 2px}
+.sub{text-align:center;margin:0 0 6px;font-size:.92rem}
+.escena{position:relative;width:min(230px,58vw);margin:6px auto 0}
+.maq{display:block;width:100%;height:auto;transform-origin:50% 100%}
+.maq.tiembla{animation:tiembla .55s ease-in-out}
+@keyframes tiembla{0%,100%{transform:rotate(0)}20%{transform:rotate(-2.2deg)}40%{transform:rotate(2deg)}60%{transform:rotate(-1.4deg)}80%{transform:rotate(1deg)}}
+.cae{position:absolute;left:50%;width:15%;aspect-ratio:1;border-radius:50%;margin-left:-7.5%;top:84%;opacity:0;pointer-events:none;z-index:2}
+.cae.va{animation:cae 1s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes cae{0%{opacity:0;transform:translateY(0) scale(.4)}15%{opacity:1;transform:translateY(8%) scale(.9)}70%{opacity:1;transform:translateY(95%) scale(1)}85%{transform:translateY(80%) scale(1.02)}100%{opacity:1;transform:translateY(95%) scale(1)}}
+.bola{border-radius:50%;box-shadow:inset -6px -8px 12px rgba(120,55,70,.16),inset 6px 6px 10px rgba(255,255,255,.7),0 3px 6px rgba(120,55,70,.14)}
+.b1{background:radial-gradient(circle at 35% 30%,#ffc3e3,#fd95c8 70%)}
+.b2{background:radial-gradient(circle at 35% 30%,#ead3fa,#cca1e8 70%)}
+.b3{background:radial-gradient(circle at 35% 30%,#fff,#fce3ee 70%)}
+.b4{background:radial-gradient(circle at 35% 30%,#fff7ee,#f6dcc4 70%)}
+.estante{width:min(300px,80vw);height:10px;margin:2px auto 14px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(120,55,70,.16),transparent 70%)}
+.opciones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.op{border:0;background:none;font:inherit;color:inherit;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0}
+.op .bola{width:62px;height:62px;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.5rem;transition:transform .2s}
+.op:active .bola{transform:scale(.92)}
+.op.on .bola{transform:scale(1.12);outline:3px solid var(--cafe);outline-offset:3px}
+.op b{font-family:Fredoka,sans-serif;font-size:.8rem;line-height:1.15}
+.op small{font-size:.7rem;color:#a87a8b}
+.tarjeta{margin-top:16px;border:2px solid #f3d7e4;border-bottom-width:5px;border-radius:20px;padding:14px 16px;display:flex;gap:14px;align-items:center;background:#fff;min-height:96px}
+.tarjeta .bola{width:56px;height:56px;flex:none}
+.tarjeta h2{font-family:Fredoka,sans-serif;font-size:1.25rem;margin:0}
+.tarjeta p{margin:2px 0 0;font-size:.85rem;line-height:1.4}
+.tarjeta .precio{font-family:Fredoka,sans-serif;font-weight:700;font-size:1.15rem;color:#c0407f}
+.vacio{color:#a87a8b;font-size:.9rem;text-align:center;width:100%}
+.seguir{display:block;width:100%;margin-top:14px;border:0;border-radius:16px;border-bottom:5px solid #e0709f;background:var(--rosa);color:#fff;font-family:Fredoka,sans-serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:1.05rem;padding:15px}
+.seguir:disabled{background:#f3d7e4;border-bottom-color:#e2bfd0;color:#fff}
+</style></head>
+<body><div class="pag">
+<p class="aviso">Borrador de prueba · todavía no está en la tienda</p>
+<h1>Elige tu Scoop</h1>
+<p class="sub">Toca una bolita y la máquina te la entrega</p>
+<div class="escena"><img class="maq" id="maq" src="maquina-chicles.webp" alt="Máquina de chicles rosa de Cani Shop" width="600" height="912"><div class="cae bola" id="cae"></div></div>
+<div class="estante"></div>
+<div class="opciones" id="ops"></div>
+<div class="tarjeta" id="tar"><span class="vacio">Aún no elegiste nada</span></div>
+<button class="seguir" id="seg" disabled>Continuar</button>
+</div>
+<script>
+const OPS=[
+ {n:"1 Scoop",p:100,d:"Entre 10-13 productos",c:"b1",t:"1"},
+ {n:"2 Scoops",p:190,d:"Entre 20-26 productos",c:"b2",t:"2"},
+ {n:"3 Scoops",p:280,d:"Entre 30-36 productos",c:"b3",t:"3"},
+ {n:"Cajita Mágica",p:180,d:"20 productos (Mini Ventilador, Bricks, Pecheras, Bolsos)",c:"b4",t:"✦"}];
+const $=s=>document.querySelector(s);
+$("#ops").innerHTML=OPS.map((o,i)=>`<button class="op" data-i="${i}"><span class="bola ${o.c}">${o.t}</span><b>${o.n}</b><small>Bs ${o.p}</small></button>`).join("");
+let ocupado=false;
+$("#ops").addEventListener("click",e=>{
+  const b=e.target.closest(".op");if(!b||ocupado)return;ocupado=true;
+  const o=OPS[+b.dataset.i];
+  document.querySelectorAll(".op").forEach(x=>x.classList.toggle("on",x===b));
+  const m=$("#maq"),c=$("#cae");
+  m.classList.remove("tiembla");c.className="cae bola "+o.c;void m.offsetWidth;m.classList.add("tiembla");
+  setTimeout(()=>{c.classList.add("va")},350);
+  setTimeout(()=>{
+    $("#tar").innerHTML=`<span class="bola ${o.c}"></span><div><h2>${o.n}</h2><p>${o.d}</p><span class="precio">Bs ${o.p}</span></div>`;
+    $("#seg").disabled=false;ocupado=false;
+  },1300);
+});
+</script></body></html>
