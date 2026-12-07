@@ -1461,6 +1461,7 @@
         <div id="ped-res" class="ped-res" hidden></div>
       </div>
       <div id="ped-items" class="ped-items"></div>
+      <button type="button" class="btn btn-sec" id="ped-paq" hidden></button>
     </div>
 
     <div class="campo" id="ped-emp-caja" hidden>
@@ -3554,7 +3555,30 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
       : sinDescuento() ? "Este pedido se guarda <b>sin descontar stock</b>. Cuando tengas el stock cargado, desmarca la casilla y guarda para descontarlo."
       : "El stock se descuenta solo al guardar como <b>Confirmado</b>, <b>Pagado</b> o <b>Entregado</b>. Si lo cancelas, vuelve.";
   }
-  function pintarItems() {
+  // Precios especiales por paquete (ej. 10 por Bs 160): se descuentan en la primera línea del producto
+  const PAQ_NOTA = "Precio especial por paquete";
+  const costoPaq = (base, paq, q) => { const best = [0]; for (let i = 1; i <= q; i++) { let b = best[i - 1] + base; paq.forEach(t => { const n = Math.floor(+t.cant), pr = +t.precio; if (n >= 1 && pr > 0 && n <= i) b = Math.min(b, best[i - n] + pr); }); best.push(b); } return best[q] || 0; };
+  function planPaq() {   // [{k, dto}] descuentos que corresponden según los paquetes de cada producto
+    const por = {}, plan = [];
+    ED.items.forEach((i, k) => { if (!i.en_scoop && i.id) (por[i.id] = por[i.id] || []).push(k); });
+    Object.keys(por).forEach(id => {
+      const p = PRODS.find(x => x.id === id), paq = p && Array.isArray(p.paquetes) ? p.paquetes : []; if (!paq.length) return;
+      const ks = por[id], q = ks.reduce((a, k) => a + num(ED.items[k].cant), 0), base = num(p.precio);
+      const dto = Math.round((base * q - costoPaq(base, paq, q)) * 100) / 100;
+      const k0 = ks.find(k => !num(ED.items[k].desc) || ED.items[k].desc_nota === PAQ_NOTA);
+      plan.push({ ks, k0, dto });
+    });
+    return plan;
+  }
+  function aplicarPaq() {
+    if (!ED) return;
+    planPaq().forEach(({ ks, k0, dto }) => {
+      ks.forEach(k => { const it = ED.items[k]; if (it.desc_nota === PAQ_NOTA) { it.desc = 0; it.desc_nota = ""; delete it.desc_u; delete it.modo_desc; } });
+      if (dto > 0 && k0 !== undefined) { ED.items[k0].desc = dto; ED.items[k0].desc_nota = PAQ_NOTA; }
+    });
+  }
+  function pintarItems(auto) {
+    if (auto !== false && ED && !ED.stock_descontado) aplicarPaq();
     infoStock();
     $("#ped-items").innerHTML = ED.items.length ? ED.items.map((i, k) => {
       if (i.en_scoop) return "";   // los productos que lleva el scoop se ven dentro del cuadro del scoop
@@ -3573,7 +3597,17 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
           <label>Motivo<input data-k="${k}" data-f="desc_nota" value="${esc(i.desc_nota || "")}" placeholder="Ej: TikTok live"></label>
         </div></div>`;
     }).join("") : `<p class="ayuda" style="margin:0">Sin productos todavía.</p>`;
+    { const pend = planPaq().filter(x => x.dto > 0 && x.k0 !== undefined && (num(ED.items[x.k0].desc) !== x.dto || ED.items[x.k0].desc_nota !== PAQ_NOTA)).reduce((a, x) => a + x.dto, 0), b = $("#ped-paq");
+      b.hidden = !pend; b.textContent = `Aplicar precio por paquete (ahorro ${bs(pend)})`; }
     totalesPed();
+  }
+  function refrescarLineas() {
+    ED.items.forEach((it, k) => {
+      const l = document.querySelector(`[data-linea="${k}"]`); if (l) l.textContent = bs(linea(it));
+      const dh = document.querySelector(`[data-dh="${k}"]`); if (dh) dh.textContent = txtDesc(it);
+      const dv = document.querySelector(`[data-f="descv"][data-k="${k}"]`); if (dv && document.activeElement !== dv) dv.value = (modoDesc(it) === "u" ? num(it.desc_u) : num(it.desc)) || "";
+      const mo = document.querySelector(`[data-f="desc_nota"][data-k="${k}"]`); if (mo && document.activeElement !== mo) mo.value = it.desc_nota || "";
+    });
   }
   const esScoop = i => i.id === "happy" || i.id === "scoop" || i.id === "video-scoop" || i.id === "caja-scoop" || i.id === "carta-scoop";
   function txtStock(i) {
@@ -3602,6 +3636,8 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
     else it0[f] = ["cant", "precio", "desc"].includes(f) ? num(e.target.value) : e.target.value;
     if (f === "cant" && it0.cant < 1) it0.cant = 1;
     if (f === "cant" && modoDesc(it0) === "u" && it0.desc_u !== undefined) it0.desc = Math.round(num(it0.desc_u) * num(it0.cant) * 100) / 100;
+    if (f === "descv" && it0.desc_nota === PAQ_NOTA) { it0.desc_nota = "Descuento manual"; }
+    if (f === "cant" && !ED.stock_descontado) { aplicarPaq(); refrescarLineas(); const pb = $("#ped-paq"); if (pb) pb.hidden = true; }
     const dh = document.querySelector(`[data-dh="${k}"]`); if (dh) dh.textContent = txtDesc(it0);
     const l = document.querySelector(`[data-linea="${k}"]`); if (l) l.textContent = bs(linea(ED.items[k]));
     if (f === "cant") {
@@ -3619,6 +3655,7 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
     }
     if (e.target.dataset.f === "variante") { ED.items[e.target.dataset.k].variante = e.target.value; pintarItems(); }
   });
+  $("#ped-paq").onclick = () => { aplicarPaq(); pintarItems(false); toast("Precio por paquete aplicado"); };
   $("#ped-items").addEventListener("click", e => { const b = e.target.closest("[data-quitar]"); if (b) { ED.items.splice(+b.dataset.quitar, 1); pintarItems(); } });
   FP.envio.oninput = FP.pagado.oninput = totalesPed;
   FP.direccion.addEventListener("input", actualizarMapaPed); FP.ciudad.addEventListener("input", actualizarMapaPed);
