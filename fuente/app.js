@@ -97,13 +97,11 @@
   $("#anio").textContent = new Date().getFullYear();
 
   // Logo: si la imagen existe se muestra; si no, queda el nombre con letras rosadas
+  if (T.logo === "logo.png") T.logo = "logo.webp";   // misma imagen, mucho más liviana
   const logo = $("#logo"), logoTxt = $("#logo-texto");
-  logo.style.display = "none";
-  if (T.logo) {
-    logo.onload = () => { logo.style.display = ""; logoTxt.style.display = "none"; };
-    logo.onerror = () => logo.remove();
-    logo.src = T.logo; logo.alt = T.nombre;
-  }
+  logo.onerror = () => { logo.remove(); logoTxt.style.display = "flex"; };
+  if (T.logo && logo.getAttribute("src") !== T.logo) logo.src = T.logo;
+  logo.alt = T.nombre;
   document.querySelectorAll(".gato").forEach(g => g.remove());
 
   $("#wa-flotante").href = `https://wa.me/${T.whatsapp}`;
@@ -2325,4 +2323,5 @@ El universo Obakenu está organizado en familias, y cada personaje tiene su prop
   if (asOn()) document.querySelectorAll("#menu-amigo, .pie-amigo").forEach(a => a.hidden = false);
   window.__rutaRefrescar = ruta;
   pintarCarrito(); ruta();
+  if (window.__listo) window.__listo();
 })();

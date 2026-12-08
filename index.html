@@ -15,11 +15,21 @@
   <meta property="og:image" content="https://canishop.com.bo/compartir.jpg">
   <meta property="og:url" content="https://canishop.com.bo/">
   <meta name="twitter:card" content="summary_large_image">
+  <style>
+    /* Pantalla de entrada: se ve al instante y desaparece cuando la tienda ya está lista (sin letras raras ni saltos) */
+    #splash{position:fixed;inset:0;z-index:99999;background:#fff1f8;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease}
+    #splash.fuera{opacity:0;pointer-events:none}
+    #splash img{width:150px;height:auto;animation:splash-lat 1.6s ease-in-out infinite}
+    @keyframes splash-lat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @media (prefers-reduced-motion:reduce){#splash img{animation:none}}
+    #logo-texto{display:none}
+  </style>
+  <link rel="preload" as="image" href="logo.webp">
   <link rel="preconnect" href="https://hsruqcqsjfukalcmnfcx.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Comfortaa:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261206i">
+  <link rel="stylesheet" href="styles.css?v=20261207a">
   <!-- Microsoft Clarity (mapas de calor y grabaciones). Pega tu ID entre las comillas de CLARITY_ID; si está vacío, no se activa. -->
   <script>
   (function () {
@@ -56,6 +66,13 @@
   </script>
 </head>
 <body>
+  <div id="splash" aria-hidden="true"><img src="logo.webp" alt="" width="150" height="107"></div>
+  <script>
+  (function () { var s = document.getElementById("splash");
+    function quitar() { if (!s) return; var x = s; s = null; x.classList.add("fuera"); setTimeout(function () { x.remove(); }, 450); }
+    window.__listo = function () { var ok = function () { requestAnimationFrame(quitar); }; (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(ok, ok); };
+    setTimeout(quitar, 3500); })();
+  </script>
   <div class="aviso">
     <button class="aviso-flecha" id="aviso-prev" aria-label="Anterior">‹</button>
     <span class="aviso-texto" id="aviso-texto"></span>
@@ -73,7 +90,7 @@
         </button>
       </div>
       <a href="#/" class="marca" aria-label="Inicio">
-        <img id="logo" alt="">
+        <img id="logo" src="logo.webp" alt="Cani Shop" width="117" height="84">
         <span class="logo-texto" id="logo-texto"><span>Cani</span><span>Shop</span></span>
       </a>
       <div class="acciones">
@@ -180,6 +197,6 @@
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script src="productos.js"></script>
-  <script src="app.js?v=20261206i"></script>
+  <script src="app.js?v=20261207a"></script>
 </body>
 </html>
