@@ -259,8 +259,12 @@
         const f = fp, v = n => String(vals ? (vals[n] || "") : (f.elements[n] ? f.elements[n].value : "")).replace(/[|\n\r]+/g, " ").trim();
         const u = root.clientWidth / 150, set = (cls, txt, vacio) => { const el = root.querySelector(cls); el.textContent = txt || vacio; el.classList.toggle("fantasma", !txt); return el; };
         const m = set(".as-prev-msg", v("as_msg"), PREV.msg), p = set(".as-prev-para", v("as_para"), PREV.para), d = set(".as-prev-de", v("as_firma"), PREV.de);
-        let k = 1; m.style.lineHeight = 7.71 * u + "px"; m.style.fontSize = 8.6 * u + "px";
-        while (m.scrollHeight > m.clientHeight + 1 && k > .3) { k -= .05; m.style.fontSize = 8.6 * u * k + "px"; if (k < .62) m.style.lineHeight = 3.85 * u + "px"; }
+        const RAYAS = [38.48, 46.09, 54.0, 61.77, 69.97];
+        // letra más chica y firme, apoyada sobre las rayitas (cada renglón = una raya)
+        let k = 1; m.style.fontSize = 7.6 * u + "px"; m.style.lineHeight = 7.9 * u + "px"; m.style.paddingTop = "0px";
+        const ajusta = (lh) => { m.style.lineHeight = lh * u + "px"; m.style.paddingTop = Math.max(0, (RAYAS[0] - 1 - 30.9 - (lh / 2 + 2.3 * k))) * u + "px"; };
+        ajusta(7.9);
+        while (m.scrollHeight > m.clientHeight + 1 && k > .3) { k -= .05; m.style.fontSize = 7.6 * u * k + "px"; if (k < .8) ajusta(3.95); }
         [[p, 9.4], [d, 8.6]].forEach(([el, mm]) => { let q = 1; el.style.fontSize = mm * u + "px"; while (el.scrollWidth > el.clientWidth + 1 && q > .4) { q -= .05; el.style.fontSize = mm * u * q + "px"; } });
       };
       const prevHoy = () => pintarPrev($("#as-prev"));
