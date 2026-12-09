@@ -3833,8 +3833,8 @@ async function dibujar(){
   g.textBaseline="alphabetic";g.textAlign="left";
   const base=(top,lh,a,d)=>top+(lh-(a+d))/2+a;
   // mensaje
-  const bx=.056*W,bw=.44*W,RAYAS=[38.48,46.09,54.0,61.77,69.97],SUB=1.0*PX;let k=1,ls,fino=false;
-  const med=()=>{g.font=(7.9*PX*k)+"px "+FF;ls=partir(g,D.msg,bw);};
+  const bx=.056*W,bw=.44*W,RAYAS=[38.48,46.09,54.0,61.77,69.97],SUB=2.0*PX;let k=1,ls,fino=false;
+  const med=()=>{g.font=(7.3*PX*k)+"px "+FF;ls=partir(g,D.msg,bw);};
   med();while(ls.length>5&&k>.3){k-=.05;fino=ls.length>5&&k<.8;med();}
   const lh2=3.95*PX,y0=RAYAS[0]*PX-SUB;
   g.fillStyle="#783746";g.strokeStyle="#783746";g.lineJoin="round";g.lineWidth=.02*PX;
