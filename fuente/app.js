@@ -613,8 +613,21 @@
       if (k !== i) { i = k; }
       puntos.forEach((p, j) => p.classList.toggle("on", j === k));
     }, { passive: true });
-    pista.addEventListener("pointerdown", auto);
+    // Toque al banner: se abre con un solo toque aunque el carrusel se esté moviendo.
+    // (En celular, un toque mientras el carrusel se desliza a veces no cuenta como clic.)
+    let ini = null, yaFue = 0;
+    const pausa = () => { clearInterval(carReloj); clearTimeout(pista._t); pista._t = setTimeout(auto, 9000); };
+    pista.addEventListener("pointerdown", e => { ini = { x: e.clientX, y: e.clientY, t: Date.now(), k: Math.round(pista.scrollLeft / pista.clientWidth) }; pausa(); });
+    pista.addEventListener("pointerup", e => {
+      if (!ini) return; const d = Math.hypot(e.clientX - ini.x, e.clientY - ini.y), r = ini; ini = null;
+      if (d > 12 || Date.now() - r.t > 600) return;
+      const a = pista.children[r.k]; const h = a && a.getAttribute("href");
+      if (h && h.startsWith("#")) { yaFue = Date.now(); location.hash = h; }
+    });
+    pista.addEventListener("pointercancel", () => { ini = null; });
+    pista.addEventListener("click", e => { if (Date.now() - yaFue < 800) e.preventDefault(); });
     puntos.forEach(p => p.onclick = () => { ir(+p.dataset.s); auto(); });
+    document.addEventListener("visibilitychange", () => { document.hidden ? clearInterval(carReloj) : auto(); });
     auto();
   }
 
@@ -746,7 +759,7 @@
           <small class="pdx-paq-tot">Tu total: <b>${bs(costoPaq(p, cant))}</b>${cant > 1 ? ` por ${cant} unidades` : ""}.</small></div>` : ""}
         ${tieneVar(p) ? `<div class="pdx-etq">${PK ? `Tus modelos: <b>${selTot()} de ${cant}</b>${cant > 1 ? " · toca varias veces para repetir" : ""}` : `Modelo: <b>${esc(vari || "elige uno")}</b>`}</div>
           ${(() => { const nm = PK ? (sel[ult] ? ult : Object.keys(sel)[Object.keys(sel).length - 1]) : vari, vv = nm && p.variantes.find(x => x.nombre === nm); return vv ? `<div class="pdx-vista"><img src="${esc(vv.imagen || foto(p))}" alt=""><div><b>${esc(vv.nombre)}</b>${PK && sel[nm] > 1 ? `<small>×${sel[nm]}</small>` : ""}</div></div>` : ""; })()}
-          <div class="pdx-mods ${falta ? "falta" : ""}" id="pdx-mods">${p.variantes.map(v => { const q = PK ? (sel[v.nombre] || 0) : 0; return `<button type="button" class="pdx-mod ${PK ? (q ? "on" : "") : (v.nombre === vari ? "on" : "")}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}${q ? ` <em class="pdx-q">×${q}</em><span class="pdx-menos" data-menos="${esc(v.nombre)}" role="button" aria-label="Quitar uno">−</span>` : ""}</button>`; }).join("")}</div>` : ""}
+          <div class="pdx-mods ${falta ? "falta" : ""} ${p.variantes.length > 5 && p.variantes.some(v => v.imagen) ? "muchos" : ""}" id="pdx-mods">${p.variantes.map(v => { const q = PK ? (sel[v.nombre] || 0) : 0; return `<button type="button" class="pdx-mod ${PK ? (q ? "on" : "") : (v.nombre === vari ? "on" : "")}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}${q ? ` <em class="pdx-q">×${q}</em><span class="pdx-menos" data-menos="${esc(v.nombre)}" role="button" aria-label="Quitar uno">−</span>` : ""}</button>`; }).join("")}</div>` : ""}
         ${dispo ? `<div class="pdx-fila">
             <div class="pdx-cant"><button type="button" data-c="-1" aria-label="Menos">−</button><span>${cant}</span><button type="button" data-c="1" aria-label="Más">+</button></div>
             <button type="button" class="pdx-btn ${sinElegir ? "pide" : ""}" id="agregar">${textoBtn()}</button></div>

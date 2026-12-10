@@ -2956,3 +2956,20 @@ body.en-asw .sl-pag.sl-ancha{max-width:1300px;padding:0 24px}
 .sc-ops[hidden]{display:none!important}
 .maq-tx,.maq-tx *{text-align:left}
 .maq-op .maq-tx b,.maq-op .maq-tx em,.maq-op .maq-tx small{text-align:left}
+
+/* Banner de inicio: que se sienta tocable y responda al primer toque */
+.hero a.slide{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
+.hero a.slide img{-webkit-user-drag:none;user-select:none}
+.hero a.slide:active img{filter:brightness(.96)}
+
+/* Modelos en celular: cuando hay más de 5, se ven todos en una cuadrícula con su foto
+   (antes era una fila que había que deslizar de lado) */
+@media (max-width:820px){
+  .pdx-mods.muchos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;margin:0 0 16px;padding:0}
+  .pdx-mods.muchos .pdx-mod{flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;border-radius:14px;padding:4px 3px 6px;font-size:.66rem;line-height:1.15;text-align:center;border-width:2px;min-width:0;overflow-wrap:anywhere}
+  .pdx-mods.muchos .pdx-mod img{width:100%;height:auto;aspect-ratio:1;border-radius:10px;margin:0}
+  .pdx-mods.muchos .pdx-mod .pdx-q{position:absolute;top:5px;right:5px;margin:0;padding:1px 6px;border-radius:999px;background:#fff;color:#783746;font-size:.7rem}
+  .pdx-mods.muchos .pdx-mod .pdx-menos{position:absolute;top:5px;left:5px;margin:0;width:24px;height:24px}
+  .pdx-mods.muchos .pdx-mod.on{border-color:#fd95c8;background:#ffe0f0;box-shadow:0 2px 0 #fd95c8}
+}
+@media (max-width:360px){.pdx-mods.muchos{grid-template-columns:repeat(3,minmax(0,1fr))}}
