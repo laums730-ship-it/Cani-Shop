@@ -3214,7 +3214,23 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
     return `${fCorta(P.ini)} – ${fCorta(ult)}`;
   }
   const perRango = (P = PER) => diasDe(P) === 1 || P.tipo === "rango" ? "" : `${fCorta(P.ini)} al ${fCorta(sumD(P.fin, -1))}`;
-  const anterior = P => P.tipo === "mes" || P.tipo === "anio" ? mover(P, -1) : { tipo: "rango", ini: sumD(P.ini, -diasDe(P)), fin: P.ini };
+  // compara el MISMO lapso: si el período aún no termina (ej. 1 al 9 de diciembre), el anterior se corta en el mismo punto (1 al 9 de noviembre)
+  const anterior = P => {
+    const ahora = new Date(), h = d0(ahora);
+    const enCurso = P.ini <= ahora && P.fin > ahora && diasDe(P) > 1;
+    if (P.tipo === "mes" || P.tipo === "anio") {
+      const A = mover(P, -1);
+      if (!enCurso) return A;
+      const corridos = Math.round((h - P.ini) / DIA_MS) + 1;
+      return { tipo: "rango", ini: A.ini, fin: new Date(Math.min(+sumD(A.ini, corridos), +A.fin)) };
+    }
+    if (diasDe(P) === 1 && +P.ini === +h) { const t = ahora - P.ini; return { tipo: "rango", ini: sumD(P.ini, -1), fin: new Date(+sumD(P.ini, -1) + t) }; }
+    const A = { tipo: "rango", ini: sumD(P.ini, -diasDe(P)), fin: P.ini };
+    if (!enCurso) return A;
+    const corridos = Math.round((h - P.ini) / DIA_MS) + 1;
+    return { tipo: "rango", ini: A.ini, fin: sumD(A.ini, Math.min(corridos, diasDe(P))) };
+  };
+  const anteriorTxt = P => { const A = anterior(P); if (+A.fin - +A.ini < DIA_MS) return "ayer a esta hora"; const u = sumD(A.fin, -1); return +u === +A.ini ? fCorta(A.ini) : `${fCorta(A.ini)} al ${fCorta(u)}`; };
   const enRango = (l, P, f = fechaTx) => l.filter(p => { const d = f(p); return d >= P.ini && d < P.fin; });
   const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function ponerPer(P) {
@@ -3322,7 +3338,7 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
     const todosPer = enRango(TODOS, PER, p => new Date(p.creado));
     const noCanc = todosPer.filter(p => p.estado !== "cancelado"), pagadosDeEstos = todosPer.filter(p => p.estado === "pagado" || p.estado === "entregado");
     const tasa = noCanc.length ? pagadosDeEstos.length / todosPer.length * 100 : 0;
-    const delta = (a, b) => !b ? `<em class="neutro">sin datos del período anterior</em>` : `<em class="${a >= b ? "sube" : "baja"}">${a >= b ? "▲" : "▼"} ${Math.abs(Math.round((a - b) / b * 100))}% vs período anterior</em>`;
+    const delta = (a, b) => !b ? `<em class="neutro">sin datos de ${anteriorTxt(PER)}</em>` : `<em class="${a >= b ? "sube" : "baja"}">${a >= b ? "▲" : "▼"} ${Math.abs(Math.round((a - b) / b * 100))}% vs ${anteriorTxt(PER)}</em>`;
     $("#est-kpis").innerHTML = Object.entries(METRICAS).map(([id, [nom, f]]) => `<button type="button" class="kpi ${EST_MET === id ? "on" : ""}" data-met="${id}"><span>${nom}</span><b>${f(k[id])}</b>${delta(k[id], ka[id])}</button>`).join("")
       + `<div class="kpi kpi-fijo"><span>Margen de ganancia</span><b>${Math.round(k.margen)}%</b><em class="neutro">ganancia ÷ facturación</em></div>`
       + `<div class="kpi kpi-fijo"><span>Tasa de venta</span><b>${Math.round(tasa)}%</b><em class="neutro">${pagadosDeEstos.length} pagados de ${todosPer.length} pedidos</em></div>`
