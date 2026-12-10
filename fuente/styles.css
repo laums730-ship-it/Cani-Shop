@@ -7,7 +7,7 @@
   --rosa-osc:#783746;
   --fondo:#fffafb;
   --tinta:#783746; --gris:#7a6a70; --borde:#f3d3dd;
-  --menta:#d4f3e3; --amarillo:#ffe58a;
+  --menta:#d4f3e3; --amarillo:#fd95c8;
   --wa:#25d366; --radio:22px;
   --sombra:0 8px 28px rgba(253,149,200,.14);
 }
@@ -699,7 +699,7 @@ h1,h2,h3,h4,.btn,.sc-op-in b,.sc-caja-in b,.precio,.mega-col h4{font-family:var(
    Paleta actualizada: + amarillo #FFF275 para detalles
    Nada de azul: botones y campos siempre en café (Safari los pinta azules)
    ===================================================== */
-:root{--amarillo:#fff275}
+:root{--amarillo:#fd95c8}
 button,input,select,textarea,.sc-chip,.chip,.chip-sel,.opcion,.quiz-ops button,.cantidad button,.aviso-flecha,.icono,.menu-tienda,.pill{color:var(--cafe)}
 button{-webkit-appearance:none;appearance:none}
 input,select,textarea{-webkit-text-fill-color:currentColor}
@@ -713,14 +713,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--rosa-fuerte)}
 .aviso{background:var(--cafe)!important}
 .aviso-texto,.aviso-flecha{color:#fff!important;text-shadow:none!important}
 /* Detalles amarillos */
-.op-estrellas svg{fill:var(--amarillo)!important;stroke:#e9c94a;stroke-width:1}
+.op-estrellas svg{fill:var(--amarillo)!important;stroke:#ee6fae;stroke-width:1}
 .sc-tag{background:var(--amarillo)!important}
 .cinta-osc i{color:var(--amarillo)!important}
 .cinta i{color:var(--lila)!important}
 .etiqueta:not(.agotado){background:var(--amarillo)!important;color:var(--cafe)!important}
 .sc-num{box-shadow:0 0 0 4px #fff,0 0 0 6px var(--amarillo)!important}
-.quiz-prog i.on{background:var(--amarillo)!important;box-shadow:inset 0 0 0 1px #e9c94a}
-.hero .car-puntos button.on{background:var(--amarillo)!important}
+.quiz-prog i.on{background:var(--amarillo)!important;box-shadow:inset 0 0 0 1px #ee6fae}
+.hero .car-puntos button.on{background:#fff!important}
 .valor svg path:first-child{stroke:var(--cafe)!important;fill:var(--amarillo)!important}
 .t-per{color:#a07ac0!important}
 /* Banner: completo en celular (sin recortar). Si hay versión celular 1080×1080, se usa esa */
