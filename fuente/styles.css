@@ -3043,3 +3043,8 @@ body.cat-abierta{overflow:hidden}
 .jm-esc>div{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.2);border-radius:16px;padding:9px 12px;flex:initial;border:0;text-align:left}
 .jm-esc em{flex:none;font-style:normal;font-family:Fredoka,sans-serif;background:#fff;color:#ee6fae;border-radius:12px;min-width:76px;text-align:center;padding:6px 4px;font-size:1.05rem}
 .jm-esc span{font-weight:700;font-size:.88rem;line-height:1.3;color:#fff}
+.jm-combo .jm-esc{background:none!important;border:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important;display:grid!important}
+.jm-combo>.jm-esc>div{background:rgba(255,255,255,.2)!important}
+.cat-barra select{min-width:0;max-width:44%;padding:8px 12px;font-size:.85rem;text-overflow:ellipsis}
+.cat-filtrar{padding:8px 13px;font-size:.88rem;gap:6px}
+@media(max-width:420px){.cat-barra{gap:8px}.cat-barra select{max-width:40%}}
