@@ -86,13 +86,7 @@
         <div><span class="sc-tag">${l(G.titulo||"Arma tu Scoop")}</span>
           <h2>Lucky Scoops</h2><p>${l(G.intro||"Elige tus colores y personajes favoritos y armamos tu scoop.")}</p>
           <span class="btn">Armar mi scoop</span></div>
-        <div class="lucky-anim" aria-hidden="true">
-          <img class="la-taza" src="taza-cani.webp" alt="">
-          <img class="la-perla" src="perla.webp" alt="">
-          <span class="la-brillo"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-          <img class="la-premio la-p1" src="llavero.webp" alt="">
-          <img class="la-premio la-p2" src="libreta.webp" alt="">
-        </div>
+        <div class="lucky-garra" aria-hidden="true"><div class="gar-mov"><div class="gar-bal"><i class="gar-cable"></i><img class="gar-img" src="garra-scoops.webp" alt="" width="560" height="714" loading="lazy"></div></div></div>
       </a></section>`:""}
 
       ${s.slice(1).map(S).join("")}

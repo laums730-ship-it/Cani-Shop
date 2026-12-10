@@ -3048,3 +3048,9 @@ body.cat-abierta{overflow:hidden}
 .cat-barra select{min-width:0;max-width:44%;padding:8px 12px;font-size:.85rem;text-overflow:ellipsis}
 .cat-filtrar{padding:8px 13px;font-size:.88rem;gap:6px}
 @media(max-width:420px){.cat-barra{gap:8px}.cat-barra select{max-width:40%}}
+
+/* Lucky Scoops del inicio: garra con Pompompurín colgando */
+.lucky-garra{position:relative;justify-self:center;width:100%;display:flex;justify-content:center;align-self:center;margin:-28px 0 -28px;height:250px;overflow:hidden}
+.lucky-garra .gar-mov{width:min(150px,60%);min-width:130px;margin:0 0 4px}
+.lucky-garra .gar-bal{transform-origin:50% -500px}
+@media(max-width:820px){.lucky-garra{order:-1;margin:-18px 0 0;height:auto;overflow:visible}.lucky-garra .gar-mov{width:150px;min-width:0}}
