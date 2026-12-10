@@ -682,13 +682,18 @@
     };
     const chip = (c, g) => { const on = (g === "p" ? selP : selC).has(c.id), n = on ? null : cuantos(c.id, g);
       return `<button type="button" class="chip ${on ? "activo" : ""}" data-f="${g}" data-id="${esc(c.id)}" ${n === 0 ? "disabled" : ""} aria-pressed="${on}">${esc(c.nombre)}${on ? ' <span class="chip-x" aria-hidden="true">×</span>' : ""}</button>`; };
-    app.innerHTML = `<section class="seccion">
-      <h1 class="cat-titulo" id="cat-titulo"></h1>
-      <div id="cat-filtros"></div>
-      <div class="orden-barra"><span id="cuenta"></span>
+    app.innerHTML = `<section class="seccion cat-sec">
+      <div class="cat-barra">
+        <button type="button" class="cat-filtrar" id="cat-abrir" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Personaje y tipo<b id="cat-n" hidden></b></button>
+        <div class="cat-act" id="cat-act"></div>
+        <select id="orden" aria-label="Ordenar"><option value="destacados">Destacados</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option><option value="az">De la A a la Z</option></select>
+      </div>
+      <div class="cat-linea"><h1 class="cat-titulo" id="cat-titulo"></h1><span id="cuenta"></span></div>
+      <div id="grilla-cat"></div>
+      <div class="cat-velo" id="cat-velo" hidden><div class="cat-hoja" role="dialog" aria-label="Filtrar productos"><div class="cat-hoja-cab"><b>Filtrar</b><button type="button" class="cat-x" id="cat-cerrar" aria-label="Cerrar">×</button></div>
+        <div id="cat-filtros"></div>
         <label class="solo-stock"><input type="checkbox" id="solo-stock" ${SOLO_STOCK ? "checked" : ""}> Solo disponibles</label>
-        <select id="orden"><option value="destacados">Destacados</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option><option value="az">De la A a la Z</option></select></div>
-      <div id="grilla-cat"></div></section>`;
+        <div class="cat-hoja-pie"><button type="button" class="btn btn-sec" id="cat-limpiar2">Quitar filtros</button><button type="button" class="btn" id="cat-ver">Ver productos</button></div></div></div></section>`;
     const pintar = () => {
       const l = filtrar(), hay = selP.size || selC.size;
       try { sessionStorage.setItem("cani-cat", JSON.stringify({ h: location.hash, p: [...selP], c: [...selC] })); } catch (e) {}
@@ -698,9 +703,11 @@
         <div class="filtro-grupo"><span class="filtro-tit">Tipo de producto</span><div class="filtros">${CS.map(c => chip(c, "c")).join("")}</div></div>
         ${hay ? `<button type="button" class="filtro-limpiar" id="filtro-limpiar">Quitar filtros</button>` : ""}`;
       $("#cuenta").textContent = `${l.length} ${l.length === 1 ? "producto" : "productos"}`;
+      { const act = [...selP.values()].map(id => ["p", id]).concat([...selC.values()].map(id => ["c", id])), nn = $("#cat-n");
+        $("#cat-act").innerHTML = act.map(([g, id]) => `<button type="button" class="cat-tag" data-q="${g}" data-id="${esc(id)}">${esc(nombre(id))} <span aria-hidden="true">×</span></button>`).join("");
+        nn.hidden = !act.length; nn.textContent = act.length; $("#cat-ver").textContent = `Ver ${l.length} ${l.length === 1 ? "producto" : "productos"}`; }
       const soloJuegos = selC.size === 1 && selC.has("juegos-de-mesa") && !selP.size;
       $("#grilla-cat").innerHTML = l.length ? (soloJuegos ? libroJuegos(l) : grilla(l)) : `<p class="vacio">No hay productos con esa combinación. Prueba quitando un filtro.</p>`;
-      document.querySelectorAll("#cat-filtros .chip.activo").forEach(ch => { const f = ch.parentElement; if (f.scrollWidth > f.clientWidth) f.scrollLeft = ch.offsetLeft - f.offsetLeft - 16; });
     };
     pintar();
     $("#cat-filtros").addEventListener("click", e => {
@@ -709,6 +716,12 @@
       const g = b.dataset.f === "p" ? selP : selC, id = b.dataset.id;
       g.has(id) ? g.delete(id) : g.add(id); pintar();
     });
+    const velo = $("#cat-velo"), abrir = v => { velo.hidden = !v; document.body.classList.toggle("cat-abierta", v); };
+    $("#cat-abrir").onclick = () => abrir(true); $("#cat-cerrar").onclick = () => abrir(false); $("#cat-ver").onclick = () => abrir(false);
+    velo.addEventListener("click", e => { if (e.target === velo) abrir(false); });
+    $("#cat-limpiar2").onclick = () => { selP.clear(); selC.clear(); pintar(); };
+    $("#cat-act").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; (b.dataset.q === "p" ? selP : selC).delete(b.dataset.id); pintar(); });
+    document.addEventListener("keydown", function esc1(e) { if (!document.body.contains(velo)) return document.removeEventListener("keydown", esc1); if (e.key === "Escape") abrir(false); });
     $("#grilla-cat").addEventListener("click", e => { const b = e.target.closest("[data-jt]"); if (!b) return; const c = b.closest(".jm-cont"); c.querySelectorAll(".jm-tabs button").forEach(x => x.classList.toggle("on", x === b)); c.querySelectorAll(".jm-pan").forEach((x, i) => x.classList.toggle("on", i === +b.dataset.jt)); });
     $("#orden").value = ORDEN;
     $("#orden").onchange = e => { ORDEN = e.target.value; pintar(); };
