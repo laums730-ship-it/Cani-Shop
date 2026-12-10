@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Borrador juegos de mesa 2 · Cani Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#fd95c8;--fuerte:#ee6fae;--claro:#fce3ee;--cafe:#783746;--lila:#cca1e8;--crema:#fdf1e7}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--cafe);font-family:Comfortaa,sans-serif;font-size:14px}
+h1,h2,h3{font-family:Fredoka,sans-serif;font-weight:600;margin:0}
+.sw{display:flex;gap:6px;justify-content:center;padding:10px;background:var(--crema);flex-wrap:wrap}
+.sw button{font:inherit;font-weight:700;font-size:.78rem;border:2px solid var(--rosa);background:#fff;color:var(--cafe);border-radius:999px;padding:7px 12px;cursor:pointer}
+.sw button.on{background:var(--rosa);box-shadow:0 3px 0 #d8639f}
+.pg{max-width:760px;margin:0 auto;padding:16px 14px 50px;display:none}.pg.on{display:block}
+.nota{background:var(--crema);border-radius:14px;padding:8px 12px;font-size:.78rem;margin:0 0 14px}
+/* promo comun */
+.promo{background:var(--fuerte);color:#fff;border-radius:24px;padding:20px 18px;text-align:center}
+.promo h2{font-size:1.5rem;line-height:1.15}
+.promo small{display:block;margin-top:10px;font-size:.82rem;opacity:.95}
+/* P1 */
+.p1 .fila{display:flex;gap:10px;margin-top:14px}
+.p1 .fila div{flex:1;background:#fff;color:var(--fuerte);border-radius:18px;padding:12px 6px}
+.p1 .fila b{display:block;font-family:Fredoka;font-size:2rem;line-height:1}
+.p1 .fila span{display:block;font-size:.78rem;font-weight:700;color:var(--cafe);margin-top:4px}
+/* P2 escalera */
+.p2 .esc{display:grid;gap:8px;margin-top:14px;text-align:left}
+.p2 .esc div{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.2);border-radius:16px;padding:10px 12px}
+.p2 .esc em{flex:none;font-style:normal;font-family:Fredoka;background:#fff;color:var(--fuerte);border-radius:12px;min-width:68px;text-align:center;padding:6px 4px;font-size:1.25rem}
+.p2 .esc span{font-weight:700;font-size:.9rem;line-height:1.3}
+/* P3 barra */
+.p3{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 16px;border-radius:999px}
+.p3 b{font-family:Fredoka;font-size:1.05rem;line-height:1.2;flex:1}
+.p3 button{flex:none;font:inherit;font-weight:700;border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.78rem}
+.p3x{display:none;background:var(--claro);border-radius:18px;padding:12px 14px;margin-top:8px}.p3x.on{display:block}
+.p3x p{margin:0 0 6px}
+.ej{margin-top:12px;background:var(--crema);border-radius:16px;padding:10px 14px;font-size:.85rem}
+.ej b{color:var(--fuerte)}
+/* librito */
+.libro{position:relative}
+.pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;margin:0 -14px;padding:0 14px}.pista::-webkit-scrollbar{display:none}
+.pag{flex:0 0 100%;scroll-snap-align:center;background:#fff;border:2px solid var(--claro);border-radius:26px;overflow:hidden}
+.pag .foto{aspect-ratio:4/3;background:var(--claro)}
+.pag .c{padding:16px;text-align:center}
+.pag h2{font-size:1.3rem}.pag .l{margin:4px 0 0;font-size:.88rem}
+.pag .m{margin:8px 0 0;font-size:.78rem;opacity:.8}
+.pag .pr{font-family:Fredoka;font-size:1.5rem;margin:10px 0}
+.pag .bt{display:flex;gap:8px}.pag .bt button{flex:1;font:inherit;font-weight:700;border-radius:999px;padding:12px 10px;cursor:pointer;border:2px solid var(--rosa);background:#fff;color:var(--cafe)}
+.pag .bt .pri{background:var(--rosa);box-shadow:0 4px 0 #d8639f}
+.pts{display:flex;justify-content:center;gap:8px;margin:12px 0}.pts i{width:9px;height:9px;border-radius:50%;background:var(--claro)}.pts i.on{background:var(--fuerte);width:22px;border-radius:9px}
+.cont{text-align:center;font-size:.8rem;margin:6px 0 0}
+.hoja{display:none;position:fixed;inset:0;background:#78374655;align-items:flex-end;z-index:20}.hoja.on{display:flex}
+.hoja>div{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:560px;margin:0 auto;padding:18px 16px 24px;max-height:80vh;overflow:auto}
+.paso{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.paso i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--rosa);font-style:normal;font-family:Fredoka;display:grid;place-items:center;box-shadow:0 3px 0 #d8639f}
+.paso b{display:block}.paso span{font-size:.86rem}
+.gana{background:var(--cafe);color:#fff;border-radius:14px;padding:10px 14px;font-size:.86rem;margin-top:8px}
+</style></head><body>
+<div class="sw" id="sw"><button class="on" data-v="1">Promo 1</button><button data-v="2">Promo 2</button><button data-v="3">Promo 3</button><button data-v="4">Librito celular</button></div>
+
+<section class="pg on" id="v1"><div class="nota">Promo 1: dos números grandes, fondo rosa y letras blancas. Se entiende de un vistazo.</div>
+<div class="promo p1"><h2>Llevá más juegos, pagá menos</h2>
+<div class="fila"><div><b>10%</b><span>de descuento llevando 2 juegos</span></div><div><b>20%</b><span>de descuento llevando 3 juegos</span></div></div>
+<small>El descuento se aplica al juego más barato. Se ve solo en el carrito.</small></div>
+<div class="ej">Ejemplo: Coffee Rush + Happy Salmon = <b>Bs 180</b>, pagás <b>Bs 172,50</b>.</div></section>
+
+<section class="pg" id="v2"><div class="nota">Promo 2: una escalerita. Cada línea dice cuántos llevás y cuánto te bajan.</div>
+<div class="promo p2"><h2>Combo de juegos</h2>
+<div class="esc"><div><em>1 juego</em><span>Precio normal</span></div><div><em>2 juegos</em><span>10% de descuento en el más barato</span></div><div><em>3 juegos</em><span>20% de descuento en el más barato</span></div></div></div>
+<div class="ej">Ejemplo con los 3 juegos: Bs 255, pagás <b>Bs 240</b>.</div></section>
+
+<section class="pg" id="v3"><div class="nota">Promo 3: una barra delgada que no come espacio. "¿Cómo funciona?" abre el detalle.</div>
+<div class="promo p3"><b>Llevá 2 o 3 juegos y tenés descuento</b><button id="x3">¿Cómo?</button></div>
+<div class="p3x" id="p3x"><p><b>2 juegos:</b> 10% de descuento en el más barato.</p><p style="margin:0"><b>3 juegos:</b> 20% de descuento en el más barato.</p></div></section>
+
+<section class="pg" id="v4"><div class="nota">Librito: un juego por página. Se desliza de lado. Las reglas se abren aparte, en una hojita, y no se ven todas a la vez.</div>
+<div class="promo p3" style="margin-bottom:14px"><b>2 juegos: 10% de descuento · 3 juegos: 20%</b></div>
+<div class="libro"><div class="pista" id="pista"></div><div class="pts" id="pts"></div><div class="cont" id="cont"></div></div>
+<div class="hoja" id="hoja"><div id="hc"></div></div></section>
+
+<script>
+const J=[{n:"Coffee Rush Grab and Go",l:"Conviértete en barista",m:"1 a 6 jugadores · 15 min",p:"Bs 105",pasos:[["Reparte","Cada jugador recibe sus pedidos."],["Todos a la vez","Agarra los ingredientes que pide tu pedido."],["Entrega","Completa pedidos para ganar dinero."]],g:"Gana quien junte más dinero."},
+{n:"Happy Salmon",l:"Risas y movimiento en 90 segundos",m:"3 a 8 jugadores · 90 seg",p:"Bs 75",pasos:[["Reparte","Cada jugador toma su mazo."],["Busca pareja","Encuentra a quien tenga tu misma acción."],["Háganla juntos","Cumplan la acción y descarten."]],g:"Gana quien se queda sin cartas primero."},
+{n:"Taco Gato Cabra Queso Pizza",l:"Velocidad y reflejos",m:"2 a 8 jugadores · 10 min",p:"Bs 75",pasos:[["Reparte","Cartas boca abajo para todos."],["Di y baja","Di la palabra que sigue y baja una carta."],["Manotazo","Si coincide, todos golpean el mazo."]],g:"Gana quien se queda sin cartas primero."}];
+document.getElementById("pista").innerHTML=J.map((j,i)=>`<article class="pag"><div class="foto"></div><div class="c"><h2>${j.n}</h2><p class="l">${j.l}</p><p class="m">${j.m}</p><div class="pr">${j.p}</div><div class="bt"><button data-r="${i}">Cómo se juega</button><button class="pri">Agregar</button></div></div></article>`).join("");
+document.getElementById("pts").innerHTML=J.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("");
+const pista=document.getElementById("pista");const cont=document.getElementById("cont");cont.textContent="1 de 3 · deslizá para ver más";
+pista.onscroll=()=>{const i=Math.round(pista.scrollLeft/pista.clientWidth);document.querySelectorAll("#pts i").forEach((d,k)=>d.classList.toggle("on",k==i));cont.textContent=(i+1)+" de 3 · deslizá para ver más";};
+pista.onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;const j=J[+b.dataset.r];document.getElementById("hc").innerHTML=`<h2>${j.n}</h2><p style="margin:2px 0 8px">Cómo se juega</p>${j.pasos.map((p,i)=>`<div class="paso"><i>${i+1}</i><div><b>${p[0]}</b><span>${p[1]}</span></div></div>`).join("")}<div class="gana">${j.g}</div>`;document.getElementById("hoja").classList.add("on");};
+document.getElementById("hoja").onclick=e=>{if(e.target.id==="hoja")e.target.classList.remove("on");};
+document.getElementById("x3").onclick=()=>document.getElementById("p3x").classList.toggle("on");
+document.getElementById("sw").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#sw button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id==="v"+b.dataset.v));};
+</script></body></html>
