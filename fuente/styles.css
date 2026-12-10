@@ -3054,3 +3054,6 @@ body.cat-abierta{overflow:hidden}
 .lucky-garra .gar-mov{width:min(150px,60%);min-width:130px;margin:0 0 4px}
 .lucky-garra .gar-bal{transform-origin:50% -500px}
 @media(max-width:820px){.lucky-garra{order:-1;margin:-18px 0 0;height:auto;overflow:visible}.lucky-garra .gar-mov{width:150px;min-width:0}}
+.jm-esc b{font-family:Fredoka,sans-serif;font-weight:600;font-size:1.05rem;display:block}
+.jm-combo .jm-pie{margin:10px 0 0;font-size:.8rem;font-weight:700;color:#fff;opacity:.95}
+.jm-combo .jm-esc b{color:#fff!important}
