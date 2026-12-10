@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Borrador juegos de mesa · Cani Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#fd95c8;--claro:#fce3ee;--cafe:#783746;--lila:#cca1e8;--crema:#fdf1e7}
+*{box-sizing:border-box}body{margin:0;background:var(--crema);color:var(--cafe);font-family:Comfortaa,sans-serif;font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:Fredoka,sans-serif;font-weight:600;margin:0}
+.top{padding:22px 16px 6px;text-align:center}.top h1{font-size:1.5rem}.top p{margin:6px auto 0;max-width:520px;font-size:.9rem}
+.tabs{display:flex;gap:8px;justify-content:center;padding:14px 12px;position:sticky;top:0;background:var(--crema);z-index:5;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:700;border:2px solid var(--rosa);background:#fff;color:var(--cafe);border-radius:999px;padding:9px 16px;cursor:pointer}
+.tabs button.on{background:var(--rosa);box-shadow:0 3px 0 #d8639f}
+main{max-width:1060px;margin:0 auto;padding:6px 14px 60px}
+.vista{display:none}.vista.on{display:block}
+.nota{background:#fff;border:2px dashed var(--lila);border-radius:16px;padding:10px 14px;font-size:.82rem;margin:4px 0 16px}
+/* combo */
+.combo{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.combo div{flex:1 1 150px;background:#fff;border:2px solid var(--claro);border-radius:18px;padding:12px;text-align:center}
+.combo b{font-family:Fredoka,sans-serif;font-size:1.25rem;display:block;color:#d8639f}
+.combo small{display:block}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:#fff;border:2px solid var(--claro);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.foto{aspect-ratio:1;background:var(--claro) center/cover;position:relative}
+.foto i{position:absolute;left:10px;top:10px;background:var(--lila);color:#fff;border-radius:999px;font-style:normal;font-weight:700;font-size:.72rem;padding:4px 10px}
+.cb{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cb h3{font-size:1.15rem}.meta{display:flex;gap:6px;flex-wrap:wrap}
+.meta span{background:var(--claro);border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:700}
+.precio{font-family:Fredoka,sans-serif;font-size:1.3rem}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 18px;background:var(--rosa);color:var(--cafe);box-shadow:0 4px 0 #d8639f;cursor:pointer}
+.btn.sec{background:#fff;border:2px solid var(--rosa);box-shadow:none}
+/* como se juega */
+.pasos{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.pasos li{display:flex;gap:12px;align-items:flex-start;background:var(--crema);border-radius:16px;padding:10px 12px}
+.pasos .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--rosa);color:var(--cafe);font-family:Fredoka,sans-serif;display:grid;place-items:center;box-shadow:0 3px 0 #d8639f}
+.pasos b{display:block}.pasos span{font-size:.86rem}
+.gana{margin-top:10px;background:var(--cafe);color:#fff;border-radius:16px;padding:10px 14px;font-size:.88rem}
+.gana b{color:var(--rosa)}
+details.js{border-top:2px solid var(--claro);padding-top:10px}
+details.js summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.js summary::after{content:"+";font-family:Fredoka;font-size:1.3rem;color:#d8639f}
+details.js[open] summary::after{content:"–"}
+details.js .pasos{margin-top:10px}
+/* B: arma tu combo */
+.mesa{background:#fff;border:2px solid var(--claro);border-radius:26px;padding:16px;margin-bottom:16px}
+.fichas{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.ficha{border:3px solid var(--claro);border-radius:20px;padding:10px;text-align:center;cursor:pointer;background:#fff;font:inherit;color:inherit;position:relative}
+.ficha .foto{border-radius:14px;margin-bottom:8px}
+.ficha.on{border-color:var(--rosa);background:#fff7fb;box-shadow:0 4px 0 #d8639f}
+.ficha .ck{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--claro);display:grid;place-items:center;z-index:2}
+.ficha.on .ck{background:var(--rosa);border-color:var(--rosa)}
+.ficha.on .ck::after{content:"";width:8px;height:13px;border:solid var(--cafe);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ficha b{display:block;font-family:Fredoka,sans-serif}
+.total{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--claro);border-radius:20px;padding:12px 16px}
+.total .num{font-family:Fredoka,sans-serif;font-size:1.6rem}
+.total s{opacity:.6;font-size:1rem;margin-right:6px}
+.barra{display:flex;gap:6px;margin:12px 0 0}
+.barra i{flex:1;height:10px;border-radius:99px;background:#fff;border:2px solid var(--rosa)}
+.barra i.on{background:var(--rosa)}
+.msg{margin:8px 0 0;font-size:.86rem;font-weight:700}
+/* C: libro */
+.libro{display:grid;gap:16px}
+.lib{background:#fff;border:2px solid var(--claro);border-radius:26px;overflow:hidden;display:grid;grid-template-columns:1fr}
+@media(min-width:760px){.lib{grid-template-columns:280px 1fr}}
+.lib .foto{aspect-ratio:auto;min-height:260px}
+.lcont{padding:16px}
+.mini{display:flex;gap:6px;margin:12px 0}
+.mini button{font:inherit;font-weight:700;font-size:.8rem;border:2px solid var(--claro);background:#fff;color:var(--cafe);border-radius:999px;padding:7px 14px;cursor:pointer}
+.mini button.on{background:var(--lila);border-color:var(--lila);color:#fff}
+.panel{display:none}.panel.on{display:block}
+ul.trae{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.trae li{background:var(--crema);border-radius:14px;padding:8px 12px;font-size:.86rem}
+</style></head><body>
+<div class="top"><h1>Juegos de mesa · 3 ideas</h1><p>Toca cada pestaña para ver cómo quedaría. Los tres juegos son los que tenés hoy. Elegí una y la paso a la tienda.</p></div>
+<div class="tabs" id="tabs"><button class="on" data-v="a">Idea A · Estantería</button><button data-v="b">Idea B · Arma tu combo</button><button data-v="c">Idea C · Libro de reglas</button></div>
+<main>
+<div class="nota">Regla del combo: llevás 2 juegos, el de menor precio tiene 10% de descuento. Llevás 3, el de menor precio tiene 20%. Si hay dos con el mismo precio, se descuenta uno solo.</div>
+<div class="combo"><div><b>2 juegos</b><small>10% menos en el más barato</small></div><div><b>3 juegos</b><small>20% menos en el más barato</small></div></div>
+<section class="vista on" id="va"></section><section class="vista" id="vb"></section><section class="vista" id="vc"></section>
+</main>
+<script>
+const U="https://hsruqcqsjfukalcmnfcx.supabase.co/storage/v1/object/public/fotos/productos/";
+const J=[
+{id:"coffee",n:"Coffee Rush Grab and Go",p:105,img:U+"1796759076586-xa76u.jpg",jug:"1 a 6 jugadores",edad:"+8 años",dur:"15 min",trae:["137 cartas: 104 ingredientes y 33 pedidos","Manual en español"],
+ lema:"Conviértete en barista",pasos:[["Reparte","Cada jugador recibe sus pedidos. Los ingredientes quedan al centro."],["Todos a la vez","Sin turnos: agarra los ingredientes que pide tu pedido lo más rápido que puedas."],["Entrega","Completa pedidos para ganar dinero."]],gana:"Gana quien junte <b>más dinero</b> al final."},
+{id:"salmon",n:"Happy Salmon Juego de Cartas",p:75,img:U+"1796755391572-u9scp.webp",jug:"3 a 8 jugadores",edad:"+6 años",dur:"90 seg",trae:["96 cartas plastificadas","Manual en español"],
+ lema:"Risas y movimiento en 90 segundos",pasos:[["Reparte","Cada jugador toma su mazo y lo deja boca abajo."],["Busca pareja","Todos al mismo tiempo: voltea tu carta y encuentra a quien tenga tu misma acción."],["Háganla juntos","Cumplan la acción juntos y descarten la carta."]],gana:"Gana quien se quede <b>primero sin cartas</b>."},
+{id:"taco",n:"Taco Gato Cabra Queso Pizza",p:75,img:U+"1796755362081-8grng.webp",jug:"2 a 8 jugadores",edad:"+8 años",dur:"10 min",trae:["64 cartas plastificadas","Manual en español"],
+ lema:"Velocidad, concentración y reflejos",pasos:[["Reparte","Cada jugador recibe sus cartas boca abajo."],["Di y baja","Por turnos: di la palabra que sigue (taco, gato, cabra, queso, pizza) y baja una carta."],["Manotazo","Si la carta coincide con la palabra, ¡todos golpean el mazo! El último se lleva las cartas."]],gana:"Gana quien se queda <b>sin cartas primero</b>."}];
+const bs=n=>"Bs "+(Math.round(n*100)/100).toString().replace(".",",");
+const foto=(j,t="")=>`<div class="foto" style="background-image:url('${j.img}')">${t?`<i>${t}</i>`:""}</div>`;
+const meta=j=>`<div class="meta"><span>${j.jug}</span><span>${j.edad}</span><span>${j.dur}</span></div>`;
+const pasos=j=>`<ol class="pasos">${j.pasos.map((p,i)=>`<li><span class="n">${i+1}</span><div><b>${p[0]}</b><span>${p[1]}</span></div></li>`).join("")}</ol><div class="gana">${j.gana}</div>`;
+// A
+document.getElementById("va").innerHTML=`<div class="grid">${J.map(j=>`<article class="card">${foto(j,"Combo -10% / -20%")}<div class="cb"><h3>${j.n}</h3><small>${j.lema}</small>${meta(j)}<div class="precio">${bs(j.p)}</div><button class="btn">Agregar</button><details class="js"><summary>Cómo se juega</summary>${pasos(j)}</details></div></article>`).join("")}</div>`;
+// B
+const sel=new Set(["coffee"]);
+function pintarB(){const l=J.filter(j=>sel.has(j.id)),n=l.length,sub=l.reduce((a,j)=>a+j.p,0),min=n?Math.min(...l.map(j=>j.p)):0,pc=n>=3?.2:n==2?.1:0,desc=min*pc;
+ document.getElementById("vb").innerHTML=`<div class="mesa"><h2>Elegí tus juegos</h2><p style="margin:4px 0 12px;font-size:.88rem">Toca para sumar o quitar. Mirá cómo baja el precio.</p><div class="fichas">${J.map(j=>`<button type="button" class="ficha ${sel.has(j.id)?"on":""}" data-id="${j.id}"><span class="ck"></span>${foto(j)}<b>${j.n}</b><span>${bs(j.p)}</span></button>`).join("")}</div>
+ <div class="barra"><i class="${n>=1?"on":""}"></i><i class="${n>=2?"on":""}"></i><i class="${n>=3?"on":""}"></i></div>
+ <p class="msg">${n==0?"Elegí tu primer juego.":n==1?"Suma otro y el más barato tiene 10% menos.":n==2?"Suma uno más y el más barato tiene 20% menos.":"¡Combo completo! 20% menos en el más barato."}</p>
+ <div class="total"><div><small>${n} juego${n==1?"":"s"}${desc?` · ahorrás ${bs(desc)}`:""}</small><div class="num">${desc?`<s>${bs(sub)}</s>`:""}${bs(sub-desc)}</div></div><button class="btn">Agregar al carrito</button></div></div>
+ <h2 style="margin:18px 0 10px">Cómo se juega</h2><div class="grid">${l.map(j=>`<article class="card"><div class="cb"><h3>${j.n}</h3>${pasos(j)}</div></article>`).join("")||"<p>Elegí un juego para ver sus reglas.</p>"}</div>`;
+ document.querySelectorAll(".ficha").forEach(b=>b.onclick=()=>{sel.has(b.dataset.id)?sel.delete(b.dataset.id):sel.add(b.dataset.id);pintarB();});}
+pintarB();
+// C
+document.getElementById("vc").innerHTML=`<div class="libro">${J.map((j,i)=>`<article class="lib">${foto(j)}<div class="lcont"><h2>${j.n}</h2><small>${j.lema}</small>${meta(j)}<div class="mini" data-i="${i}"><button class="on" data-p="0">Resumen</button><button data-p="1">Cómo se juega</button><button data-p="2">Qué trae</button></div>
+ <div class="panel on"><p style="margin:0 0 10px">${j.lema}. Ideal para jugar en grupo.</p><div class="precio">${bs(j.p)}</div><p style="font-size:.82rem;margin:6px 0 10px">Combo: con otro juego, el más barato baja 10%.</p><button class="btn">Agregar</button></div>
+ <div class="panel">${pasos(j)}</div><div class="panel"><ul class="trae">${j.trae.map(t=>`<li>${t}</li>`).join("")}<li>Versión genérica de excelente calidad</li></ul></div></div></article>`).join("")}</div>`;
+document.querySelectorAll(".mini").forEach(m=>m.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;m.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));const ps=m.parentElement.querySelectorAll(".panel");ps.forEach((p,k)=>p.classList.toggle("on",k==+b.dataset.p));}));
+document.getElementById("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));["a","b","c"].forEach(k=>document.getElementById("v"+k).classList.toggle("on",k==b.dataset.v));};
+</script></body></html>
