@@ -45,10 +45,13 @@
     return `<article class="jm-lib"><a class="jm-foto" href="#/producto/${esc(p.id)}"><img src="${esc(foto(p))}" alt="${esc(sinEmoji(p.nombre))}" loading="lazy"></a>
       <div class="jm-cont"><h2>${esc(sinEmoji(p.nombre))}</h2>${r && r.lema ? `<small>${esc(r.lema)}</small>` : ""}
       ${ds.length ? `<div class="jm-meta">${ds.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
-      <div class="jm-tabs" role="tablist"><button type="button" class="on" data-jt="0">Resumen</button><button type="button" data-jt="1">Cómo se juega</button><button type="button" data-jt="2">Qué trae</button></div>
-      <div class="jm-pan on"><p>${esc(String(p.descripcion || "").split("\n")[0])}</p><div class="jm-precio">${bs(p.precio)}</div><a class="btn jm-btn" href="#/producto/${esc(p.id)}">${hayStock(p) ? "Elegir" : "Ver detalles"}</a></div>
-      <div class="jm-pan">${r ? pasosHtml(r) : `<p>Pronto te contamos cómo se juega.</p>`}</div>
-      <div class="jm-pan"><ul class="jm-trae">${((r && r.trae) || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></div></article>`; }).join("")}</div>`;
+      <div class="jm-precio">${bs(p.precio)}</div>
+      <div class="jm-bts"><button type="button" class="jm-b2" data-jr="${esc(p.id)}">Cómo se juega</button>${hayStock(p) ? (tieneVar(p) ? `<a class="jm-b1" href="#/producto/${esc(p.id)}">Elegir</a>` : `<button type="button" class="jm-b1" data-jadd="${esc(p.id)}">Agregar</button>`) : `<a class="jm-b1 off" href="#/producto/${esc(p.id)}">Agotado</a>`}</div></div></article>`; }).join("")}</div>
+    <div class="jm-hoja" id="jm-hoja" hidden><div class="jm-hoja-in"><button type="button" class="jm-x" data-jx aria-label="Cerrar">&times;</button><div id="jm-hoja-c"></div></div></div>`;
+  const abrirReglas = id => { const p = PRODS.find(x => x.id === id), h = $("#jm-hoja"); if (!p || !h) return; const r = reglasDe(p);
+    $("#jm-hoja-c").innerHTML = `<h2>${esc(sinEmoji(p.nombre))}</h2><p class="jm-sub">Cómo se juega</p>${r ? pasosHtml(r) : `<p>Pronto te contamos cómo se juega.</p>`}${r && r.trae && r.trae.length ? `<p class="jm-sub">Qué trae</p><ul class="jm-trae">${r.trae.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`;
+    h.hidden = false; document.body.style.overflow = "hidden"; };
+  const cerrarReglas = () => { const h = $("#jm-hoja"); if (h) h.hidden = true; document.body.style.overflow = ""; };
   const maxDe = (p, vari) => { const s = tieneVar(p) ? (p.variantes.find(v => v.nombre === vari) || {}).stock : p.stock; return typeof s === "number" ? s : 99; };
 
   // Copia guardada en el teléfono: si Supabase no responde (límite, internet lento), se muestra lo último que se vio
@@ -717,7 +720,7 @@
     $("#cat-limpiar2").onclick = () => { selP.clear(); selC.clear(); pintar(); };
     $("#cat-act").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; (b.dataset.q === "p" ? selP : selC).delete(b.dataset.id); pintar(); });
     document.addEventListener("keydown", function esc1(e) { if (!document.body.contains(velo)) return document.removeEventListener("keydown", esc1); if (e.key === "Escape") abrir(false); });
-    $("#grilla-cat").addEventListener("click", e => { const b = e.target.closest("[data-jt]"); if (!b) return; const c = b.closest(".jm-cont"); c.querySelectorAll(".jm-tabs button").forEach(x => x.classList.toggle("on", x === b)); c.querySelectorAll(".jm-pan").forEach((x, i) => x.classList.toggle("on", i === +b.dataset.jt)); });
+    $("#grilla-cat").addEventListener("click", e => { const r = e.target.closest("[data-jr]"); if (r) return abrirReglas(r.dataset.jr); const ad = e.target.closest("[data-jadd]"); if (ad) return agregar(ad.dataset.jadd, null, 1); if (e.target.closest("[data-jx]") || e.target.id === "jm-hoja") cerrarReglas(); });
     $("#orden").value = ORDEN;
     $("#orden").onchange = e => { ORDEN = e.target.value; pintar(); };
     $("#solo-stock").onchange = e => { SOLO_STOCK = e.target.checked; pintar(); };

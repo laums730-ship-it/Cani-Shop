@@ -3057,3 +3057,22 @@ body.cat-abierta{overflow:hidden}
 .jm-esc b{font-family:Fredoka,sans-serif;font-weight:600;font-size:1.05rem;display:block}
 .jm-combo .jm-pie{margin:10px 0 0;font-size:.8rem;font-weight:700;color:#fff;opacity:.95}
 .jm-combo .jm-esc b{color:#fff!important}
+
+/* Tarjeta limpia de juego: 2 botones */
+.jm-libro{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;margin:0 -16px;padding:2px 16px 8px}.jm-libro::-webkit-scrollbar{display:none}
+.jm-lib{flex:0 0 86%;scroll-snap-align:center;display:block!important;text-align:center}
+.jm-foto img{aspect-ratio:4/3!important;min-height:0!important}
+.jm-cont{padding:14px 16px 16px!important}
+.jm-meta{justify-content:center}
+.jm-precio{margin:10px 0!important}
+.jm-bts{display:flex;gap:8px}
+.jm-bts .jm-b1,.jm-bts .jm-b2{flex:1;font:inherit;font-family:Comfortaa,sans-serif;font-weight:700;font-size:.92rem;border-radius:999px;padding:12px 8px;cursor:pointer;text-align:center;text-decoration:none;color:#783746;border:2px solid #fd95c8;background:#fff;display:block}
+.jm-bts .jm-b1{background:#fd95c8;box-shadow:0 4px 0 #d8639f}
+.jm-bts .jm-b1.off{background:#fce3ee;border-color:#fce3ee;box-shadow:none;opacity:.8}
+@media(min-width:760px){.jm-libro{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;margin:0;padding:0}.jm-lib{flex:initial}}
+.jm-hoja{position:fixed;inset:0;background:rgba(120,55,70,.35);z-index:200;display:flex;align-items:flex-end;justify-content:center}.jm-hoja[hidden]{display:none}
+.jm-hoja-in{position:relative;background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:560px;padding:20px 16px 26px;max-height:82vh;overflow:auto;color:#783746}
+.jm-hoja-in h2{font-family:Fredoka,sans-serif;font-weight:600;font-size:1.35rem;margin:0 36px 0 0}
+.jm-sub{margin:4px 0 8px;font-weight:700;opacity:.8}
+.jm-x{position:absolute;right:12px;top:10px;width:36px;height:36px;border-radius:50%;border:2px solid #fce3ee;background:#fff;color:#783746;font-size:1.4rem;line-height:1;cursor:pointer}
+@media(min-width:760px){.jm-hoja{align-items:center}.jm-hoja-in{border-radius:26px}}
