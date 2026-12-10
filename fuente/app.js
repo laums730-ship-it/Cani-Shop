@@ -30,8 +30,25 @@
   // Precios especiales por paquete (ej. 3 por Bs 55): siempre se cobra la combinación más barata
   const paqDe = p => (Array.isArray(p.paquetes) ? p.paquetes : []).map(t => ({ cant: Math.floor(+t.cant), precio: +t.precio })).filter(t => t.cant >= 1 && t.precio > 0).sort((x, y) => x.cant - y.cant);
   const costoPaq = (p, q) => { const paq = paqDe(p), best = [0]; for (let i = 1; i <= q; i++) { let b = best[i - 1] + p.precio; paq.forEach(t => { if (t.cant <= i) b = Math.min(b, best[i - t.cant] + t.precio); }); best.push(b); } return best[q] || 0; };
-  const totalProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + costoPaq(p, q[id]) : a; }, 0); };
-  const ahorroProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoPaq(p, q[id]) : a; }, 0); };
+  const esJuego = p => !!(p && Array.isArray(p.categorias) && p.categorias.includes("juegos-de-mesa"));
+  // Combo de juegos de mesa: con 2 juegos el más barato tiene 10% menos; con 3 o más, 20% menos
+  const comboDto = its => { const pr = []; its.forEach(i => { const p = PRODS.find(x => x.id === i.id); if (esJuego(p)) for (let k = 0; k < i.cant; k++) pr.push(+p.precio); }); if (pr.length < 2) return 0; return Math.round(Math.min(...pr) * (pr.length >= 3 ? 20 : 10)) / 100; };
+  const ahorroPaq = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoPaq(p, q[id]) : a; }, 0); };
+  const totalProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + costoPaq(p, q[id]) : a; }, 0) - comboDto(its); };
+  const ahorroProds = its => ahorroPaq(its) + comboDto(its);
+  const reglasDe = p => { const r = p && p.reglas; return r && typeof r === "object" && Array.isArray(r.pasos) ? r : null; };
+  const pasosHtml = r => `<ol class="jm-pasos">${r.pasos.map((x, i) => `<li><span class="jm-n">${i + 1}</span><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></li>`).join("")}</ol>${r.gana ? `<div class="jm-gana">${esc(r.gana)}</div>` : ""}`;
+  const datosJuego = p => { const d = String(p.descripcion || ""), m = (re) => { const x = d.match(re); return x ? x[1].trim() : ""; };
+    return [m(/(\d+\s*(?:a|-)\s*\d+\s*jugadores|\d+\s*jugadores?)/i), m(/(\+\s*\d+\s*años)/i), m(/(\d+\s*(?:minutos|min|segundos|seg))/i)].filter(Boolean); };
+  const comboAviso = `<div class="jm-combo"><div><b>2 juegos</b><span>10% menos en el más barato</span></div><div><b>3 juegos</b><span>20% menos en el más barato</span></div></div>`;
+  const libroJuegos = lista => `${comboAviso}<div class="jm-libro">${lista.map(p => { const r = reglasDe(p), ds = datosJuego(p);
+    return `<article class="jm-lib"><a class="jm-foto" href="#/producto/${esc(p.id)}"><img src="${esc(foto(p))}" alt="${esc(sinEmoji(p.nombre))}" loading="lazy"></a>
+      <div class="jm-cont"><h2>${esc(sinEmoji(p.nombre))}</h2>${r && r.lema ? `<small>${esc(r.lema)}</small>` : ""}
+      ${ds.length ? `<div class="jm-meta">${ds.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+      <div class="jm-tabs" role="tablist"><button type="button" class="on" data-jt="0">Resumen</button><button type="button" data-jt="1">Cómo se juega</button><button type="button" data-jt="2">Qué trae</button></div>
+      <div class="jm-pan on"><p>${esc(String(p.descripcion || "").split("\n")[0])}</p><div class="jm-precio">${bs(p.precio)}</div><a class="btn jm-btn" href="#/producto/${esc(p.id)}">${hayStock(p) ? "Elegir" : "Ver detalles"}</a></div>
+      <div class="jm-pan">${r ? pasosHtml(r) : `<p>Pronto te contamos cómo se juega.</p>`}</div>
+      <div class="jm-pan"><ul class="jm-trae">${((r && r.trae) || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></div></article>`; }).join("")}</div>`;
   const maxDe = (p, vari) => { const s = tieneVar(p) ? (p.variantes.find(v => v.nombre === vari) || {}).stock : p.stock; return typeof s === "number" ? s : 99; };
 
   // Copia guardada en el teléfono: si Supabase no responde (límite, internet lento), se muestra lo último que se vio
@@ -203,7 +220,7 @@
         <button class="quitar" data-quitar="${i.k}">Quitar</button>
       </div>`).join("") + htmlPol : `<div class="carrito-vacio"><div class="cv-cani" aria-hidden="true"></div><p>Hay tantas cositas lindas esperándote…</p><a class="btn cv-btn" href="#/catalogo" data-cerrar-carrito>Ver la tienda</a></div>`;
     $("#subtotal").textContent = bs(totalProds(items) + packsPol.length * polPrecio());
-    { const ah = ahorroProds(items); $("#carrito-items").insertAdjacentHTML("beforeend", ah > 0 ? `<p class="item-ahorro">Precio especial aplicado: ahorras ${bs(ah)}</p>` : ""); }
+    { const ah = ahorroProds(items); $("#carrito-items").insertAdjacentHTML("beforeend", ah > 0 ? `<p class="item-ahorro">${comboDto(items) > 0 ? "Combo de juegos aplicado" : "Precio especial aplicado"}: ahorras ${bs(ah)}</p>` : ""); }
     $("#carrito-pie").style.display = items.length || packsPol.length ? "" : "none";
   }
   $("#carrito-items").addEventListener("click", e => {
@@ -318,7 +335,7 @@
       const p = PRODS.find(x => x.id === i.id);
       return `• ${i.cant} x ${p.nombre}${i.variante ? ` (${i.variante})` : ""} — ${bs(p.precio * i.cant)}`;
     });
-    { const ah = ahorroProds(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); }
+    { const ah = ahorroPaq(items), cd = comboDto(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); if (cd > 0) lineas.push(`• Combo juegos de mesa: -${bs(cd)}`); }
     packsPol.forEach(k => lineas.push(`• 1 x Pack 4 polaroids — ${bs(polPrecio())}`, `   📸 Pack 4 polaroids (fotos subidas en la web, código ${k.carpeta.slice(5)})`));
     const total = totalProds(items) + packsPol.length * polPrecio();
     const msg = [`🌸 *NUEVO PEDIDO · ${String(T.nombre).toUpperCase()}* 🌸`, numero ? `Pedido #${numero}` : null, "",
@@ -547,7 +564,7 @@
         ${bans.length > 1 ? `<div class="car-puntos" id="car-puntos">${bans.map((_, i) => `<button data-s="${i}" aria-label="Banner ${i + 1}" class="${i ? "" : "on"}"></button>`).join("")}</div>` : ""}
       </section>` : ""}
 
-      ${pers.length ? `<section class="seccion pers-fila"><h2 class="fila-tit">Personajes</h2><div class="marcas-fila">${pers.map(c => `<a class="marca-item ${c.imagen ? "con-foto" : ""}" href="#/catalogo/${c.id}" title="${esc(c.nombre)}" aria-label="${esc(c.nombre)}"><div class="circ">${circ(c)}</div><span class="marca-nom">${esc(c.nombre)}</span></a>`).join("")}</div></section>` : ""}
+      ${pers.length ? `<section class="seccion pers-fila"><h2 class="fila-tit">Personajes</h2><div class="pers-nombres">${pers.map(c => `<a class="pers-pill" href="#/catalogo/${c.id}">${esc(c.nombre)}</a>`).join("")}</div></section>` : ""}
 
       ${VIDS.length ? `<section class="seccion pers-fila vid-fila"><h2 class="fila-tit">Videos</h2><div class="marcas-fila">${circulosVideo(VIDS)}</div></section>` : ""}
 
@@ -681,7 +698,8 @@
         <div class="filtro-grupo"><span class="filtro-tit">Tipo de producto</span><div class="filtros">${CS.map(c => chip(c, "c")).join("")}</div></div>
         ${hay ? `<button type="button" class="filtro-limpiar" id="filtro-limpiar">Quitar filtros</button>` : ""}`;
       $("#cuenta").textContent = `${l.length} ${l.length === 1 ? "producto" : "productos"}`;
-      $("#grilla-cat").innerHTML = l.length ? grilla(l) : `<p class="vacio">No hay productos con esa combinación. Prueba quitando un filtro.</p>`;
+      const soloJuegos = selC.size === 1 && selC.has("juegos-de-mesa") && !selP.size;
+      $("#grilla-cat").innerHTML = l.length ? (soloJuegos ? libroJuegos(l) : grilla(l)) : `<p class="vacio">No hay productos con esa combinación. Prueba quitando un filtro.</p>`;
       document.querySelectorAll("#cat-filtros .chip.activo").forEach(ch => { const f = ch.parentElement; if (f.scrollWidth > f.clientWidth) f.scrollLeft = ch.offsetLeft - f.offsetLeft - 16; });
     };
     pintar();
@@ -691,6 +709,7 @@
       const g = b.dataset.f === "p" ? selP : selC, id = b.dataset.id;
       g.has(id) ? g.delete(id) : g.add(id); pintar();
     });
+    $("#grilla-cat").addEventListener("click", e => { const b = e.target.closest("[data-jt]"); if (!b) return; const c = b.closest(".jm-cont"); c.querySelectorAll(".jm-tabs button").forEach(x => x.classList.toggle("on", x === b)); c.querySelectorAll(".jm-pan").forEach((x, i) => x.classList.toggle("on", i === +b.dataset.jt)); });
     $("#orden").value = ORDEN;
     $("#orden").onchange = e => { ORDEN = e.target.value; pintar(); };
     $("#solo-stock").onchange = e => { SOLO_STOCK = e.target.checked; pintar(); };
@@ -760,6 +779,8 @@
         ${tieneVar(p) ? `<div class="pdx-etq">${PK ? `Tus modelos: <b>${selTot()} de ${cant}</b>${cant > 1 ? " · toca varias veces para repetir" : ""}` : `Modelo: <b>${esc(vari || "elige uno")}</b>`}</div>
           ${(() => { const nm = PK ? (sel[ult] ? ult : Object.keys(sel)[Object.keys(sel).length - 1]) : vari, vv = nm && p.variantes.find(x => x.nombre === nm); return vv ? `<div class="pdx-vista"><img src="${esc(vv.imagen || foto(p))}" alt=""><div><b>${esc(vv.nombre)}</b>${PK && sel[nm] > 1 ? `<small>×${sel[nm]}</small>` : ""}</div></div>` : ""; })()}
           <div class="pdx-mods ${falta ? "falta" : ""} ${p.variantes.length > 5 && p.variantes.some(v => v.imagen) ? "muchos" : ""}" id="pdx-mods">${p.variantes.map(v => { const q = PK ? (sel[v.nombre] || 0) : 0; return `<button type="button" class="pdx-mod ${PK ? (q ? "on" : "") : (v.nombre === vari ? "on" : "")}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}${q ? ` <em class="pdx-q">×${q}</em><span class="pdx-menos" data-menos="${esc(v.nombre)}" role="button" aria-label="Quitar uno">−</span>` : ""}</button>`; }).join("")}</div>` : ""}
+        ${esJuego(p) ? comboAviso : ""}
+        ${reglasDe(p) ? `<div class="jm-prod"><div class="pdx-etq">Cómo se juega</div>${pasosHtml(reglasDe(p))}</div>` : ""}
         ${dispo ? `<div class="pdx-fila">
             <div class="pdx-cant"><button type="button" data-c="-1" aria-label="Menos">−</button><span>${cant}</span><button type="button" data-c="1" aria-label="Más">+</button></div>
             <button type="button" class="pdx-btn ${sinElegir ? "pide" : ""}" id="agregar">${textoBtn()}</button></div>
@@ -1661,7 +1682,7 @@ Gracias por ser parte de nuestro pequeño mundo. ♡`;
     slug: "quien-es-obakenu",
     titulo: "¿Quién es Obakenu? El fantasmita japonés que conquista a todos",
     resumen: "Conoce su historia y a sus personajes más populares en menos de un minuto.",
-    fecha: "2026-11-03", personaje: "obakenu", portada: "portada-obakenu.webp",
+    fecha: "2026-11-03", personaje: "gatitos", portada: "portada-obakenu.webp",
     texto: `Seguro ya lo viste en una libreta, un sticker o un llavero: un fantasmita redondito y de carita tierna. Se llama Obakenu y es uno de los personajes kawaii más queridos de Japón.
 
 Fue creado en 2020 por CRUX, una marca japonesa de papelería, con una idea muy simple: los fantasmas no tienen por qué dar miedo; pueden ser amigos de todos.

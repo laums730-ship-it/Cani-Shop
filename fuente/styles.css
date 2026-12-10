@@ -2973,3 +2973,37 @@ body.en-asw .sl-pag.sl-ancha{max-width:1300px;padding:0 24px}
   .pdx-mods.muchos .pdx-mod.on{border-color:#fd95c8;background:#ffe0f0;box-shadow:0 2px 0 #fd95c8}
 }
 @media (max-width:360px){.pdx-mods.muchos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ---------- Juegos de mesa: libro de reglas ---------- */
+.jm-combo{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.jm-combo>div{flex:1 1 140px;background:#fff;border:2px solid #fce3ee;border-radius:18px;padding:10px 12px;text-align:center}
+.jm-combo b{display:block;font-family:Fredoka,sans-serif;color:#d8639f;font-size:1.15rem}
+.jm-combo span{font-size:.8rem;color:#783746}
+.jm-libro{display:grid;gap:16px}
+.jm-lib{background:#fff;border:2px solid #fce3ee;border-radius:26px;overflow:hidden;display:grid;grid-template-columns:1fr}
+.jm-foto{display:block;background:#fce3ee}.jm-foto img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.jm-cont{padding:16px;color:#783746}
+.jm-cont h2{font-family:Fredoka,sans-serif;font-weight:600;font-size:1.3rem;margin:0}
+.jm-cont small{display:block;margin-top:2px}
+.jm-meta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.jm-meta span{background:#fce3ee;border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:700}
+.jm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.jm-tabs button{font:inherit;font-weight:700;font-size:.8rem;border:2px solid #fce3ee;background:#fff;color:#783746;border-radius:999px;padding:7px 14px;cursor:pointer}
+.jm-tabs button.on{background:#cca1e8;border-color:#cca1e8;color:#fff}
+.jm-pan{display:none}.jm-pan.on{display:block}
+.jm-pan p{margin:0 0 10px;font-size:.9rem}
+.jm-precio{font-family:Fredoka,sans-serif;font-size:1.4rem;margin-bottom:10px}
+.jm-pasos{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.jm-pasos li{display:flex;gap:12px;align-items:flex-start;background:#fdf1e7;border-radius:16px;padding:10px 12px}
+.jm-n{flex:none;width:32px;height:32px;border-radius:50%;background:#fd95c8;color:#783746;font-family:Fredoka,sans-serif;display:grid;place-items:center;box-shadow:0 3px 0 #d8639f}
+.jm-pasos b{display:block}.jm-pasos li span:not(.jm-n){font-size:.86rem}
+.jm-gana{margin-top:10px;background:#783746;color:#fff;border-radius:16px;padding:10px 14px;font-size:.88rem}
+.jm-trae{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.jm-trae li{background:#fdf1e7;border-radius:14px;padding:8px 12px;font-size:.86rem}
+.jm-prod{margin:14px 0}
+@media(min-width:760px){.jm-lib{grid-template-columns:280px 1fr}.jm-foto img{aspect-ratio:auto;min-height:100%}}
+
+/* Personajes del inicio: solo nombres */
+.pers-nombres{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:4px 0}
+.pers-pill{font-family:Comfortaa,sans-serif;font-weight:700;color:#783746;background:#fff;border:2px solid #fd95c8;border-radius:999px;padding:10px 20px;text-decoration:none;box-shadow:0 3px 0 #fd95c8;transition:transform .15s}
+.pers-pill:hover,.pers-pill:active{transform:translateY(2px);box-shadow:0 1px 0 #fd95c8;background:#fce3ee}

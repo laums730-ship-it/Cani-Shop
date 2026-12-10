@@ -2432,7 +2432,6 @@
       { id: "hello-kitty", nombre: "Hello Kitty", tipo: "personaje", marca: true, emoji: "🎀" },
       { id: "snoopy", nombre: "Snoopy", tipo: "personaje", marca: true, imagen: SH + "files/Snoopy_abrazando_un_corazon_rojo.png?v=1792955473&width=800" },
       { id: "stitch", nombre: "Stitch", tipo: "personaje", marca: true, emoji: "💙" },
-      { id: "obakenu", nombre: "Obakenu", tipo: "personaje", marca: true, emoji: "👻" },
       { id: "bts", nombre: "BTS", tipo: "personaje", marca: true, emoji: "💜" },
       { id: "gatitos", nombre: "Gatitos", tipo: "personaje", marca: true, emoji: "🐱" },
       { id: "papeleria", nombre: "Papelería", tipo: "categoria", imagen: SH + "collections/Papeleria_kawaii_en_circulo_pastel.png?v=1792963793&width=800" },
@@ -2440,7 +2439,7 @@
       { id: "beauty", nombre: "Beauty", tipo: "categoria", emoji: "💄" },
       { id: "accesorios", nombre: "Accesorios", tipo: "categoria", emoji: "👛" },
       { id: "juegos-kawaii", nombre: "Juegos/Kawaii", tipo: "categoria", emoji: "🎮" },
-      { id: "happy-box", nombre: "Happy Box", tipo: "categoria", emoji: "🎁" }
+      { id: "juegos-de-mesa", nombre: "Juegos de mesa", tipo: "categoria" }
     ]
   };
 
@@ -3572,7 +3571,8 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
       : "El stock se descuenta solo al guardar como <b>Confirmado</b>, <b>Pagado</b> o <b>Entregado</b>. Si lo cancelas, vuelve.";
   }
   // Precios especiales por paquete (ej. 10 por Bs 160): se descuentan en la primera línea del producto
-  const PAQ_NOTA = "Precio especial por paquete";
+  const PAQ_NOTA = "Precio especial por paquete", COMBO_NOTA = "Combo juegos de mesa";
+  const esJuegoMesa = id => { const p = PRODS.find(x => x.id === id); return !!(p && Array.isArray(p.categorias) && p.categorias.includes("juegos-de-mesa")); };
   const costoPaq = (base, paq, q) => { const best = [0]; for (let i = 1; i <= q; i++) { let b = best[i - 1] + base; paq.forEach(t => { const n = Math.floor(+t.cant), pr = +t.precio; if (n >= 1 && pr > 0 && n <= i) b = Math.min(b, best[i - n] + pr); }); best.push(b); } return best[q] || 0; };
   function planPaq() {   // [{k, dto}] descuentos que corresponden según los paquetes de cada producto
     const por = {}, plan = [];
@@ -3582,16 +3582,23 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
       const ks = por[id], q = ks.reduce((a, k) => a + num(ED.items[k].cant), 0), base = num(p.precio);
       const dto = Math.round((base * q - costoPaq(base, paq, q)) * 100) / 100;
       const el = ks.filter(k => !num(ED.items[k].desc) || ED.items[k].desc_nota === PAQ_NOTA);
-      plan.push({ ks, el, k0: el[0], dto });
+      plan.push({ ks, el, k0: el[0], dto, nota: PAQ_NOTA });
     });
+    // combo de juegos de mesa: con 2 juegos el más barato tiene 10%, con 3 o más tiene 20%
+    { const ks = []; ED.items.forEach((i, k) => { if (!i.en_scoop && i.id && esJuegoMesa(i.id)) ks.push(k); });
+      const n = ks.reduce((a, k) => a + num(ED.items[k].cant), 0);
+      if (ks.length) { const kmin = ks.reduce((a, k) => num(ED.items[k].precio) < num(ED.items[a].precio) ? k : a, ks[0]), pmin = num(ED.items[kmin].precio);
+        const dto = n >= 3 ? Math.round(pmin * 20) / 100 : n === 2 ? Math.round(pmin * 10) / 100 : 0;
+        const libre = !num(ED.items[kmin].desc) || ED.items[kmin].desc_nota === COMBO_NOTA;
+        plan.push({ ks, el: libre ? [kmin] : [], k0: libre ? kmin : undefined, dto, nota: COMBO_NOTA }); } }
     return plan;
   }
   function aplicarPaq() {
     if (!ED) return;
-    planPaq().forEach(({ ks, el, k0, dto }) => {
-      ks.forEach(k => { const it = ED.items[k]; if (it.desc_nota === PAQ_NOTA) { it.desc = 0; it.desc_nota = ""; delete it.desc_u; delete it.modo_desc; } });
+    planPaq().forEach(({ ks, el, k0, dto, nota }) => {
+      ks.forEach(k => { const it = ED.items[k]; if (it.desc_nota === nota) { it.desc = 0; it.desc_nota = ""; delete it.desc_u; delete it.modo_desc; } });
       if (dto > 0 && k0 !== undefined) { let rest = dto; const W = el.reduce((a, k) => a + num(ED.items[k].cant), 0);
-        el.forEach((k, j) => { const it = ED.items[k], parte = j === el.length - 1 ? rest : Math.round(dto * num(it.cant) / W * 100) / 100; rest = Math.round((rest - parte) * 100) / 100; if (parte > 0) { it.desc = parte; it.desc_nota = PAQ_NOTA; } }); }
+        el.forEach((k, j) => { const it = ED.items[k], parte = j === el.length - 1 ? rest : Math.round(dto * num(it.cant) / W * 100) / 100; rest = Math.round((rest - parte) * 100) / 100; if (parte > 0) { it.desc = parte; it.desc_nota = nota; } }); }
     });
   }
   function pintarItems(auto) {
@@ -3614,8 +3621,8 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
           <label>Motivo<input data-k="${k}" data-f="desc_nota" value="${esc(i.desc_nota || "")}" placeholder="Ej: TikTok live"></label>
         </div></div>`;
     }).join("") : `<p class="ayuda" style="margin:0">Sin productos todavía.</p>`;
-    { const pend = planPaq().filter(x => x.dto > 0 && x.k0 !== undefined && Math.abs(x.el.reduce((a, k) => a + (ED.items[k].desc_nota === PAQ_NOTA ? num(ED.items[k].desc) : 0), 0) - x.dto) > 0.01).reduce((a, x) => a + x.dto, 0), b = $("#ped-paq");
-      b.hidden = !pend; b.textContent = `Aplicar precio por paquete (ahorro ${bs(pend)})`; }
+    { const pend = planPaq().filter(x => x.dto > 0 && x.k0 !== undefined && Math.abs(x.el.reduce((a, k) => a + (ED.items[k].desc_nota === x.nota ? num(ED.items[k].desc) : 0), 0) - x.dto) > 0.01).reduce((a, x) => a + x.dto, 0), b = $("#ped-paq");
+      b.hidden = !pend; b.textContent = `Aplicar precios especiales (ahorro ${bs(pend)})`; }
     totalesPed();
   }
   function refrescarLineas() {
@@ -3653,7 +3660,7 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
     else it0[f] = ["cant", "precio", "desc"].includes(f) ? num(e.target.value) : e.target.value;
     if (f === "cant" && it0.cant < 1) it0.cant = 1;
     if (f === "cant" && modoDesc(it0) === "u" && it0.desc_u !== undefined) it0.desc = Math.round(num(it0.desc_u) * num(it0.cant) * 100) / 100;
-    if (f === "descv" && it0.desc_nota === PAQ_NOTA) { it0.desc_nota = "Descuento manual"; }
+    if (f === "descv" && (it0.desc_nota === PAQ_NOTA || it0.desc_nota === COMBO_NOTA)) { it0.desc_nota = "Descuento manual"; }
     if (f === "cant" && !ED.stock_descontado) { aplicarPaq(); refrescarLineas(); const pb = $("#ped-paq"); if (pb) pb.hidden = true; }
     const dh = document.querySelector(`[data-dh="${k}"]`); if (dh) dh.textContent = txtDesc(it0);
     const l = document.querySelector(`[data-linea="${k}"]`); if (l) l.textContent = bs(linea(ED.items[k]));
