@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Carta para Lili</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&family=Comfortaa:wght@700&family=Sue+Ellen+Francisco&display=block" rel="stylesheet">
+<style>
+body{margin:0;background:#fce3ee;color:#783746;font-family:Comfortaa,sans-serif;text-align:center;padding:18px 14px 40px}
+h1{font-family:Fredoka,sans-serif;font-weight:500;font-size:1.5rem;margin:6px 0 14px}
+img{display:block;width:100%;max-width:640px;margin:0 auto 18px;border-radius:12px;box-shadow:0 6px 18px #78374622;background:#fef2f9;min-height:120px}
+button{font:inherit;font-weight:700;background:#783746;color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:1rem;cursor:pointer}
+button[disabled]{opacity:.6}
+p{font-size:.85rem;margin:14px auto 0;max-width:420px}
+</style></head><body>
+<h1>Carta para Lili</h1>
+<img id="carta" alt="Carta de amigo secreto">
+<button id="pdf" disabled>Preparando…</button>
+<p>Se descarga en una hoja A4. Imprimila al 100% (sin ajustar a la página) y recortá la carta.</p>
+<script>
+const MSG="No ha sido un año fácil, pero tenernos la una a la otra ha hecho que el camino sea más llevadero. Qué bonito es saber que, incluso en momentos difíciles, Dios también nos regala compañía para seguir adelante",
+      DE="Lili", FF='"Sue Ellen Francisco",cursive', PX=12, W=150*PX, H=100*PX;
+function partir(g,txt,ancho){const out=[];let ln="";txt.split(/\s+/).forEach(w=>{const t=ln?ln+" "+w:w;if(g.measureText(t).width>ancho&&ln){out.push(ln);ln=w;}else ln=t;});if(ln)out.push(ln);return out;}
+function corazon(g,cx,cy,s,col){g.save();g.translate(cx,cy);g.scale(s,s);g.beginPath();g.moveTo(0,.35);g.bezierCurveTo(-1.1,-.35,-.6,-1,0,-.45);g.bezierCurveTo(.6,-1,1.1,-.35,0,.35);g.closePath();g.fillStyle=col;g.fill();g.restore();}
+async function dibujar(){
+  try{await document.fonts.load("80px "+FF.split(",")[0],MSG+DE);await document.fonts.ready;}catch(e){}
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src="amigo-carta-fondo.webp";});
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+  g.fillStyle="#fef2f9";g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H);g.textBaseline="alphabetic";g.textAlign="left";
+  const bx=.056*W,bw=.44*W,RAYAS=[38.48,46.09,54.0,61.77,69.97],SUB=2.0*PX;let k=1,ls;
+  const med=()=>{g.font=(7.3*PX*k)+"px "+FF;ls=partir(g,MSG,bw-3*PX);};
+  med();while(ls.length>5&&k>.3){k-=.02;med();}
+  g.fillStyle="#783746";let yU=0,xU=0;
+  ls.forEach((l,n)=>{const y=RAYAS[n]*PX-SUB;g.fillText(l,bx,y);yU=y;xU=bx+g.measureText(l).width;});
+  corazon(g,xU+2.4*PX,yU-1.9*PX,1.9*PX,"#cca1e8");
+  // para: un corazón
+  corazon(g,.656*W+3.2*PX,.615*H+.082*H-3.4*PX,3.4*PX,"#c8213c");
+  // de: Lili
+  let fs=8.6*PX;g.font=fs+"px "+FF;g.fillStyle="#c8213c";
+  g.fillText(DE,.224*W,(.796*H+.066*H)-.4*PX-fs*.2);
+  return cv;
+}
+let CV=null;
+dibujar().then(cv=>{CV=cv;document.getElementById("carta").src=cv.toDataURL("image/png");const b=document.getElementById("pdf");b.disabled=false;b.textContent="Descargar PDF";})
+.catch(e=>{document.getElementById("pdf").textContent="No se pudo preparar";console.warn(e);});
+document.getElementById("pdf").onclick=()=>{const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+  pdf.addImage(CV.toDataURL("image/jpeg",.95),"JPEG",30,20,150,100);pdf.save("Carta-amigo-secreto-Lili.pdf");};
+</script></body></html>
