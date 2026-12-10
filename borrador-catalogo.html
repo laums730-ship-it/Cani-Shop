@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Borrador catálogo · Cani Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#fd95c8;--claro:#fce3ee;--cafe:#783746;--lila:#cca1e8;--crema:#fdf1e7}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--cafe);font-family:Comfortaa,sans-serif;font-size:14px}
+h1,h2{font-family:Fredoka,sans-serif;font-weight:600;margin:0}
+.sw{display:flex;gap:8px;justify-content:center;padding:12px;background:var(--crema);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.sw button{font:inherit;font-weight:700;border:2px solid var(--rosa);background:#fff;color:var(--cafe);border-radius:999px;padding:8px 14px;cursor:pointer}
+.sw button.on{background:var(--rosa);box-shadow:0 3px 0 #d8639f}
+.pg{max-width:1100px;margin:0 auto;padding:16px 14px 60px;display:none}.pg.on{display:block}
+.tit{text-align:center;font-size:1.6rem;margin:6px 0 12px}
+.chip{font:inherit;font-weight:700;font-size:.82rem;border:2px solid var(--claro);background:#fff;color:var(--cafe);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--rosa);border-color:var(--rosa)}
+.fila{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.fila::-webkit-scrollbar{display:none}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0 14px;font-size:.85rem}
+.btn{font:inherit;font-weight:700;border:2px solid var(--rosa);background:#fff;color:var(--cafe);border-radius:999px;padding:9px 16px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.btn b{background:var(--rosa);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:.75rem}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+.p{border:2px solid var(--claro);border-radius:18px;overflow:hidden}
+.p i{display:block;aspect-ratio:1;background:var(--claro)}
+.p div{padding:8px 10px}.p b{display:block;font-size:.8rem}.p span{font-family:Fredoka;font-size:.95rem}
+.sel{font:inherit;font-weight:700;border:2px solid var(--claro);border-radius:999px;padding:8px 12px;background:#fff;color:var(--cafe)}
+.activos{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.activos .chip{background:var(--lila);border-color:var(--lila);color:#fff;padding:5px 12px}
+/* A: panel */
+.velo{position:fixed;inset:0;background:#78374655;display:none;z-index:30;align-items:flex-end}.velo.on{display:flex}
+.hoja{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:560px;margin:0 auto;padding:18px 16px 20px;max-height:80vh;overflow:auto}
+.hoja h2{font-size:1.2rem;margin-bottom:10px}.hoja h3{font:700 .75rem Comfortaa;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 8px;opacity:.7}
+.hoja .ch{display:flex;flex-wrap:wrap;gap:8px}
+.hoja .fin{display:flex;gap:8px;margin-top:18px}.hoja .fin button{flex:1}
+.pri{background:var(--rosa);box-shadow:0 3px 0 #d8639f}
+/* C: lateral */
+.dos{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:860px){.dos{grid-template-columns:210px 1fr}}
+.lat{border:2px solid var(--claro);border-radius:20px;padding:14px;align-self:start}
+.lat h3{font:700 .75rem Comfortaa;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;opacity:.7}
+.lat label{display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer}
+.lat details{border-top:2px solid var(--claro);padding-top:8px;margin-top:8px}
+.lat summary{font-weight:700;cursor:pointer;padding:4px 0}
+.nota{background:var(--crema);border-radius:14px;padding:8px 12px;font-size:.78rem;margin:0 0 12px}
+</style></head><body>
+<div class="sw" id="sw"><button class="on" data-v="a">A · Botón Filtrar</button><button data-v="b">B · Una sola fila</button><button data-v="c">C · Lateral / desplegable</button></div>
+
+<section class="pg on" id="a"><div class="nota">Arriba solo hay un botón. Los filtros se abren en una hoja y, cuando elegís algo, quedan como etiquetitas pequeñas.</div>
+<h1 class="tit">Todos los productos</h1>
+<div class="bar"><button class="btn" data-abrir>Filtrar <b>2</b></button><span>48 productos</span><select class="sel"><option>Destacados</option></select></div>
+<div class="activos"><span class="chip">Sanrio ×</span><span class="chip">Papelería ×</span></div>
+<div class="grid" data-g></div>
+<div class="velo" id="velo"><div class="hoja"><h2>Filtrar</h2>
+<h3>Personaje</h3><div class="ch"><button class="chip on">Sanrio</button><button class="chip">Gatitos</button><button class="chip">Hello Kitty</button><button class="chip">Snoopy</button><button class="chip">BTS</button></div>
+<h3>Tipo de producto</h3><div class="ch"><button class="chip">Juegos/Kawaii</button><button class="chip">Juegos de mesa</button><button class="chip on">Papelería</button><button class="chip">Lapiceros</button><button class="chip">Beauty</button><button class="chip">Accesorios</button><button class="chip">Peluches</button></div>
+<div class="fin"><button class="btn" data-cerrar>Limpiar</button><button class="btn pri" data-cerrar>Ver 12 productos</button></div></div></div></section>
+
+<section class="pg" id="b"><div class="nota">Una sola fila delgada con lo más usado (tipo de producto) que se desliza. El personaje se elige en un menú chiquito al lado.</div>
+<h1 class="tit">Todos los productos</h1>
+<div class="fila"><button class="chip on">Todo</button><button class="chip">Juegos/Kawaii</button><button class="chip">Juegos de mesa</button><button class="chip">Papelería</button><button class="chip">Lapiceros</button><button class="chip">Beauty</button><button class="chip">Accesorios</button><button class="chip">Peluches</button></div>
+<div class="bar"><select class="sel"><option>Personaje: todos</option><option>Sanrio</option><option>Gatitos</option><option>Hello Kitty</option><option>Snoopy</option><option>BTS</option></select><span>48 productos</span><select class="sel"><option>Destacados</option></select></div>
+<div class="grid" data-g></div></section>
+
+<section class="pg" id="c"><div class="nota">En compu: una columna a la izquierda con los filtros. En celular: queda cerrada en una barra "Filtros (0)" que se despliega.</div>
+<h1 class="tit">Todos los productos</h1>
+<div class="dos"><aside class="lat"><details open><summary>Personaje</summary><label><input type="checkbox"> Sanrio</label><label><input type="checkbox"> Gatitos</label><label><input type="checkbox"> Hello Kitty</label><label><input type="checkbox"> Snoopy</label><label><input type="checkbox"> BTS</label></details>
+<details><summary>Tipo de producto</summary><label><input type="checkbox"> Juegos/Kawaii</label><label><input type="checkbox"> Juegos de mesa</label><label><input type="checkbox"> Papelería</label><label><input type="checkbox"> Lapiceros</label><label><input type="checkbox"> Beauty</label></details></aside>
+<div><div class="bar"><span>48 productos</span><select class="sel"><option>Destacados</option></select></div><div class="grid" data-g></div></div></div></section>
+<script>
+const N=["Libreta Sanrio","Lapicero Kuromi","Stickers PET","Borrador kawaii","Estuche rosa","Set de notas","Washi tape","Llavero Cinnamoroll"];
+document.querySelectorAll("[data-g]").forEach(g=>g.innerHTML=N.map((n,i)=>`<div class="p"><i></i><div><b>${n}</b><span>Bs ${[12,8,15,6,18,10,9,14][i]},00</span></div></div>`).join(""));
+document.getElementById("sw").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#sw button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.v));};
+document.querySelector("[data-abrir]").onclick=()=>document.getElementById("velo").classList.add("on");
+document.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=()=>document.getElementById("velo").classList.remove("on"));
+</script></body></html>
