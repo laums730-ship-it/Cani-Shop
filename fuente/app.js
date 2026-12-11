@@ -1,4 +1,41 @@
 (async () => {
+  // ---------- Fotos seguras: ninguna foto se queda sin cargar ----------
+  // Si una foto falla (señal floja, muchas fotos a la vez, Safari que se "olvida" de las perezosas), se reintenta sola.
+  (() => {
+    const MAX = 4, ES = /^(data:|blob:)/;
+    const base = u => u.replace(/([?&])_r=\d+&?/, "$1").replace(/[?&]$/, "");
+    const reintentar = (im, forzar) => {
+      const src = im.getAttribute("src") || "";
+      if (!src || ES.test(src) || /\.svg(\?|$)/.test(src) && !/supabase|shopify/.test(src)) return;
+      const n = +(im.dataset.rr || 0);
+      if (n >= MAX && !forzar) return;
+      im.dataset.rr = n + 1;
+      im.loading = "eager";
+      const b = base(src);
+      setTimeout(() => { im.src = b + (b.includes("?") ? "&" : "?") + "_r=" + Date.now() % 1e6; }, Math.min(300 * Math.pow(2, n), 3000));
+    };
+    document.addEventListener("error", e => { const im = e.target; if (im && im.tagName === "IMG" && !im.dataset.sinReint) reintentar(im); }, true);
+    document.addEventListener("load", e => { const im = e.target; if (im && im.tagName === "IMG") { im.dataset.rr = 0; im.classList.remove("foto-falla"); } }, true);
+    const barrer = () => {
+      const alto = innerHeight || 800;
+      document.querySelectorAll("img").forEach(im => {
+        const src = im.getAttribute("src") || "";
+        if (!src || ES.test(src)) return;
+        const r = im.getBoundingClientRect();
+        if (!r.width && !r.height) { if (im.closest(".pdx-pista,.cj-grid")) {} else return; }
+        const cerca = r.bottom > -alto && r.top < alto * 2.2;
+        if (im.complete && im.naturalWidth === 0) { reintentar(im, true); return; }
+        if (!im.complete && cerca && !im.classList.contains("f2")) {
+          if (im.loading === "lazy") im.loading = "eager";
+          const t = +(im.dataset.t0 || 0) || (im.dataset.t0 = Date.now());
+          if (Date.now() - t > 7000) { im.dataset.t0 = Date.now(); reintentar(im, true); }
+        }
+      });
+    };
+    setInterval(barrer, 1500);
+    ["online", "pageshow", "focus", "hashchange", "scroll"].forEach(ev => addEventListener(ev, () => { clearTimeout(barrer.t); barrer.t = setTimeout(barrer, ev === "scroll" ? 400 : 200); }, { passive: true }));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) barrer(); });
+  })();
   const T = window.TIENDA, SB = window.SUPABASE || {};
   let CATS = window.CATEGORIAS || [];
   let PRODS = window.PRODUCTOS || [];
@@ -839,7 +876,7 @@
       const f = fotos();
       if (visor && compu()) { $("#pdx-fotos").innerHTML = `<div class="pdx-visor"><img src="${esc(visor)}" alt=""><button type="button" class="pdx-todas" data-todas="1">Ver todas las fotos</button></div>`; return; }
       document.querySelector(".pdx").classList.toggle("una-foto", f.length === 1);
-      $("#pdx-fotos").innerHTML = `<div class="pdx-pista" id="pdx-pista">${f.map((u, k) => `<div class="pdx-ph"><img src="${esc(u)}" alt="${k ? "" : esc(sinEmoji(p.nombre))}" ${k > 1 ? 'loading="lazy"' : ""}></div>`).join("")}</div>
+      $("#pdx-fotos").innerHTML = `<div class="pdx-pista" id="pdx-pista">${f.map((u, k) => `<div class="pdx-ph"><img src="${esc(u)}" alt="${k ? "" : esc(sinEmoji(p.nombre))}" ${k > 1 ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`).join("")}</div>
         ${f.length > 1 ? `<div class="pdx-puntos">${f.map((_, k) => `<i class="${k ? "" : "on"}"></i>`).join("")}</div>` : ""}`;
       const pista = $("#pdx-pista");
       pista.onscroll = () => { const k = Math.round(pista.scrollLeft / pista.clientWidth); document.querySelectorAll(".pdx-puntos i").forEach((d, n) => d.classList.toggle("on", n === k)); };
