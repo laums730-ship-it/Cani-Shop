@@ -61,17 +61,17 @@
     const heart = (x, y, k = 1, f = F) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 8C-18-4-12-18 0-8C12-18 18-4 0 8Z" fill="${f}" ${sw('stroke-width="2.5"')}/>`;
     const chispas = (x, y) => `<g ${sw('stroke-width="3" fill="none"')}><path d="M${x} ${y - 14}v-12M${x + 16} ${y - 8}l9-8M${x - 16} ${y - 8}l-9-8"/></g>`;
     // Personita kawaii (orejitas de gato). Pies en (x,y). aL / aR = adónde llega cada mano, relativo al hombro.
-    const per = (x, y, k, col, aL, aR, mirar = 0) => { const sh = [[-15, -40], [15, -40]];
+    const per = (x, y, k, col, aL, aR, mirar = 0, delante = false) => { const sh = [[-15, -40], [15, -40]];
       const brazo = (h, a) => `<path d="M${h[0]} ${h[1]} l${a[0]} ${a[1]}" fill="none" ${sw('stroke-width="7"')} stroke="${C}"/><path d="M${h[0]} ${h[1]} l${a[0]} ${a[1]}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${h[0] + a[0]}" cy="${h[1] + a[1]}" r="6" fill="${W}" ${sw('stroke-width="2.5"')}/>`;
       return `<g transform="translate(${x} ${y}) scale(${k})">
         <path d="M-8 -12v12M8 -12v12" ${sw('stroke-width="6" fill="none"')}/>
-        ${brazo(sh[0], aL)}${brazo(sh[1], aR)}
+        ${delante ? "" : brazo(sh[0], aL) + brazo(sh[1], aR)}
         <rect x="-18" y="-50" width="36" height="40" rx="14" fill="${col}" ${sw()}/>
         <path d="M-15 -76l-3-17 13 8zM15 -76l3-17-13 8z" fill="${col}" ${sw('stroke-width="2.5"')}/>
         <circle cx="0" cy="-68" r="19" fill="${W}" ${sw()}/>
         <circle cx="${-7 + mirar}" cy="-70" r="2.2" fill="${C}"/><circle cx="${7 + mirar}" cy="-70" r="2.2" fill="${C}"/>
         <circle cx="-12" cy="-63" r="3.2" fill="${R}" opacity=".7"/><circle cx="12" cy="-63" r="3.2" fill="${R}" opacity=".7"/>
-        <path d="M-3.5 -63q3.5 4 7 0" fill="none" ${sw('stroke-width="2"')}/></g>`; };
+        <path d="M-3.5 -63q3.5 4 7 0" fill="none" ${sw('stroke-width="2"')}/>${delante ? brazo(sh[0], aL) + brazo(sh[1], aR) : ""}</g>`; };
     const D = [-6, 22], ARR = [8, -30], FWD = [24, -2], FWDL = [-24, -2];
     const sc = b => `<svg viewBox="0 0 330 240" role="img" aria-hidden="true">${b}</svg>`;
     const ronda = sc(per(50, 205, 1.1, R, [4, 18], [10, 4]) + per(125, 215, 1.1, LI, [-10, 4], [4, 18]) + per(205, 215, 1.1, F, [-4, 18], [10, 4]) + per(280, 205, 1.1, R, [-10, 4], [-4, 18])
@@ -90,9 +90,14 @@
         ["Voltea y decide", "Voltea 1 carta del centro con una sola mano. ¿La necesitas? Ponla bajo tu pedido. ¿No? Devuélvela boca abajo.", sc(card(60, 115, 0, `<ellipse cx="0" cy="0" rx="9" ry="14" fill="${R}" ${sw('stroke-width="2.5"')}/><path d="M-4 -8q6 8 0 16" fill="none" ${sw('stroke-width="2.5"')}/>`, 1.1) + arr(95, 100, 190, 100) + card(235, 85, -5, `<path d="M-12 -8h22v14a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="${R}" ${sw('stroke-width="2.5"')}/>`, .95) + `<circle cx="150" cy="75" r="17" fill="${R}" ${sw()}/><path d="M142 75l6 6 11-13" fill="none" ${sw('stroke-width="4"')}/>` + `<circle cx="150" cy="205" r="17" fill="${W}" ${sw()}/><path d="M143 198l14 14M157 198l-14 14" fill="none" ${sw('stroke-width="4"')}/>` + arr(80, 150, 125, 200) + pile(235, 205, 3, .75))],
         ["Pedido completo", "Con los ingredientes exactos: di el nombre de la bebida, aparta el pedido y toma otro. Siempre 2 pedidos.", sc(card(90, 120, -4, star(0, 0, 14, F), 1.5) + card(150, 140, 2, null, .8) + card(180, 142, 6, null, .8) + bub(245, 55, "¡Latte!", 100) + `<circle cx="255" cy="165" r="30" fill="${R}" ${sw()}/><path d="M240 165l10 10 18-22" fill="none" ${sw('stroke-width="6"')}/>`)],
         ["¡Cerrado!", "Quien completa 5 pedidos grita ¡Cerrado! y todos paran. Gana quien junte más dinero.", sc(per(165, 232, 1.5, R, [-12, -34], [12, -34]) + bub(165, 36, "¡Cerrado!", 140) + coin(60, 190, 22) + coin(270, 190, 22) + star(55, 100, 10, F) + star(275, 100, 10, LI))]],
-      taco: [["Todos de pie o sentados", "Cada uno recibe sus cartas boca abajo.", sc(per(60, 215, 1.1, R, D, D) + per(165, 225, 1.1, LI, D, D) + per(270, 215, 1.1, F, D, D) + pile(60, 168, 3, .5) + pile(165, 178, 3, .5) + pile(270, 168, 3, .5))],
-        ["Di y baja", "Por turnos: di la palabra que sigue y baja una carta.", sc(per(90, 228, 1.5, R, [-8, 14], [30, 0]) + bub(180, 45, "¡taco!", 100, 20) + card(250, 150, 4, heart(0, 0, 1.6), 1.2))],
-        ["Manotazo", "Si la carta coincide con la palabra, todos golpean el mazo.", sc(pile(165, 190, 4, 1.1) + per(55, 225, 1.1, R, D, [58, -4]) + per(275, 225, 1.1, F, [-58, -4], D) + chispas(165, 130) + bub(165, 40, "¡Ya!", 80, 20))],
+      taco: [["Reparte", "Reparte todas las cartas por igual. Cada uno guarda su mazo boca abajo, sin mirarlo.", sc(per(60, 215, 1.1, R, D, D) + per(165, 225, 1.1, LI, D, D) + per(270, 215, 1.1, F, D, D) + pile(60, 168, 3, .5) + pile(165, 178, 3, .5) + pile(270, 168, 3, .5))],
+        ["Una palabra por turno", "Por turnos, cada uno baja 1 carta boca arriba y dice la siguiente palabra, siempre en este orden.", sc(
+          [["Taco", 55, 45], ["Gato", 165, 45], ["Cabra", 275, 45], ["Queso", 110, 115], ["Pizza", 220, 115]].map((c, i) => `<g><rect x="${c[1] - 42}" y="${c[2] - 19}" width="84" height="38" rx="19" fill="${i % 2 ? W : R}" ${sw()}/><text x="${c[1]}" y="${c[2] + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="17" fill="${C}">${c[0]}</text></g>`).join("")
+          + `<path d="M99 45h14M209 45h14M259 66 Q275 90 154 100M152 115h14" fill="none" ${sw('stroke-width="2.5"')}/><path d="M262 115h-4" fill="none" ${sw()}/>`
+          + `<path d="M262 115 Q300 118 300 150 Q300 190 165 190" fill="none" ${sw('stroke-width="2.5" stroke-dasharray="2 7"')}/><text x="165" y="214" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="15" fill="${C}">y vuelve a empezar</text>`)],
+        ["¡Coincide!", "Si la carta que bajas es la misma palabra que dices, ¡todos golpean el mazo del centro!", sc(card(165, 150, 0, `<path d="M-15 10a15 15 0 0 1 30 0z" fill="${R}" ${sw('stroke-width="2.5"')}/><path d="M-9 4h18" ${sw('stroke-width="2"')}/>`, 1.3) + bub(165, 40, "¡Taco!", 100, 20) + per(50, 225, 1, R, D, [46, -2]) + per(280, 225, 1, F, [-46, -2], D) + chispas(165, 80))],
+        ["El último pierde", "El último en golpear el mazo se lleva todas las cartas del centro. Y empieza la siguiente ronda.", sc(pile(70, 130, 5, 1) + arr(120, 120, 190, 150) + per(265, 225, 1.3, LI, [-8, 14], [8, 14]) + pile(205, 205, 4, .7) + bub(265, 40, "¡Ay!", 80, 20))],
+        ["Cartas especiales", "Cuando sale una, todos hacen el gesto y luego golpean el mazo.", sc(per(55, 185, 1.3, R, [14, 8], [-14, 8], 0, true) + per(165, 185, 1.3, LI, [8, -56], [-8, -56], 0, true) + per(275, 185, 1.3, F, [-6, 24], [6, 24]) + `<path d="M235 213h80" fill="none" ${sw('stroke-width="2"')} opacity=".0"/>` + [["Gorila", 55, "golpea el pecho"], ["Narval", 165, "cuerno con manos"], ["Marmota", 275, "golpea la mesa"]].map(t => `<text x="${t[1]}" y="212" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="16" fill="${C}">${t[0]}</text><text x="${t[1]}" y="229" text-anchor="middle" font-family="Comfortaa,sans-serif" font-weight="700" font-size="10.5" fill="${C}">${t[2]}</text>`).join(""))],
         ["Gana", "Quien se queda sin cartas primero.", festejo]]
     };
   })();
