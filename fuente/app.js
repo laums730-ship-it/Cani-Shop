@@ -72,13 +72,15 @@
   const comboDto = its => { const pr = []; its.forEach(i => { const p = PRODS.find(x => x.id === i.id); if (esJuego(p)) for (let k = 0; k < i.cant; k++) pr.push(+p.precio); }); if (pr.length < 2) return 0; return Math.round(Math.min(...pr) * (pr.length >= 3 ? 20 : 10)) / 100; };
   const ahorroPaq = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoPaq(p, q[id]) : a; }, 0); };
   // Descuento por compra general: 2 unidades 10%, 3 unidades 15%, 4 o más 20% (se suma a lo demás)
-  const unidades = its => its.reduce((a, i) => a + i.cant, 0);
+  const juegosDe = its => its.filter(i => esJuego(PRODS.find(x => x.id === i.id)));
+  const unidades = its => juegosDe(its).reduce((a, i) => a + i.cant, 0);
   const pctGral = n => (n >= 4 ? 20 : n === 3 ? 15 : n === 2 ? 10 : 0);
-    const brutoProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + costoPaq(p, q[id]) : a; }, 0) - comboDto(its); };
-  const dtoGral = its => Math.round(brutoProds(its) * pctGral(unidades(its))) / 100;
+  const brutoProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + costoPaq(p, q[id]) : a; }, 0) - comboDto(its); };
+  // El porcentaje solo se aplica a lo que cuestan los juegos de mesa
+  const dtoGral = its => { const j = juegosDe(its), q = {}; j.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); const base = Object.keys(q).reduce((a, id) => a + costoPaq(PRODS.find(x => x.id === id), q[id]), 0) - comboDto(its); return Math.round(base * pctGral(unidades(its))) / 100; };
+  const avisoGral = its => { const n = unidades(its), p = pctGral(n); if (!n) return ""; if (n >= 4) return `Llevas ${n} juegos: tienes 20% de descuento en tus juegos`; return `${p ? `Llevas ${n} juegos: tienes ${p}% de descuento. ` : ""}Agrega 1 juego más y ahorras ${pctGral(n + 1)}%`; };
   const totalProds = its => brutoProds(its) - dtoGral(its);
   const ahorroProds = its => ahorroPaq(its) + comboDto(its) + dtoGral(its);
-  const avisoGral = its => { const n = unidades(its), p = pctGral(n); if (!n) return ""; if (n >= 4) return `Llevas ${n}: tienes 20% de descuento en tu compra`; return `${p ? `Llevas ${n}: tienes ${p}% de descuento. ` : ""}Agrega 1 más y ahorras ${pctGral(n + 1)}%`; };
   const reglasDe = p => { const r = p && p.reglas; return r && typeof r === "object" && Array.isArray(r.pasos) ? r : null; };
   const pasosHtml = r => `<ol class="jm-pasos">${r.pasos.map((x, i) => `<li><span class="jm-n">${i + 1}</span><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></li>`).join("")}</ol>${r.gana ? `<div class="jm-gana">${esc(r.gana)}</div>` : ""}`;
   const datosJuego = p => { const d = String(p.descripcion || ""), m = (re) => { const x = d.match(re); return x ? x[1].trim() : ""; };
@@ -339,7 +341,7 @@
         <button class="quitar" data-quitar="${i.k}">Quitar</button>
       </div>`).join("") + htmlPol : `<div class="carrito-vacio"><div class="cv-cani" aria-hidden="true"></div><p>Hay tantas cositas lindas esperándote…</p><a class="btn cv-btn" href="#/catalogo" data-cerrar-carrito>Ver la tienda</a></div>`;
     $("#subtotal").textContent = bs(totalProds(items) + packsPol.length * polPrecio());
-    { const ah = ahorroProds(items), cd = comboDto(items), dg = dtoGral(items); $("#carrito-items").insertAdjacentHTML("beforeend", (items.length ? `<p class="item-ahorro item-gral">${avisoGral(items)}</p>` : "") + (ah > 0 ? `<p class="item-ahorro">${[ahorroPaq(items) > 0 ? "Precio especial" : "", cd > 0 ? "Combo de juegos" : "", dg > 0 ? `Descuento por llevar ${unidades(items)}` : ""].filter(Boolean).join(" + ")} aplicado: ahorras ${bs(ah)}</p>` : "")); }
+    { const ah = ahorroProds(items), cd = comboDto(items), dg = dtoGral(items); $("#carrito-items").insertAdjacentHTML("beforeend", (unidades(items) ? `<p class="item-ahorro item-gral">${avisoGral(items)}</p>` : "") + (ah > 0 ? `<p class="item-ahorro">${[ahorroPaq(items) > 0 ? "Precio especial" : "", cd > 0 ? "Combo de juegos" : "", dg > 0 ? `Descuento por llevar ${unidades(items)} juegos` : ""].filter(Boolean).join(" + ")} aplicado: ahorras ${bs(ah)}</p>` : "")); }
     $("#carrito-pie").style.display = items.length || packsPol.length ? "" : "none";
   }
   $("#carrito-items").addEventListener("click", e => {
@@ -454,7 +456,7 @@
       const p = PRODS.find(x => x.id === i.id);
       return `• ${i.cant} x ${p.nombre}${i.variante ? ` (${i.variante})` : ""} — ${bs(p.precio * i.cant)}`;
     });
-    { const ah = ahorroPaq(items), cd = comboDto(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); if (cd > 0) lineas.push(`• Combo juegos de mesa: -${bs(cd)}`); const dg = dtoGral(items); if (dg > 0) lineas.push(`• Descuento por llevar ${unidades(items)} (${pctGral(unidades(items))}%): -${bs(dg)}`); }
+    { const ah = ahorroPaq(items), cd = comboDto(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); if (cd > 0) lineas.push(`• Combo juegos de mesa: -${bs(cd)}`); const dg = dtoGral(items); if (dg > 0) lineas.push(`• Descuento por llevar ${unidades(items)} juegos (${pctGral(unidades(items))}%): -${bs(dg)}`); }
     packsPol.forEach(k => lineas.push(`• 1 x Pack 4 polaroids — ${bs(polPrecio())}`, `   📸 Pack 4 polaroids (fotos subidas en la web, código ${k.carpeta.slice(5)})`));
     const total = totalProds(items) + packsPol.length * polPrecio();
     const msg = [`🌸 *NUEVO PEDIDO · ${String(T.nombre).toUpperCase()}* 🌸`, numero ? `Pedido #${numero}` : null, "",
