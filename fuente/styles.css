@@ -3116,3 +3116,11 @@ body.cat-abierta{overflow:hidden}
 .jm-chips b{display:inline-flex;align-items:center;gap:6px;background:#fd95c8;border-radius:999px;padding:6px 14px;font:600 1.05rem Fredoka,sans-serif;box-shadow:0 3px 0 #d8639f}
 .jm-chips i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.75rem}
 .jm-grid.g3{grid-template-columns:repeat(3,1fr);gap:6px}.jm-grid.g3 .jm-cel span{font-size:.72rem}.jm-grid.g3 .jm-cel b{font-size:.95rem}
+
+.jm-grid.g3{grid-template-columns:1fr;gap:8px}
+.jm-grid.g3 .jm-cel{flex-direction:row;align-items:center;text-align:left;gap:10px;padding:6px 12px 6px 6px}
+.jm-grid.g3 .jm-cel svg{width:96px;flex:none}
+.jm-grid.g3 .jm-cel b{font-size:1.15rem;display:block}
+.jm-grid.g3 .jm-cel span{font-size:.92rem;padding:0;display:block}
+.jm-cel span{font-size:.86rem}
+.jm-tx{display:flex;flex-direction:column;align-items:inherit;gap:2px}.jm-grid.g3 .jm-tx{align-items:flex-start}

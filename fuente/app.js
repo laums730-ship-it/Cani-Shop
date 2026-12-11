@@ -100,17 +100,17 @@
         ["El de al lado sigue", "El de al lado baja su carta encima del mismo montón del centro y dice la siguiente palabra. Así siguen todos en este orden. Después de Pizza, vuelve a “Taco”.", sc(per(60, 215, 1.1, R, D, [26, 0]) + per(165, 225, 1.1, LI, D, [26, 0]) + per(270, 215, 1.1, F, [-26, 0], D) + pile(165, 150, 3, .6, taco) + arr(85, 90, 140, 90) + arr(190, 90, 245, 90)), `<div class="jm-chips">${palabras.map((p, i) => `<b><i>${i + 1}</i>${p}</b>`).join("")}</div>`],
         ["¡Coincide! ¡Manotazo!", "Si la carta que bajas es justo lo que dijiste (bajas un taco y dices “taco”), ¡todos golpean el montón del centro lo más rápido que puedan!", sc(card(165, 150, 0, taco, 1.3) + bub(165, 40, "", 60) + per(50, 225, 1, R, D, [46, -2]) + per(280, 225, 1, F, [-46, -2], D) + chispas(165, 80))],
         ["El último pierde", "El último en golpear el montón se lleva todas las cartas del centro y las pone debajo de su montón. Después empieza una nueva ronda diciendo “Taco”.", sc(pile(70, 130, 5, 1) + arr(120, 120, 190, 150) + per(265, 225, 1.3, LI, [-8, 14], [8, 14]) + pile(205, 205, 4, .7) + bub(265, 40, "", 56))],
-        ["Cartas especiales", "Si sale una de estas, todos hacen el gesto y después golpean el montón.", [
-          [sc2(per(100, 142, 1.1, R, [14, 8], [-14, 8], 0, true) + star(40, 50, 8, F) + star(165, 50, 8, LI)), "Gorila", "Golpéate el pecho."],
-          [sc2(per(100, 142, 1.1, LI, [8, -56], [-8, -56], 0, true) + star(40, 50, 8, F) + star(165, 50, 8, R)), "Narval", "Manos juntas sobre la cabeza."],
-          [sc2(per(100, 142, 1.1, F, [-6, 24], [6, 24]) + `<path d="M30 142h140" fill="none" ${sw('stroke-width="3"')}/>`), "Marmota", "Golpea la mesa con las dos manos."]]],
+        ["Cartas especiales", "Estas 3 cartas no llevan palabra. Cuando alguien baja una, todos hacen su gesto y justo después golpean el montón. El último en golpear se lleva las cartas.", [
+          [sc2(per(100, 142, 1.1, R, [14, 8], [-14, 8], 0, true) + star(40, 50, 8, F) + star(165, 50, 8, LI)), "Gorila", "Todos se golpean el pecho con las dos manos."],
+          [sc2(per(100, 142, 1.1, LI, [8, -56], [-8, -56], 0, true) + star(40, 50, 8, F) + star(165, 50, 8, R)), "Narval", "Todos juntan las manos sobre la cabeza, como un cuerno."],
+          [sc2(per(100, 142, 1.1, F, [-6, 24], [6, 24]) + `<path d="M30 142h140" fill="none" ${sw('stroke-width="3"')}/>`), "Marmota", "Todos golpean la mesa con las dos manos."]]],
         ["Gana", "Quien se queda sin cartas primero.", festejo]]
     };
   })();
   const escenaDe = p => { const n = String(p.nombre || "").toLowerCase(); return /salmon|salmón/.test(n) ? ESC.salmon : /coffee|caf[eé]/.test(n) ? ESC.coffee : /taco/.test(n) ? ESC.taco : null; };
   const abrirReglas = id => { const p = PRODS.find(x => x.id === id); if (!p) return; const r = reglasDe(p), es = escenaDe(p);
     let h = $("#jm-hoja"); if (h) h.remove(); h = document.createElement("div"); h.id = "jm-hoja"; h.className = "jm-hoja";
-    const slides = es ? es.map((x, i) => `<div class="jm-sl${x[0] === "Gana" ? " gana" : ""}"><span class="jm-num">${i + 1}</span>${Array.isArray(x[2]) ? `<div class="jm-grid g${x[2].length}">${x[2].map(g => `<div class="jm-cel">${g[0]}<b>${esc(g[1])}</b><span>${esc(g[2])}</span></div>`).join("")}</div>` : x[2]}<h3>${esc(x[0])}</h3><p>${esc(x[1])}</p>${x[3] || ""}</div>`).join("")
+    const slides = es ? es.map((x, i) => `<div class="jm-sl${x[0] === "Gana" ? " gana" : ""}"><span class="jm-num">${i + 1}</span>${Array.isArray(x[2]) ? `<div class="jm-grid g${x[2].length}">${x[2].map(g => `<div class="jm-cel">${g[0]}<div class="jm-tx"><b>${esc(g[1])}</b><span>${esc(g[2])}</span></div></div>`).join("")}</div>` : x[2]}<h3>${esc(x[0])}</h3><p>${esc(x[1])}</p>${x[3] || ""}</div>`).join("")
       : (r ? r.pasos.map((x, i) => `<div class="jm-sl"><span class="jm-num">${i + 1}</span><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join("") : `<div class="jm-sl"><h3>Pronto</h3><p>Pronto te contamos cómo se juega.</p></div>`);
     const n = es ? es.length : (r ? r.pasos.length : 1);
     h.innerHTML = `<div class="jm-hoja-in"><div class="jm-cab"><h2>${esc(sinEmoji(p.nombre))}</h2><button type="button" class="jm-x" data-jx aria-label="Cerrar">&times;</button></div>
