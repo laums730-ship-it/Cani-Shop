@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Borrador · cómo se juega visual</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#fd95c8;--fuerte:#ee6fae;--claro:#fce3ee;--cafe:#783746;--lila:#cca1e8;--crema:#fdf1e7}
+*{box-sizing:border-box}body{margin:0;background:var(--crema);color:var(--cafe);font-family:Comfortaa,sans-serif}
+.sw{display:flex;gap:6px;justify-content:center;padding:10px;flex-wrap:wrap}
+.sw button{font:inherit;font-weight:700;font-size:.78rem;border:2px solid var(--rosa);background:#fff;color:var(--cafe);border-radius:999px;padding:7px 12px;cursor:pointer}
+.sw button.on{background:var(--rosa);box-shadow:0 3px 0 #d8639f}
+.nota{max-width:520px;margin:0 auto 10px;padding:0 16px;font-size:.78rem}
+.modo{max-width:520px;margin:0 auto;background:#fff;border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column;min-height:560px}
+.cab{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.cab h2{font-family:Fredoka;font-weight:600;font-size:1.1rem;margin:0}
+.cab .x{width:36px;height:36px;border-radius:50%;border:2px solid var(--claro);background:#fff;font-size:1.3rem;color:var(--cafe)}
+.pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1}.pista::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 20px;gap:10px}
+.num{width:46px;height:46px;border-radius:50%;background:var(--rosa);box-shadow:0 4px 0 #d8639f;display:grid;place-items:center;font:600 1.4rem Fredoka}
+.sl svg{width:100%;max-width:330px;height:auto;background:var(--claro);border-radius:24px}
+.sl h3{font:600 1.9rem/1.1 Fredoka;margin:6px 0 0}
+.sl p{font-size:1.02rem;font-weight:700;margin:0;max-width:24ch;line-height:1.35}
+.pie{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 18px}
+.pts{display:flex;gap:7px}.pts i{width:9px;height:9px;border-radius:50%;background:var(--claro)}.pts i.on{width:24px;border-radius:9px;background:var(--fuerte)}
+.pie button{font:inherit;font-weight:700;border-radius:999px;padding:12px 22px;border:2px solid var(--rosa);background:#fff;color:var(--cafe);cursor:pointer}
+.pie .pri{background:var(--rosa);box-shadow:0 4px 0 #d8639f}
+.gana h3{color:var(--fuerte)}
+</style></head><body>
+<div class="sw" id="sw"></div>
+<p class="nota">Así se vería al tocar "Cómo se juega": pantalla grande, una cosa por página, casi sin letras. Se desliza con el dedo o con "Siguiente". Pensado para abrirlo en la mesa con tus amigos.</p>
+<div class="modo"><div class="cab"><h2 id="tit"></h2><button class="x">&times;</button></div><div class="pista" id="pista"></div>
+<div class="pie"><button id="ant">Atrás</button><div class="pts" id="pts"></div><button class="pri" id="sig">Siguiente</button></div></div>
+<script>
+const C="#783746",R="#fd95c8",F="#ee6fae",L="#fce3ee",LI="#cca1e8",W="#fff";
+const sw=(s)=>`stroke="${C}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" ${s||""}`;
+const star=(x,y,r,f=R)=>{let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.5:r;p.push((x+rr*Math.cos(a)).toFixed(1)+","+(y+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(" ")}" fill="${f}" ${sw('stroke-width="2"')}/>`};
+const card=(x,y,rot=0,face=null,s=1)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><rect x="-26" y="-36" width="52" height="72" rx="8" fill="${face?W:R}" ${sw()}/>${face?face:star(0,0,13,W)}</g>`;
+const pile=(x,y,n=3,s=1)=>Array.from({length:n},(_,i)=>card(x+i*2,y-i*3,i*2-2,null,s)).join("");
+const hand=(x,y,rot=0,s=1,fingers=true)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><rect x="-22" y="-6" width="44" height="46" rx="16" fill="${W}" ${sw()}/>${fingers?[-17,-6,5,16].map((fx,i)=>`<rect x="${fx-5}" y="${-34-(i%3==1?6:0)}" width="10" height="${34+(i%3==1?6:0)}" rx="5" fill="${W}" ${sw()}/>`).join(""):""}<rect x="-34" y="4" width="14" height="26" rx="7" transform="rotate(25 -27 10)" fill="${W}" ${sw()}/></g>`;
+const bub=(x,y,t,w=70)=>`<g><rect x="${x-w/2}" y="${y-18}" width="${w}" height="36" rx="18" fill="${W}" ${sw()}/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="19" fill="${C}">${t}</text></g>`;
+const coin=(x,y,r=15)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="${LI}" ${sw()}/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="${r}" fill="${C}">Bs</text></g>`;
+const arr=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}" ${sw('fill="none" stroke-dasharray="2 8"')}/>`;
+const heart=(x,y,s=1,f=F)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 8C-18-4-12-18 0-8C12-18 18-4 0 8Z" fill="${f}" ${sw('stroke-width="2.5"')}/>`;
+const chispas=(x,y)=>`<g ${sw('stroke-width="3" fill="none"')}><path d="M${x} ${y-26}v-14M${x+22} ${y-18}l10-10M${x-22} ${y-18}l-10-10"/></g>`;
+const scene=b=>`<svg viewBox="0 0 330 240" role="img">${b}</svg>`;
+const J={
+"Happy Salmon":[
+ ["Reparte","Cada uno toma su mazo, boca abajo.",scene(pile(65,150,4)+pile(165,150,4)+pile(265,150,4)+hand(165,60,180,.8,false)+arr(165,95,70,115)+arr(165,95,265,115))],
+ ["Voltea tu carta","Todos al mismo tiempo.",scene(card(165,120,0,heart(0,0,1.8),1.9)+hand(250,170,-20,.9)+star(60,60,14,F)+star(275,50,10,LI))],
+ ["Busca pareja","Encuentra a quien tenga tu misma acción.",scene(card(85,125,-8,heart(0,0,1.4),1.3)+card(245,125,8,heart(0,0,1.4),1.3)+hand(85,205,0,.55)+hand(245,205,0,.55)+`<path d="M130 120 H200" ${sw('fill="none" stroke-dasharray="2 8"')}/>`+star(165,120,13,R))],
+ ["Háganla juntos","Cumplan la acción y descarten.",scene(hand(120,150,25,1.2)+hand(210,150,-25,1.2)+chispas(165,85)+star(165,60,10,F))],
+ ["Gana","Quien se queda primero sin cartas.",scene(star(165,110,48,F)+heart(165,115,1.6,W)+star(70,70,12)+star(265,160,12,LI)+star(60,175,9,LI))]],
+"Coffee Rush":[
+ ["Reparte","Cada uno recibe sus pedidos. Ingredientes al centro.",scene(card(60,160,-6,heart(0,0,1.1))+card(270,160,6,heart(0,0,1.1))+pile(165,110,5)+pile(145,100,3)+star(165,40,10,F))],
+ ["Todos a la vez","Sin turnos: agarra lo que pide tu pedido.",scene(pile(165,130,4,1.1)+hand(70,70,125,.9)+hand(265,70,-125,.9)+hand(165,215,0,.7)+star(165,40,10,F))],
+ ["Entrega","Completa tu pedido.",scene(card(120,125,-6,star(0,0,14,F),1.4)+`<circle cx="215" cy="150" r="30" fill="${R}" ${sw()}/><path d="M200 150l10 10 18-22" fill="none" ${sw('stroke-width="6"')}/>`)],
+ ["Gana","Quien junte más dinero.",scene(coin(120,170,26)+coin(165,150,26)+coin(210,170,26)+coin(165,185,26)+star(165,70,14,F)+star(85,95,9)+star(250,100,9,LI))]],
+"Taco Gato":[
+ ["Reparte","Cartas boca abajo para todos.",scene(pile(65,150,4)+pile(165,150,4)+pile(265,150,4)+hand(165,60,180,.8,false))],
+ ["Di y baja","Di la palabra que sigue y baja una carta.",scene(bub(165,55,"taco",90)+card(165,150,0,heart(0,0,1.6),1.6)+hand(255,190,-20,.8))],
+ ["Manotazo","Si coincide, todos golpean el mazo.",scene(pile(165,170,4,1.2)+hand(95,95,40,.9)+hand(235,95,-40,.9)+chispas(165,100))],
+ ["Gana","Quien se queda sin cartas primero.",scene(star(165,110,48,F)+heart(165,115,1.6,W)+star(70,70,12)+star(265,160,12,LI))]]
+};
+let cur="Happy Salmon",sl=[];
+const sws=document.getElementById("sw"),pista=document.getElementById("pista"),pts=document.getElementById("pts");
+function mostrar(n){cur=n;document.getElementById("tit").textContent=n;sl=J[n];
+ pista.innerHTML=sl.map((s,i)=>`<div class="sl ${s[0]=="Gana"?"gana":""}"><div class="num">${i+1}</div>${s[2]}<h3>${s[0]}</h3><p>${s[1]}</p></div>`).join("");
+ pts.innerHTML=sl.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("");pista.scrollLeft=0;
+ sws.innerHTML=Object.keys(J).map(k=>`<button class="${k==n?"on":""}" data-g="${k}">${k}</button>`).join("");}
+sws.onclick=e=>{const b=e.target.closest("[data-g]");if(b)mostrar(b.dataset.g)};
+const idx=()=>Math.round(pista.scrollLeft/pista.clientWidth);
+pista.onscroll=()=>{const i=idx();pts.querySelectorAll("i").forEach((d,k)=>d.classList.toggle("on",k==i))};
+document.getElementById("sig").onclick=()=>pista.scrollTo({left:(idx()+1)*pista.clientWidth,behavior:"smooth"});
+document.getElementById("ant").onclick=()=>pista.scrollTo({left:(idx()-1)*pista.clientWidth,behavior:"smooth"});
+mostrar(cur);
+</script></body></html>

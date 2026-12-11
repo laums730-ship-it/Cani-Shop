@@ -40,7 +40,7 @@
   const pasosHtml = r => `<ol class="jm-pasos">${r.pasos.map((x, i) => `<li><span class="jm-n">${i + 1}</span><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></li>`).join("")}</ol>${r.gana ? `<div class="jm-gana">${esc(r.gana)}</div>` : ""}`;
   const datosJuego = p => { const d = String(p.descripcion || ""), m = (re) => { const x = d.match(re); return x ? x[1].trim() : ""; };
     return [m(/(\d+\s*(?:a|-)\s*\d+\s*jugadores|\d+\s*jugadores?)/i), m(/(\+\s*\d+\s*años)/i), m(/(\d+\s*(?:minutos|min|segundos|seg))/i)].filter(Boolean); };
-  const comboAviso = `<div class="jm-combo"><h3>Junta tus juegos y ahorra</h3><div class="jm-esc"><div><em>Lleva 2</em><span><b>10% de descuento</b> de regalo en el de menor precio</span></div><div><em>Lleva 3</em><span><b>20% de descuento</b> de regalo en el de menor precio</span></div></div><p class="jm-pie">Se aplica solito en tu carrito.</p></div>`;
+  const comboAviso = `<div class="jm-combo"><h3>Combo de juegos</h3><div class="jm-esc"><div><em>Lleva 2</em><span><b>10% de descuento</b> de regalo en el de menor precio</span></div><div><em>Lleva 3</em><span><b>20% de descuento</b> de regalo en el de menor precio</span></div></div><p class="jm-pie">Se aplica solito en tu carrito.</p></div>`;
   const libroJuegos = lista => `${comboAviso}<div class="jm-libro">${lista.map(p => { const r = reglasDe(p), ds = datosJuego(p);
     return `<article class="jm-lib"><a class="jm-foto" href="#/producto/${esc(p.id)}"><img src="${esc(foto(p))}" alt="${esc(sinEmoji(p.nombre))}" loading="lazy"></a>
       <div class="jm-cont"><h2>${esc(sinEmoji(p.nombre))}</h2>${r && r.lema ? `<small>${esc(r.lema)}</small>` : ""}
