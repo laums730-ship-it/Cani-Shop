@@ -906,7 +906,6 @@
         ${tieneVar(p) ? `<div class="pdx-etq">${PK ? `Tus modelos: <b>${selTot()} de ${cant}</b>${cant > 1 ? " · toca varias veces para repetir" : ""}` : `Modelo: <b>${esc(vari || "elige uno")}</b>`}</div>
           ${(() => { const nm = PK ? (sel[ult] ? ult : Object.keys(sel)[Object.keys(sel).length - 1]) : vari, vv = nm && p.variantes.find(x => x.nombre === nm); return vv ? `<div class="pdx-vista"><img src="${esc(vv.imagen || foto(p))}" alt=""><div><b>${esc(vv.nombre)}</b>${PK && sel[nm] > 1 ? `<small>×${sel[nm]}</small>` : ""}</div></div>` : ""; })()}
           <div class="pdx-mods ${falta ? "falta" : ""} ${p.variantes.length > 5 && p.variantes.some(v => v.imagen) ? "muchos" : ""}" id="pdx-mods">${p.variantes.map(v => { const q = PK ? (sel[v.nombre] || 0) : 0; return `<button type="button" class="pdx-mod ${PK ? (q ? "on" : "") : (v.nombre === vari ? "on" : "")}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}${q ? ` <em class="pdx-q">×${q}</em><span class="pdx-menos" data-menos="${esc(v.nombre)}" role="button" aria-label="Quitar uno">−</span>` : ""}</button>`; }).join("")}</div>` : ""}
-        <p class="gral-tag"><b>Lleva 2</b> 10% · <b>Lleva 3</b> 15% · <b>Lleva 4</b> 20% de descuento en tu compra</p>
         ${esJuego(p) ? comboMini : ""}
         ${reglasDe(p) ? `<div class="jm-prod"><button type="button" class="jm-b2 jm-prod-b" data-jr="${esc(p.id)}">Cómo se juega, paso a paso</button></div>` : ""}
         ${dispo ? `<div class="pdx-fila">

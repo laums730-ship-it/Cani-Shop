@@ -134,7 +134,6 @@
         ${re(a)?`<div class="pdx-etq">${p?`Tus modelos: <b>${o()} de ${t}</b>${t>1?" \xB7 toca varias veces para repetir":""}`:`Modelo: <b>${d(s||"elige uno")}</b>`}</div>
           ${(()=>{const N=p?h[l]?l:Object.keys(h)[Object.keys(h).length-1]:s,G=N&&a.variantes.find(r=>r.nombre===N);return G?`<div class="pdx-vista"><img src="${d(G.imagen||ge(a))}" alt=""><div><b>${d(G.nombre)}</b>${p&&h[N]>1?`<small>\xD7${h[N]}</small>`:""}</div></div>`:""})()}
           <div class="pdx-mods ${B?"falta":""} ${a.variantes.length>5&&a.variantes.some(N=>N.imagen)?"muchos":""}" id="pdx-mods">${a.variantes.map(N=>{const G=p&&h[N.nombre]||0;return`<button type="button" class="pdx-mod ${p?G?"on":"":N.nombre===s?"on":""}" data-var="${d(N.nombre)}" ${_e(N.stock)?"":"disabled"}>${N.imagen?`<img src="${d(N.imagen)}" alt="">`:""}${d(N.nombre)}${G?` <em class="pdx-q">\xD7${G}</em><span class="pdx-menos" data-menos="${d(N.nombre)}" role="button" aria-label="Quitar uno">\u2212</span>`:""}</button>`}).join("")}</div>`:""}
-        <p class="gral-tag"><b>Lleva 2</b> 10% \xB7 <b>Lleva 3</b> 15% \xB7 <b>Lleva 4</b> 20% de descuento en tu compra</p>
         ${Qa(a)?Qt:""}
         ${ba(a)?`<div class="jm-prod"><button type="button" class="jm-b2 jm-prod-b" data-jr="${d(a.id)}">C\xF3mo se juega, paso a paso</button></div>`:""}
         ${x?`<div class="pdx-fila">
