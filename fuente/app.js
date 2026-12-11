@@ -41,6 +41,7 @@
   const datosJuego = p => { const d = String(p.descripcion || ""), m = (re) => { const x = d.match(re); return x ? x[1].trim() : ""; };
     return [m(/(\d+\s*(?:a|-)\s*\d+\s*jugadores|\d+\s*jugadores?)/i), m(/(\+\s*\d+\s*años)/i), m(/(\d+\s*(?:minutos|min|segundos|seg))/i)].filter(Boolean); };
   const comboAviso = `<div class="jm-combo"><h3>Combo de juegos</h3><div class="jm-esc"><div><em>Lleva 2</em><span><b>10% de descuento</b> de regalo en el de menor precio</span></div><div><em>Lleva 3</em><span><b>20% de descuento</b> de regalo en el de menor precio</span></div></div><p class="jm-pie">Se aplica solito en tu carrito.</p></div>`;
+  const comboMini = `<div class="jm-mini"><b>Combo de juegos</b><div><span><em>Lleva 2</em>10% de descuento</span><span><em>Lleva 3</em>20% de descuento</span></div><small>De regalo en el de menor precio. Se aplica solito en tu carrito.</small></div>`;
   const libroJuegos = lista => `${comboAviso}<div class="jm-libro">${lista.map(p => { const r = reglasDe(p), ds = datosJuego(p);
     return `<article class="jm-lib"><a class="jm-foto" href="#/producto/${esc(p.id)}"><img src="${esc(foto(p))}" alt="${esc(sinEmoji(p.nombre))}" loading="lazy"></a>
       <div class="jm-cont"><h2>${esc(sinEmoji(p.nombre))}</h2>${r && r.lema ? `<small>${esc(r.lema)}</small>` : ""}
@@ -49,34 +50,50 @@
       <div class="jm-bts"><button type="button" class="jm-b2" data-jr="${esc(p.id)}">Cómo se juega</button>${hayStock(p) ? (tieneVar(p) ? `<a class="jm-b1" href="#/producto/${esc(p.id)}">Elegir</a>` : `<button type="button" class="jm-b1" data-jadd="${esc(p.id)}">Agregar</button>`) : `<a class="jm-b1 off" href="#/producto/${esc(p.id)}">Agotado</a>`}</div></div></article>`; }).join("")}</div>`;
   // ---- Cómo se juega, visual: una cosa por pantalla, con dibujos ----
   const ESC = (() => {
-    const C = "#783746", R = "#fd95c8", F = "#ee6fae", L = "#fce3ee", LI = "#cca1e8", W = "#fff";
+    const C = "#783746", R = "#fd95c8", F = "#ee6fae", LI = "#cca1e8", W = "#fff", CR = "#fdf1e7";
     const sw = x => `stroke="${C}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" ${x || ""}`;
     const star = (x, y, r, f = R) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .5 : r; p.push((x + rr * Math.cos(a)).toFixed(1) + "," + (y + rr * Math.sin(a)).toFixed(1)); } return `<polygon points="${p.join(" ")}" fill="${f}" ${sw('stroke-width="2"')}/>`; };
     const card = (x, y, rot = 0, face = null, k = 1) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><rect x="-26" y="-36" width="52" height="72" rx="8" fill="${face ? W : R}" ${sw()}/>${face || star(0, 0, 13, W)}</g>`;
     const pile = (x, y, n = 3, k = 1) => Array.from({ length: n }, (_, i) => card(x + i * 2, y - i * 3, i * 2 - 2, null, k)).join("");
-    const hand = (x, y, rot = 0, k = 1, dedos = true) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><rect x="-22" y="-6" width="44" height="46" rx="16" fill="${W}" ${sw()}/>${dedos ? [-17, -6, 5, 16].map((fx, i) => `<rect x="${fx - 5}" y="${-34 - (i % 3 == 1 ? 6 : 0)}" width="10" height="${34 + (i % 3 == 1 ? 6 : 0)}" rx="5" fill="${W}" ${sw()}/>`).join("") : ""}<rect x="-34" y="4" width="14" height="26" rx="7" transform="rotate(25 -27 10)" fill="${W}" ${sw()}/></g>`;
-    const bub = (x, y, t, w = 70) => `<g><rect x="${x - w / 2}" y="${y - 18}" width="${w}" height="36" rx="18" fill="${W}" ${sw()}/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="19" fill="${C}">${t}</text></g>`;
+    const bub = (x, y, t, w = 70, fs = 17) => `<g><rect x="${x - w / 2}" y="${y - 17}" width="${w}" height="34" rx="17" fill="${W}" ${sw()}/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${fs}" fill="${C}">${t}</text></g>`;
     const coin = (x, y, r = 15) => `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${LI}" ${sw()}/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${r}" fill="${C}">Bs</text></g>`;
     const arr = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" ${sw('fill="none" stroke-dasharray="2 8"')}/>`;
     const heart = (x, y, k = 1, f = F) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 8C-18-4-12-18 0-8C12-18 18-4 0 8Z" fill="${f}" ${sw('stroke-width="2.5"')}/>`;
-    const chispas = (x, y) => `<g ${sw('stroke-width="3" fill="none"')}><path d="M${x} ${y - 26}v-14M${x + 22} ${y - 18}l10-10M${x - 22} ${y - 18}l-10-10"/></g>`;
+    const chispas = (x, y) => `<g ${sw('stroke-width="3" fill="none"')}><path d="M${x} ${y - 14}v-12M${x + 16} ${y - 8}l9-8M${x - 16} ${y - 8}l-9-8"/></g>`;
+    // Personita kawaii (orejitas de gato). Pies en (x,y). aL / aR = adónde llega cada mano, relativo al hombro.
+    const per = (x, y, k, col, aL, aR, mirar = 0) => { const sh = [[-15, -40], [15, -40]];
+      const brazo = (h, a) => `<path d="M${h[0]} ${h[1]} l${a[0]} ${a[1]}" fill="none" ${sw('stroke-width="7"')} stroke="${C}"/><path d="M${h[0]} ${h[1]} l${a[0]} ${a[1]}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${h[0] + a[0]}" cy="${h[1] + a[1]}" r="6" fill="${W}" ${sw('stroke-width="2.5"')}/>`;
+      return `<g transform="translate(${x} ${y}) scale(${k})">
+        <path d="M-8 -12v12M8 -12v12" ${sw('stroke-width="6" fill="none"')}/>
+        ${brazo(sh[0], aL)}${brazo(sh[1], aR)}
+        <rect x="-18" y="-50" width="36" height="40" rx="14" fill="${col}" ${sw()}/>
+        <path d="M-15 -76l-3-17 13 8zM15 -76l3-17-13 8z" fill="${col}" ${sw('stroke-width="2.5"')}/>
+        <circle cx="0" cy="-68" r="19" fill="${W}" ${sw()}/>
+        <circle cx="${-7 + mirar}" cy="-70" r="2.2" fill="${C}"/><circle cx="${7 + mirar}" cy="-70" r="2.2" fill="${C}"/>
+        <circle cx="-12" cy="-63" r="3.2" fill="${R}" opacity=".7"/><circle cx="12" cy="-63" r="3.2" fill="${R}" opacity=".7"/>
+        <path d="M-3.5 -63q3.5 4 7 0" fill="none" ${sw('stroke-width="2"')}/></g>`; };
+    const D = [-6, 22], ARR = [8, -30], FWD = [24, -2], FWDL = [-24, -2];
     const sc = b => `<svg viewBox="0 0 330 240" role="img" aria-hidden="true">${b}</svg>`;
-    const gana = sc(star(165, 110, 48, F) + heart(165, 115, 1.6, W) + star(70, 70, 12) + star(265, 160, 12, LI) + star(60, 175, 9, LI));
-    const reparte = sc(pile(65, 150, 4) + pile(165, 150, 4) + pile(265, 150, 4) + hand(165, 60, 180, .8, false) + arr(165, 95, 70, 115) + arr(165, 95, 265, 115));
+    const ronda = sc(per(50, 205, 1.1, R, [4, 18], [10, 4]) + per(125, 215, 1.1, LI, [-10, 4], [4, 18]) + per(205, 215, 1.1, F, [-4, 18], [10, 4]) + per(280, 205, 1.1, R, [-10, 4], [-4, 18])
+      + card(90, 160, -8, null, .45) + card(165, 168, 4, null, .45) + card(245, 168, -4, null, .45) + star(165, 40, 14, F) + star(60, 60, 9, LI) + star(280, 70, 10, R));
+    const festejo = sc(per(95, 225, 1.5, R, [-12, -34], [8, -34]) + per(235, 225, 1.5, LI, [-8, -34], [12, -34]) + star(165, 60, 16, F) + star(165, 130, 9, R) + card(150, 100, -20, null, .5) + card(185, 90, 18, null, .5) + chispas(165, 40));
+    const accion = (y, t1, t2, escena) => `<text x="14" y="${y - 14}" font-family="Fredoka,sans-serif" font-weight="600" font-size="19" fill="${C}">${t1}</text><text x="14" y="${y + 8}" font-family="Comfortaa,sans-serif" font-weight="700" font-size="12.5" fill="${C}">${t2}</text>${escena}`;
     return {
-      salmon: [["Reparte", "Cada uno toma su mazo, boca abajo.", reparte],
-        ["Voltea tu carta", "Todos al mismo tiempo.", sc(card(165, 120, 0, heart(0, 0, 1.8), 1.9) + hand(250, 170, -20, .9) + star(60, 60, 14, F) + star(275, 50, 10, LI))],
-        ["Busca pareja", "Encuentra a quien tenga tu misma acción.", sc(card(85, 125, -8, heart(0, 0, 1.4), 1.3) + card(245, 125, 8, heart(0, 0, 1.4), 1.3) + hand(85, 205, 0, .55) + hand(245, 205, 0, .55) + `<path d="M130 120 H200" ${sw('fill="none" stroke-dasharray="2 8"')}/>` + star(165, 120, 13, R))],
-        ["Háganla juntos", "Cumplan la acción y descarten.", sc(hand(120, 150, 25, 1.2) + hand(210, 150, -25, 1.2) + chispas(165, 85) + star(165, 60, 10, F))],
-        ["Gana", "Quien se queda primero sin cartas.", gana]],
-      coffee: [["Reparte", "Cada uno recibe sus pedidos. Ingredientes al centro.", sc(card(60, 160, -6, heart(0, 0, 1.1)) + card(270, 160, 6, heart(0, 0, 1.1)) + pile(165, 110, 5) + pile(145, 100, 3) + star(165, 40, 10, F))],
-        ["Todos a la vez", "Sin turnos: agarra lo que pide tu pedido.", sc(pile(165, 130, 4, 1.1) + hand(70, 70, 125, .9) + hand(265, 70, -125, .9) + hand(165, 215, 0, .7) + star(165, 40, 10, F))],
-        ["Entrega", "Completa tu pedido.", sc(card(120, 125, -6, star(0, 0, 14, F), 1.4) + `<circle cx="215" cy="150" r="30" fill="${R}" ${sw()}/><path d="M200 150l10 10 18-22" fill="none" ${sw('stroke-width="6"')}/>`)],
-        ["Gana", "Quien junte más dinero.", sc(coin(120, 170, 26) + coin(165, 150, 26) + coin(210, 170, 26) + coin(165, 185, 26) + star(165, 70, 14, F) + star(85, 95, 9) + star(250, 100, 9, LI))]],
-      taco: [["Reparte", "Cartas boca abajo para todos.", reparte],
-        ["Di y baja", "Di la palabra que sigue y baja una carta.", sc(bub(165, 55, "taco", 90) + card(165, 150, 0, heart(0, 0, 1.6), 1.6) + hand(255, 190, -20, .8))],
-        ["Manotazo", "Si coincide, todos golpean el mazo.", sc(pile(165, 170, 4, 1.2) + hand(95, 95, 40, .9) + hand(235, 95, -40, .9) + chispas(165, 100))],
-        ["Gana", "Quien se queda sin cartas primero.", gana]]
+      salmon: [["Todos de pie", "Cada uno toma su mazo, boca abajo.", ronda],
+        ["Voltea y grita", "Todos a la vez: voltea tu carta y grita la acción.", sc(per(165, 228, 1.7, R, [-12, 12], ARR) + bub(235, 40, "¡High 5!", 100) + per(48, 215, .9, LI, [-4, 20], [14, -20]) + bub(60, 70, "¡Pound it!", 100, 15) + per(290, 218, .8, F, [-8, 14], [8, 14]))],
+        ["Busca a tu pareja", "Mira a quien gritó lo mismo que tú.", sc(per(55, 225, 1.3, R, [-6, 20], ARR) + bub(60, 38, "¡High 5!", 100) + per(275, 225, 1.3, F, [-8, -32], [6, 20]) + bub(270, 38, "¡High 5!", 100) + `<path d="M105 92 Q165 40 225 92" fill="none" ${sw('stroke-dasharray="2 8"')}/>` + star(165, 62, 11, LI) + per(165, 232, .8, LI, [-14, 2], [14, 2]) + bub(165, 124, "¡Pound it!", 100, 14))],
+        ["High 5 y Pound it", "", sc(accion(60, "High 5", "Choquen las palmas", per(205, 108, .72, R, D, [18, -12]) + per(268, 108, .72, LI, [-18, -12], D) + star(236, 60, 9, F)) + accion(176, "Pound it", "Choquen los puños", per(205, 224, .72, F, D, [22, 0]) + per(268, 224, .72, R, [-22, 0], D) + star(236, 176, 9, LI)))],
+        ["Switcheroo y Happy Salmon", "", sc(accion(60, "Switcheroo", "Cambien de lugar", per(215, 108, .72, R, D, D) + per(280, 108, .72, LI, D, D) + `<path d="M222 28 Q248 6 274 28" fill="none" ${sw('stroke-width="2.5"')}/><path d="M270 20l6 8-9 3" fill="none" ${sw('stroke-width="2.5"')}/><path d="M274 40 Q248 62 222 40" fill="none" ${sw('stroke-width="2.5"')}/><path d="M226 48l-6-8 9-3" fill="none" ${sw('stroke-width="2.5"')}/>`) + accion(176, "Happy Salmon", "Aleteen la mano como pez", per(205, 224, .72, F, D, [20, -6]) + per(268, 224, .72, R, [-20, -6], D) + `<path d="M222 180q6-8 12 0t12 0" fill="none" ${sw('stroke-width="2.5"')}/>`))],
+        ["Descarta y gana", "Los dos descartan su carta. El primero en quedarse sin cartas gana.", festejo]],
+      coffee: [["Prepara", "Ingredientes revueltos, boca abajo, al centro. Cada uno recibe 2 pedidos.", sc(card(120, 105, -14, null, .8) + card(210, 105, 14, null, .8) + card(150, 140, 8, null, .8) + card(185, 142, -6, null, .8) + card(50, 195, -4, `<path d="M-12 -8h22v14a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="${R}" ${sw('stroke-width="2.5"')}/>`, .85) + card(280, 195, 4, `<path d="M-12 -8h22v14a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="${LI}" ${sw('stroke-width="2.5"')}/>`, .85))],
+        ["¡A la cuenta de 3!", "Todos juegan a la vez. No hay turnos.", sc(per(60, 225, 1.2, R, [-8, -30], [8, 14]) + per(165, 232, 1.2, LI, [-8, 14], ARR) + per(270, 225, 1.2, F, [-8, -30], [8, 14]) + bub(165, 40, "¡YA!", 110, 20))],
+        ["Voltea y decide", "Voltea 1 carta del centro con una sola mano. ¿La necesitas? Ponla bajo tu pedido. ¿No? Devuélvela boca abajo.", sc(card(60, 115, 0, `<ellipse cx="0" cy="0" rx="9" ry="14" fill="${R}" ${sw('stroke-width="2.5"')}/><path d="M-4 -8q6 8 0 16" fill="none" ${sw('stroke-width="2.5"')}/>`, 1.1) + arr(95, 100, 190, 100) + card(235, 85, -5, `<path d="M-12 -8h22v14a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="${R}" ${sw('stroke-width="2.5"')}/>`, .95) + `<circle cx="150" cy="75" r="17" fill="${R}" ${sw()}/><path d="M142 75l6 6 11-13" fill="none" ${sw('stroke-width="4"')}/>` + `<circle cx="150" cy="205" r="17" fill="${W}" ${sw()}/><path d="M143 198l14 14M157 198l-14 14" fill="none" ${sw('stroke-width="4"')}/>` + arr(80, 150, 125, 200) + pile(235, 205, 3, .75))],
+        ["Pedido completo", "Con los ingredientes exactos: di el nombre de la bebida, aparta el pedido y toma otro. Siempre 2 pedidos.", sc(card(90, 120, -4, star(0, 0, 14, F), 1.5) + card(150, 140, 2, null, .8) + card(180, 142, 6, null, .8) + bub(245, 55, "¡Latte!", 100) + `<circle cx="255" cy="165" r="30" fill="${R}" ${sw()}/><path d="M240 165l10 10 18-22" fill="none" ${sw('stroke-width="6"')}/>`)],
+        ["¡Cerrado!", "Quien completa 5 pedidos grita ¡Cerrado! y todos paran. Gana quien junte más dinero.", sc(per(165, 232, 1.5, R, [-12, -34], [12, -34]) + bub(165, 36, "¡Cerrado!", 140) + coin(60, 190, 22) + coin(270, 190, 22) + star(55, 100, 10, F) + star(275, 100, 10, LI))]],
+      taco: [["Todos de pie o sentados", "Cada uno recibe sus cartas boca abajo.", sc(per(60, 215, 1.1, R, D, D) + per(165, 225, 1.1, LI, D, D) + per(270, 215, 1.1, F, D, D) + pile(60, 168, 3, .5) + pile(165, 178, 3, .5) + pile(270, 168, 3, .5))],
+        ["Di y baja", "Por turnos: di la palabra que sigue y baja una carta.", sc(per(90, 228, 1.5, R, [-8, 14], [30, 0]) + bub(180, 45, "¡taco!", 100, 20) + card(250, 150, 4, heart(0, 0, 1.6), 1.2))],
+        ["Manotazo", "Si la carta coincide con la palabra, todos golpean el mazo.", sc(pile(165, 190, 4, 1.1) + per(55, 225, 1.1, R, D, [58, -4]) + per(275, 225, 1.1, F, [-58, -4], D) + chispas(165, 130) + bub(165, 40, "¡Ya!", 80, 20))],
+        ["Gana", "Quien se queda sin cartas primero.", festejo]]
     };
   })();
   const escenaDe = p => { const n = String(p.nombre || "").toLowerCase(); return /salmon|salmón/.test(n) ? ESC.salmon : /coffee|caf[eé]/.test(n) ? ESC.coffee : /taco/.test(n) ? ESC.taco : null; };
@@ -835,7 +852,7 @@
         ${tieneVar(p) ? `<div class="pdx-etq">${PK ? `Tus modelos: <b>${selTot()} de ${cant}</b>${cant > 1 ? " · toca varias veces para repetir" : ""}` : `Modelo: <b>${esc(vari || "elige uno")}</b>`}</div>
           ${(() => { const nm = PK ? (sel[ult] ? ult : Object.keys(sel)[Object.keys(sel).length - 1]) : vari, vv = nm && p.variantes.find(x => x.nombre === nm); return vv ? `<div class="pdx-vista"><img src="${esc(vv.imagen || foto(p))}" alt=""><div><b>${esc(vv.nombre)}</b>${PK && sel[nm] > 1 ? `<small>×${sel[nm]}</small>` : ""}</div></div>` : ""; })()}
           <div class="pdx-mods ${falta ? "falta" : ""} ${p.variantes.length > 5 && p.variantes.some(v => v.imagen) ? "muchos" : ""}" id="pdx-mods">${p.variantes.map(v => { const q = PK ? (sel[v.nombre] || 0) : 0; return `<button type="button" class="pdx-mod ${PK ? (q ? "on" : "") : (v.nombre === vari ? "on" : "")}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}${q ? ` <em class="pdx-q">×${q}</em><span class="pdx-menos" data-menos="${esc(v.nombre)}" role="button" aria-label="Quitar uno">−</span>` : ""}</button>`; }).join("")}</div>` : ""}
-        ${esJuego(p) ? comboAviso : ""}
+        ${esJuego(p) ? comboMini : ""}
         ${reglasDe(p) ? `<div class="jm-prod"><button type="button" class="jm-b2 jm-prod-b" data-jr="${esc(p.id)}">Cómo se juega, paso a paso</button></div>` : ""}
         ${dispo ? `<div class="pdx-fila">
             <div class="pdx-cant"><button type="button" data-c="-1" aria-label="Menos">−</button><span>${cant}</span><button type="button" data-c="1" aria-label="Más">+</button></div>

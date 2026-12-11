@@ -3096,3 +3096,11 @@ body.cat-abierta{overflow:hidden}
 .jm-pie .jm-b1,.jm-pie .jm-b2{font:inherit;font-family:Comfortaa,sans-serif;font-weight:700;border-radius:999px;padding:12px 20px;border:2px solid #fd95c8;background:#fff;color:#783746;cursor:pointer}
 .jm-pie .jm-b1{background:#fd95c8;box-shadow:0 4px 0 #d8639f}
 .jm-prod-b{display:block;width:100%;font:inherit;font-family:Comfortaa,sans-serif;font-weight:700;border-radius:999px;padding:13px;border:2px solid #fd95c8;background:#fff;color:#783746;cursor:pointer;margin:6px 0 14px}
+
+.jm-mini{background:#ee6fae;color:#fff;border-radius:18px;padding:10px 12px;margin:10px 0;text-align:center}
+.jm-mini b{font-family:Fredoka,sans-serif;font-weight:600;font-size:1.05rem;display:block;margin-bottom:6px}
+.jm-mini>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jm-mini span{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.2);border-radius:12px;padding:7px 6px;font-weight:700;font-size:.82rem;line-height:1.2;text-align:left}
+.jm-mini em{font-style:normal;font-family:Fredoka,sans-serif;background:#fff;color:#ee6fae;border-radius:10px;padding:4px 8px;flex:none}
+.jm-mini small{display:block;margin-top:6px;font-size:.74rem;font-weight:700;opacity:.95}
+.jm-prod{margin:0!important}.jm-prod-b{margin:2px 0 10px!important;padding:11px!important}
