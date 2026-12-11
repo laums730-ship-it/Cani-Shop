@@ -34,8 +34,14 @@
   // Combo de juegos de mesa: con 2 juegos el más barato tiene 10% menos; con 3 o más, 20% menos
   const comboDto = its => { const pr = []; its.forEach(i => { const p = PRODS.find(x => x.id === i.id); if (esJuego(p)) for (let k = 0; k < i.cant; k++) pr.push(+p.precio); }); if (pr.length < 2) return 0; return Math.round(Math.min(...pr) * (pr.length >= 3 ? 20 : 10)) / 100; };
   const ahorroPaq = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoPaq(p, q[id]) : a; }, 0); };
-  const totalProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + costoPaq(p, q[id]) : a; }, 0) - comboDto(its); };
-  const ahorroProds = its => ahorroPaq(its) + comboDto(its);
+  // Descuento por compra general: 2 unidades 10%, 3 unidades 15%, 4 o más 20% (se suma a lo demás)
+  const unidades = its => its.reduce((a, i) => a + i.cant, 0);
+  const pctGral = n => (n >= 4 ? 20 : n === 3 ? 15 : n === 2 ? 10 : 0);
+    const brutoProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + costoPaq(p, q[id]) : a; }, 0) - comboDto(its); };
+  const dtoGral = its => Math.round(brutoProds(its) * pctGral(unidades(its))) / 100;
+  const totalProds = its => brutoProds(its) - dtoGral(its);
+  const ahorroProds = its => ahorroPaq(its) + comboDto(its) + dtoGral(its);
+  const avisoGral = its => { const n = unidades(its), p = pctGral(n); if (!n) return ""; if (n >= 4) return `Llevas ${n}: tienes 20% de descuento en tu compra`; return `${p ? `Llevas ${n}: tienes ${p}% de descuento. ` : ""}Agrega 1 más y ahorras ${pctGral(n + 1)}%`; };
   const reglasDe = p => { const r = p && p.reglas; return r && typeof r === "object" && Array.isArray(r.pasos) ? r : null; };
   const pasosHtml = r => `<ol class="jm-pasos">${r.pasos.map((x, i) => `<li><span class="jm-n">${i + 1}</span><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></li>`).join("")}</ol>${r.gana ? `<div class="jm-gana">${esc(r.gana)}</div>` : ""}`;
   const datosJuego = p => { const d = String(p.descripcion || ""), m = (re) => { const x = d.match(re); return x ? x[1].trim() : ""; };
@@ -296,7 +302,7 @@
         <button class="quitar" data-quitar="${i.k}">Quitar</button>
       </div>`).join("") + htmlPol : `<div class="carrito-vacio"><div class="cv-cani" aria-hidden="true"></div><p>Hay tantas cositas lindas esperándote…</p><a class="btn cv-btn" href="#/catalogo" data-cerrar-carrito>Ver la tienda</a></div>`;
     $("#subtotal").textContent = bs(totalProds(items) + packsPol.length * polPrecio());
-    { const ah = ahorroProds(items); $("#carrito-items").insertAdjacentHTML("beforeend", ah > 0 ? `<p class="item-ahorro">${comboDto(items) > 0 ? "Combo de juegos aplicado" : "Precio especial aplicado"}: ahorras ${bs(ah)}</p>` : ""); }
+    { const ah = ahorroProds(items), cd = comboDto(items), dg = dtoGral(items); $("#carrito-items").insertAdjacentHTML("beforeend", (items.length ? `<p class="item-ahorro item-gral">${avisoGral(items)}</p>` : "") + (ah > 0 ? `<p class="item-ahorro">${[ahorroPaq(items) > 0 ? "Precio especial" : "", cd > 0 ? "Combo de juegos" : "", dg > 0 ? `Descuento por llevar ${unidades(items)}` : ""].filter(Boolean).join(" + ")} aplicado: ahorras ${bs(ah)}</p>` : "")); }
     $("#carrito-pie").style.display = items.length || packsPol.length ? "" : "none";
   }
   $("#carrito-items").addEventListener("click", e => {
@@ -411,7 +417,7 @@
       const p = PRODS.find(x => x.id === i.id);
       return `• ${i.cant} x ${p.nombre}${i.variante ? ` (${i.variante})` : ""} — ${bs(p.precio * i.cant)}`;
     });
-    { const ah = ahorroPaq(items), cd = comboDto(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); if (cd > 0) lineas.push(`• Combo juegos de mesa: -${bs(cd)}`); }
+    { const ah = ahorroPaq(items), cd = comboDto(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); if (cd > 0) lineas.push(`• Combo juegos de mesa: -${bs(cd)}`); const dg = dtoGral(items); if (dg > 0) lineas.push(`• Descuento por llevar ${unidades(items)} (${pctGral(unidades(items))}%): -${bs(dg)}`); }
     packsPol.forEach(k => lineas.push(`• 1 x Pack 4 polaroids — ${bs(polPrecio())}`, `   📸 Pack 4 polaroids (fotos subidas en la web, código ${k.carpeta.slice(5)})`));
     const total = totalProds(items) + packsPol.length * polPrecio();
     const msg = [`🌸 *NUEVO PEDIDO · ${String(T.nombre).toUpperCase()}* 🌸`, numero ? `Pedido #${numero}` : null, "",
@@ -863,6 +869,7 @@
         ${tieneVar(p) ? `<div class="pdx-etq">${PK ? `Tus modelos: <b>${selTot()} de ${cant}</b>${cant > 1 ? " · toca varias veces para repetir" : ""}` : `Modelo: <b>${esc(vari || "elige uno")}</b>`}</div>
           ${(() => { const nm = PK ? (sel[ult] ? ult : Object.keys(sel)[Object.keys(sel).length - 1]) : vari, vv = nm && p.variantes.find(x => x.nombre === nm); return vv ? `<div class="pdx-vista"><img src="${esc(vv.imagen || foto(p))}" alt=""><div><b>${esc(vv.nombre)}</b>${PK && sel[nm] > 1 ? `<small>×${sel[nm]}</small>` : ""}</div></div>` : ""; })()}
           <div class="pdx-mods ${falta ? "falta" : ""} ${p.variantes.length > 5 && p.variantes.some(v => v.imagen) ? "muchos" : ""}" id="pdx-mods">${p.variantes.map(v => { const q = PK ? (sel[v.nombre] || 0) : 0; return `<button type="button" class="pdx-mod ${PK ? (q ? "on" : "") : (v.nombre === vari ? "on" : "")}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}${q ? ` <em class="pdx-q">×${q}</em><span class="pdx-menos" data-menos="${esc(v.nombre)}" role="button" aria-label="Quitar uno">−</span>` : ""}</button>`; }).join("")}</div>` : ""}
+        <p class="gral-tag"><b>Lleva 2</b> 10% · <b>Lleva 3</b> 15% · <b>Lleva 4</b> 20% de descuento en tu compra</p>
         ${esJuego(p) ? comboMini : ""}
         ${reglasDe(p) ? `<div class="jm-prod"><button type="button" class="jm-b2 jm-prod-b" data-jr="${esc(p.id)}">Cómo se juega, paso a paso</button></div>` : ""}
         ${dispo ? `<div class="pdx-fila">
