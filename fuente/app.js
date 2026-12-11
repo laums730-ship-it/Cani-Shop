@@ -69,7 +69,7 @@
   const costoPaq = (p, q) => { const paq = paqDe(p), best = [0]; for (let i = 1; i <= q; i++) { let b = best[i - 1] + p.precio; paq.forEach(t => { if (t.cant <= i) b = Math.min(b, best[i - t.cant] + t.precio); }); best.push(b); } return best[q] || 0; };
   const esJuego = p => !!(p && Array.isArray(p.categorias) && p.categorias.includes("juegos-de-mesa"));
   // Combo de juegos de mesa: con 2 juegos el más barato tiene 10% menos; con 3 o más, 20% menos
-  const comboDto = its => { const pr = []; its.forEach(i => { const p = PRODS.find(x => x.id === i.id); if (esJuego(p)) for (let k = 0; k < i.cant; k++) pr.push(+p.precio); }); if (pr.length < 2) return 0; return Math.round(Math.min(...pr) * (pr.length >= 3 ? 20 : 10)) / 100; };
+  const comboDto = its => 0; // el regalo extra se quitó: ahora solo cuenta el % por llevar 2, 3 o 4 juegos
   const ahorroPaq = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoPaq(p, q[id]) : a; }, 0); };
   // Descuento por compra general: 2 unidades 10%, 3 unidades 15%, 4 o más 20% (se suma a lo demás)
   const juegosDe = its => its.filter(i => esJuego(PRODS.find(x => x.id === i.id)));
@@ -85,7 +85,7 @@
   const pasosHtml = r => `<ol class="jm-pasos">${r.pasos.map((x, i) => `<li><span class="jm-n">${i + 1}</span><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></li>`).join("")}</ol>${r.gana ? `<div class="jm-gana">${esc(r.gana)}</div>` : ""}`;
   const datosJuego = p => { const d = String(p.descripcion || ""), m = (re) => { const x = d.match(re); return x ? x[1].trim() : ""; };
     return [m(/(\d+\s*(?:a|-)\s*\d+\s*jugadores|\d+\s*jugadores?)/i), m(/(\+\s*\d+\s*años)/i), m(/(\d+\s*(?:minutos|min|segundos|seg))/i)].filter(Boolean); };
-  const comboAviso = `<div class="jm-combo"><h3>Combo de juegos</h3><div class="jm-esc"><div><em>Lleva 2</em><span><b>10% de descuento</b> en tus juegos</span></div><div><em>Lleva 3</em><span><b>15% de descuento</b> en tus juegos</span></div><div><em>Lleva 4</em><span><b>20% de descuento</b> en tus juegos</span></div></div><p class="jm-pie">Se aplica solito en tu carrito.</p></div>`;
+  const comboAviso = `<div class="jm-combo"><h3>Combo de juegos</h3><div class="jm-esc"><div><em>Lleva 2</em><span><b>10% de descuento</b> en tus juegos</span></div><div><em>Lleva 3</em><span><b>15% de descuento</b> en tus juegos</span></div><div><em>Lleva 4</em><span><b>20% de descuento</b> en tus juegos</span></div></div><p class="jm-pie">Se aplica solito en tu carrito, sobre el total de tus juegos.</p></div>`;
   const comboMini = `<div class="jm-mini"><b>Combo de juegos</b><div><span><em>Lleva 2</em>10%</span><span><em>Lleva 3</em>15%</span><span><em>Lleva 4</em>20%</span></div><small>De descuento en tus juegos. Se aplica solito en tu carrito.</small></div>`;
   const libroJuegos = lista => `${comboAviso}<div class="jm-libro">${lista.map(p => { const r = reglasDe(p), ds = datosJuego(p);
     return `<article class="jm-lib"><a class="jm-foto" href="#/producto/${esc(p.id)}"><img src="${esc(foto(p))}" alt="${esc(sinEmoji(p.nombre))}" loading="lazy"></a>
