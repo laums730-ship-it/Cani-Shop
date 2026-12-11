@@ -3104,3 +3104,10 @@ body.cat-abierta{overflow:hidden}
 .jm-mini em{font-style:normal;font-family:Fredoka,sans-serif;background:#fff;color:#ee6fae;border-radius:10px;padding:4px 8px;flex:none}
 .jm-mini small{display:block;margin-top:6px;font-size:.74rem;font-weight:700;opacity:.95}
 .jm-prod{margin:0!important}.jm-prod-b{margin:2px 0 10px!important;padding:11px!important}
+
+.jm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:340px}
+.jm-cel{background:#fce3ee;border-radius:18px;padding:6px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.jm-cel svg{background:none!important;border-radius:0!important;max-width:100%}
+.jm-cel b{font:600 1.05rem Fredoka,sans-serif}
+.jm-cel span{font-size:.8rem;font-weight:700;line-height:1.25;padding:0 4px}
+.jm-sl h3{text-wrap:balance}
