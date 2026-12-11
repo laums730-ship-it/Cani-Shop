@@ -46,12 +46,57 @@
       <div class="jm-cont"><h2>${esc(sinEmoji(p.nombre))}</h2>${r && r.lema ? `<small>${esc(r.lema)}</small>` : ""}
       ${ds.length ? `<div class="jm-meta">${ds.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
       <div class="jm-precio">${bs(p.precio)}</div>
-      <div class="jm-bts"><button type="button" class="jm-b2" data-jr="${esc(p.id)}">Cómo se juega</button>${hayStock(p) ? (tieneVar(p) ? `<a class="jm-b1" href="#/producto/${esc(p.id)}">Elegir</a>` : `<button type="button" class="jm-b1" data-jadd="${esc(p.id)}">Agregar</button>`) : `<a class="jm-b1 off" href="#/producto/${esc(p.id)}">Agotado</a>`}</div></div></article>`; }).join("")}</div>
-    <div class="jm-hoja" id="jm-hoja" hidden><div class="jm-hoja-in"><button type="button" class="jm-x" data-jx aria-label="Cerrar">&times;</button><div id="jm-hoja-c"></div></div></div>`;
-  const abrirReglas = id => { const p = PRODS.find(x => x.id === id), h = $("#jm-hoja"); if (!p || !h) return; const r = reglasDe(p);
-    $("#jm-hoja-c").innerHTML = `<h2>${esc(sinEmoji(p.nombre))}</h2><p class="jm-sub">Cómo se juega</p>${r ? pasosHtml(r) : `<p>Pronto te contamos cómo se juega.</p>`}${r && r.trae && r.trae.length ? `<p class="jm-sub">Qué trae</p><ul class="jm-trae">${r.trae.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`;
-    h.hidden = false; document.body.style.overflow = "hidden"; };
-  const cerrarReglas = () => { const h = $("#jm-hoja"); if (h) h.hidden = true; document.body.style.overflow = ""; };
+      <div class="jm-bts"><button type="button" class="jm-b2" data-jr="${esc(p.id)}">Cómo se juega</button>${hayStock(p) ? (tieneVar(p) ? `<a class="jm-b1" href="#/producto/${esc(p.id)}">Elegir</a>` : `<button type="button" class="jm-b1" data-jadd="${esc(p.id)}">Agregar</button>`) : `<a class="jm-b1 off" href="#/producto/${esc(p.id)}">Agotado</a>`}</div></div></article>`; }).join("")}</div>`;
+  // ---- Cómo se juega, visual: una cosa por pantalla, con dibujos ----
+  const ESC = (() => {
+    const C = "#783746", R = "#fd95c8", F = "#ee6fae", L = "#fce3ee", LI = "#cca1e8", W = "#fff";
+    const sw = x => `stroke="${C}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" ${x || ""}`;
+    const star = (x, y, r, f = R) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .5 : r; p.push((x + rr * Math.cos(a)).toFixed(1) + "," + (y + rr * Math.sin(a)).toFixed(1)); } return `<polygon points="${p.join(" ")}" fill="${f}" ${sw('stroke-width="2"')}/>`; };
+    const card = (x, y, rot = 0, face = null, k = 1) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><rect x="-26" y="-36" width="52" height="72" rx="8" fill="${face ? W : R}" ${sw()}/>${face || star(0, 0, 13, W)}</g>`;
+    const pile = (x, y, n = 3, k = 1) => Array.from({ length: n }, (_, i) => card(x + i * 2, y - i * 3, i * 2 - 2, null, k)).join("");
+    const hand = (x, y, rot = 0, k = 1, dedos = true) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><rect x="-22" y="-6" width="44" height="46" rx="16" fill="${W}" ${sw()}/>${dedos ? [-17, -6, 5, 16].map((fx, i) => `<rect x="${fx - 5}" y="${-34 - (i % 3 == 1 ? 6 : 0)}" width="10" height="${34 + (i % 3 == 1 ? 6 : 0)}" rx="5" fill="${W}" ${sw()}/>`).join("") : ""}<rect x="-34" y="4" width="14" height="26" rx="7" transform="rotate(25 -27 10)" fill="${W}" ${sw()}/></g>`;
+    const bub = (x, y, t, w = 70) => `<g><rect x="${x - w / 2}" y="${y - 18}" width="${w}" height="36" rx="18" fill="${W}" ${sw()}/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="19" fill="${C}">${t}</text></g>`;
+    const coin = (x, y, r = 15) => `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${LI}" ${sw()}/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${r}" fill="${C}">Bs</text></g>`;
+    const arr = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" ${sw('fill="none" stroke-dasharray="2 8"')}/>`;
+    const heart = (x, y, k = 1, f = F) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 8C-18-4-12-18 0-8C12-18 18-4 0 8Z" fill="${f}" ${sw('stroke-width="2.5"')}/>`;
+    const chispas = (x, y) => `<g ${sw('stroke-width="3" fill="none"')}><path d="M${x} ${y - 26}v-14M${x + 22} ${y - 18}l10-10M${x - 22} ${y - 18}l-10-10"/></g>`;
+    const sc = b => `<svg viewBox="0 0 330 240" role="img" aria-hidden="true">${b}</svg>`;
+    const gana = sc(star(165, 110, 48, F) + heart(165, 115, 1.6, W) + star(70, 70, 12) + star(265, 160, 12, LI) + star(60, 175, 9, LI));
+    const reparte = sc(pile(65, 150, 4) + pile(165, 150, 4) + pile(265, 150, 4) + hand(165, 60, 180, .8, false) + arr(165, 95, 70, 115) + arr(165, 95, 265, 115));
+    return {
+      salmon: [["Reparte", "Cada uno toma su mazo, boca abajo.", reparte],
+        ["Voltea tu carta", "Todos al mismo tiempo.", sc(card(165, 120, 0, heart(0, 0, 1.8), 1.9) + hand(250, 170, -20, .9) + star(60, 60, 14, F) + star(275, 50, 10, LI))],
+        ["Busca pareja", "Encuentra a quien tenga tu misma acción.", sc(card(85, 125, -8, heart(0, 0, 1.4), 1.3) + card(245, 125, 8, heart(0, 0, 1.4), 1.3) + hand(85, 205, 0, .55) + hand(245, 205, 0, .55) + `<path d="M130 120 H200" ${sw('fill="none" stroke-dasharray="2 8"')}/>` + star(165, 120, 13, R))],
+        ["Háganla juntos", "Cumplan la acción y descarten.", sc(hand(120, 150, 25, 1.2) + hand(210, 150, -25, 1.2) + chispas(165, 85) + star(165, 60, 10, F))],
+        ["Gana", "Quien se queda primero sin cartas.", gana]],
+      coffee: [["Reparte", "Cada uno recibe sus pedidos. Ingredientes al centro.", sc(card(60, 160, -6, heart(0, 0, 1.1)) + card(270, 160, 6, heart(0, 0, 1.1)) + pile(165, 110, 5) + pile(145, 100, 3) + star(165, 40, 10, F))],
+        ["Todos a la vez", "Sin turnos: agarra lo que pide tu pedido.", sc(pile(165, 130, 4, 1.1) + hand(70, 70, 125, .9) + hand(265, 70, -125, .9) + hand(165, 215, 0, .7) + star(165, 40, 10, F))],
+        ["Entrega", "Completa tu pedido.", sc(card(120, 125, -6, star(0, 0, 14, F), 1.4) + `<circle cx="215" cy="150" r="30" fill="${R}" ${sw()}/><path d="M200 150l10 10 18-22" fill="none" ${sw('stroke-width="6"')}/>`)],
+        ["Gana", "Quien junte más dinero.", sc(coin(120, 170, 26) + coin(165, 150, 26) + coin(210, 170, 26) + coin(165, 185, 26) + star(165, 70, 14, F) + star(85, 95, 9) + star(250, 100, 9, LI))]],
+      taco: [["Reparte", "Cartas boca abajo para todos.", reparte],
+        ["Di y baja", "Di la palabra que sigue y baja una carta.", sc(bub(165, 55, "taco", 90) + card(165, 150, 0, heart(0, 0, 1.6), 1.6) + hand(255, 190, -20, .8))],
+        ["Manotazo", "Si coincide, todos golpean el mazo.", sc(pile(165, 170, 4, 1.2) + hand(95, 95, 40, .9) + hand(235, 95, -40, .9) + chispas(165, 100))],
+        ["Gana", "Quien se queda sin cartas primero.", gana]]
+    };
+  })();
+  const escenaDe = p => { const n = String(p.nombre || "").toLowerCase(); return /salmon|salmón/.test(n) ? ESC.salmon : /coffee|caf[eé]/.test(n) ? ESC.coffee : /taco/.test(n) ? ESC.taco : null; };
+  const abrirReglas = id => { const p = PRODS.find(x => x.id === id); if (!p) return; const r = reglasDe(p), es = escenaDe(p);
+    let h = $("#jm-hoja"); if (h) h.remove(); h = document.createElement("div"); h.id = "jm-hoja"; h.className = "jm-hoja";
+    const slides = es ? es.map((x, i) => `<div class="jm-sl${x[0] === "Gana" ? " gana" : ""}"><span class="jm-num">${i + 1}</span>${x[2]}<h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join("")
+      : (r ? r.pasos.map((x, i) => `<div class="jm-sl"><span class="jm-num">${i + 1}</span><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join("") : `<div class="jm-sl"><h3>Pronto</h3><p>Pronto te contamos cómo se juega.</p></div>`);
+    const n = es ? es.length : (r ? r.pasos.length : 1);
+    h.innerHTML = `<div class="jm-hoja-in"><div class="jm-cab"><h2>${esc(sinEmoji(p.nombre))}</h2><button type="button" class="jm-x" data-jx aria-label="Cerrar">&times;</button></div>
+      <div class="jm-pista" id="jm-pista">${slides}</div>
+      <div class="jm-pie"><button type="button" class="jm-b2" id="jm-ant">Atrás</button><div class="jm-pts" id="jm-pts">${Array.from({ length: n }, (_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><button type="button" class="jm-b1" id="jm-sig">Siguiente</button></div></div>`;
+    document.body.appendChild(h); document.body.style.overflow = "hidden";
+    const pista = h.querySelector("#jm-pista"), idx = () => Math.round(pista.scrollLeft / pista.clientWidth);
+    pista.addEventListener("scroll", () => { const i = idx(); h.querySelectorAll("#jm-pts i").forEach((d, k) => d.classList.toggle("on", k === i)); h.querySelector("#jm-sig").textContent = i >= n - 1 ? "Listo" : "Siguiente"; });
+    h.querySelector("#jm-sig").onclick = () => { if (idx() >= n - 1) return cerrarReglas(); pista.scrollTo({ left: (idx() + 1) * pista.clientWidth, behavior: "smooth" }); };
+    h.querySelector("#jm-ant").onclick = () => pista.scrollTo({ left: (idx() - 1) * pista.clientWidth, behavior: "smooth" });
+    h.addEventListener("click", e => { if (e.target === h || e.target.closest("[data-jx]")) cerrarReglas(); }); };
+  const cerrarReglas = () => { const h = $("#jm-hoja"); if (h) h.remove(); document.body.style.overflow = ""; };
+  document.addEventListener("click", e => { const r = e.target.closest("[data-jr]"); if (r) abrirReglas(r.dataset.jr); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarReglas(); });
   const maxDe = (p, vari) => { const s = tieneVar(p) ? (p.variantes.find(v => v.nombre === vari) || {}).stock : p.stock; return typeof s === "number" ? s : 99; };
 
   // Copia guardada en el teléfono: si Supabase no responde (límite, internet lento), se muestra lo último que se vio
@@ -720,7 +765,7 @@
     $("#cat-limpiar2").onclick = () => { selP.clear(); selC.clear(); pintar(); };
     $("#cat-act").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; (b.dataset.q === "p" ? selP : selC).delete(b.dataset.id); pintar(); });
     document.addEventListener("keydown", function esc1(e) { if (!document.body.contains(velo)) return document.removeEventListener("keydown", esc1); if (e.key === "Escape") abrir(false); });
-    $("#grilla-cat").addEventListener("click", e => { const r = e.target.closest("[data-jr]"); if (r) return abrirReglas(r.dataset.jr); const ad = e.target.closest("[data-jadd]"); if (ad) return agregar(ad.dataset.jadd, null, 1); if (e.target.closest("[data-jx]") || e.target.id === "jm-hoja") cerrarReglas(); });
+    $("#grilla-cat").addEventListener("click", e => { const ad = e.target.closest("[data-jadd]"); if (ad) return agregar(ad.dataset.jadd, null, 1); });
     $("#orden").value = ORDEN;
     $("#orden").onchange = e => { ORDEN = e.target.value; pintar(); };
     $("#solo-stock").onchange = e => { SOLO_STOCK = e.target.checked; pintar(); };
@@ -791,7 +836,7 @@
           ${(() => { const nm = PK ? (sel[ult] ? ult : Object.keys(sel)[Object.keys(sel).length - 1]) : vari, vv = nm && p.variantes.find(x => x.nombre === nm); return vv ? `<div class="pdx-vista"><img src="${esc(vv.imagen || foto(p))}" alt=""><div><b>${esc(vv.nombre)}</b>${PK && sel[nm] > 1 ? `<small>×${sel[nm]}</small>` : ""}</div></div>` : ""; })()}
           <div class="pdx-mods ${falta ? "falta" : ""} ${p.variantes.length > 5 && p.variantes.some(v => v.imagen) ? "muchos" : ""}" id="pdx-mods">${p.variantes.map(v => { const q = PK ? (sel[v.nombre] || 0) : 0; return `<button type="button" class="pdx-mod ${PK ? (q ? "on" : "") : (v.nombre === vari ? "on" : "")}" data-var="${esc(v.nombre)}" ${disp(v.stock) ? "" : "disabled"}>${v.imagen ? `<img src="${esc(v.imagen)}" alt="">` : ""}${esc(v.nombre)}${q ? ` <em class="pdx-q">×${q}</em><span class="pdx-menos" data-menos="${esc(v.nombre)}" role="button" aria-label="Quitar uno">−</span>` : ""}</button>`; }).join("")}</div>` : ""}
         ${esJuego(p) ? comboAviso : ""}
-        ${reglasDe(p) ? `<div class="jm-prod"><div class="pdx-etq">Cómo se juega</div>${pasosHtml(reglasDe(p))}</div>` : ""}
+        ${reglasDe(p) ? `<div class="jm-prod"><button type="button" class="jm-b2 jm-prod-b" data-jr="${esc(p.id)}">Cómo se juega, paso a paso</button></div>` : ""}
         ${dispo ? `<div class="pdx-fila">
             <div class="pdx-cant"><button type="button" data-c="-1" aria-label="Menos">−</button><span>${cant}</span><button type="button" data-c="1" aria-label="Más">+</button></div>
             <button type="button" class="pdx-btn ${sinElegir ? "pide" : ""}" id="agregar">${textoBtn()}</button></div>

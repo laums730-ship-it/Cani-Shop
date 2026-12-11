@@ -3076,3 +3076,23 @@ body.cat-abierta{overflow:hidden}
 .jm-sub{margin:4px 0 8px;font-weight:700;opacity:.8}
 .jm-x{position:absolute;right:12px;top:10px;width:36px;height:36px;border-radius:50%;border:2px solid #fce3ee;background:#fff;color:#783746;font-size:1.4rem;line-height:1;cursor:pointer}
 @media(min-width:760px){.jm-hoja{align-items:center}.jm-hoja-in{border-radius:26px}}
+
+/* Cómo se juega visual (pantalla completa) */
+.jm-hoja{position:fixed;inset:0;background:rgba(120,55,70,.45);z-index:300;display:flex;align-items:center;justify-content:center}
+.jm-hoja-in{background:#fff;width:100%;max-width:520px;height:100dvh;border-radius:0;display:flex;flex-direction:column;color:#783746;position:relative;padding:0}
+@media(min-width:560px){.jm-hoja-in{border-radius:28px;height:min(92vh,720px)}}
+.jm-cab{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.jm-cab h2{font-family:Fredoka,sans-serif;font-weight:600;font-size:1.1rem;margin:0}
+.jm-cab .jm-x{position:static}
+.jm-pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;min-height:0}.jm-pista::-webkit-scrollbar{display:none}
+.jm-sl{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 20px;gap:10px}
+.jm-num{width:46px;height:46px;border-radius:50%;background:#fd95c8;box-shadow:0 4px 0 #d8639f;display:grid;place-items:center;font:600 1.4rem Fredoka,sans-serif}
+.jm-sl svg{width:100%;max-width:330px;height:auto;background:#fce3ee;border-radius:24px}
+.jm-sl h3{font:600 1.9rem/1.1 Fredoka,sans-serif;margin:6px 0 0}
+.jm-sl p{font-size:1.02rem;font-weight:700;margin:0;max-width:24ch;line-height:1.35}
+.jm-sl.gana h3{color:#ee6fae}
+.jm-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 18px}
+.jm-pts{display:flex;gap:7px}.jm-pts i{width:9px;height:9px;border-radius:50%;background:#fce3ee}.jm-pts i.on{width:24px;border-radius:9px;background:#ee6fae}
+.jm-pie .jm-b1,.jm-pie .jm-b2{font:inherit;font-family:Comfortaa,sans-serif;font-weight:700;border-radius:999px;padding:12px 20px;border:2px solid #fd95c8;background:#fff;color:#783746;cursor:pointer}
+.jm-pie .jm-b1{background:#fd95c8;box-shadow:0 4px 0 #d8639f}
+.jm-prod-b{display:block;width:100%;font:inherit;font-family:Comfortaa,sans-serif;font-weight:700;border-radius:999px;padding:13px;border:2px solid #fd95c8;background:#fff;color:#783746;cursor:pointer;margin:6px 0 14px}
