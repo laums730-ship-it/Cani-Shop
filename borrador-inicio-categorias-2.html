@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Borrador inicio · 3 formas nuevas</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#fd95c8;--fuerte:#ee6fae;--claro:#fce3ee;--cafe:#783746;--lila:#cca1e8;--crema:#fdf1e7}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--cafe);font-family:Comfortaa,sans-serif;font-size:14px}
+a{color:inherit;text-decoration:none}
+.sw{display:flex;gap:6px;justify-content:center;padding:10px;background:var(--crema);flex-wrap:wrap}
+.sw button{font:inherit;font-weight:700;font-size:.78rem;border:2px solid var(--rosa);background:#fff;color:var(--cafe);border-radius:999px;padding:7px 12px;cursor:pointer}
+.sw button.on{background:var(--rosa);box-shadow:0 3px 0 #d8639f}
+.pg{max-width:1100px;margin:0 auto;padding:18px 16px 40px;display:none}.pg.on{display:block}
+.nota{background:var(--crema);border-radius:14px;padding:8px 12px;font-size:.78rem;margin:0 0 14px}
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h2,h3{font-family:Fredoka,sans-serif;font-weight:600;margin:0}
+.fake{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}.fake i{aspect-ratio:1;background:var(--claro);border-radius:18px}
+@media(max-width:700px){.fake{grid-template-columns:repeat(2,1fr)}}
+/* A: bento */
+.fila-p{display:flex;align-items:center;gap:10px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}.fila-p::-webkit-scrollbar{display:none}
+.fila-p b{font:600 1.1rem Fredoka;flex:none}
+.pp{flex:none;border:2px solid var(--rosa);background:#fff;border-radius:999px;padding:7px 15px;font-weight:700;font-size:.85rem}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:118px;gap:10px}
+.bento a{border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transition:transform .2s}
+.bento a:hover{transform:translateY(-3px)}
+.bento .t{font:600 1.15rem/1.1 Fredoka}
+.bento .g{font-size:2.2rem}.bento .big .g{font-size:5rem;position:absolute;right:14px;bottom:10px;opacity:.9}
+.b1{grid-column:1/3;grid-row:1/3;background:var(--fuerte);color:#fff}.b1 .t{font-size:1.8rem}
+.b2{grid-column:3/5;background:var(--lila)}.b3{grid-column:5/7;background:var(--cafe);color:#fff}
+.b4{background:var(--claro)}.b5{background:var(--crema)}.b6{background:var(--rosa)}.b7{background:#fff;border:2px solid var(--rosa)}
+.b4,.b5,.b6,.b7{grid-column:span 1}
+@media(max-width:700px){.bento{grid-template-columns:repeat(2,1fr);grid-auto-rows:104px}.b1{grid-column:1/3;grid-row:span 1}.b1 .g{font-size:3.2rem!important}.bento .big .g{font-size:3rem}.b2,.b3{grid-column:span 1}.bento a{padding:13px}.b4,.b5,.b6,.b7{grid-column:span 1}.bento .t{font-size:1rem}.b1 .t{font-size:1.5rem}}
+/* B: banda rosa */
+.banda{background:var(--rosa);border-radius:30px;padding:22px;display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center}
+.banda h2{font-size:1.8rem;line-height:1.1;color:#fff;margin-bottom:12px}
+.tg{display:flex;flex-direction:column;gap:8px}
+.tg button{font:inherit;font-weight:700;font-size:.95rem;border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:10px;cursor:pointer}
+.tg button.on{background:#fff;color:var(--cafe)}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chips a{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--cafe);border-radius:18px;padding:11px 16px;font-weight:700;box-shadow:0 4px 0 #d8639f}
+.chips a .ic{font-size:1.3rem;color:var(--fuerte)}
+.chips .pan{display:none;flex-wrap:wrap;gap:9px}.chips .pan.on{display:flex}
+@media(max-width:700px){.banda{grid-template-columns:1fr;padding:16px;gap:12px}.banda h2{font-size:1.4rem;margin:0}.tg{flex-direction:row}.tg button{flex:1;padding:9px 4px;font-size:.85rem}.chips a{padding:9px 13px;font-size:.85rem}}
+/* C: directorio */
+.dir{display:grid;grid-template-columns:1fr 1.3fr;border:2px solid var(--cafe);border-radius:28px;overflow:hidden}
+.dir section{padding:18px 22px}.dir section+section{background:var(--claro);border-left:2px solid var(--cafe)}
+.dir h3{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7;font-family:Comfortaa;margin-bottom:6px}
+.dir a{display:flex;align-items:center;justify-content:space-between;font:600 1.35rem/1 Fredoka;padding:11px 0;border-bottom:1.5px dashed rgba(120,55,70,.3)}
+.dir a:last-child{border-bottom:0}
+.dir a:hover{color:var(--fuerte);padding-left:6px}
+.dir a span{display:flex;align-items:center;gap:10px}
+.dir a .ic{font-size:1.1rem;color:var(--fuerte)}
+.dir .cols{columns:2;column-gap:26px}.dir .cols a{break-inside:avoid}
+.dir a em{font-style:normal;opacity:.45}
+@media(max-width:700px){.dir{grid-template-columns:1fr}.dir section+section{border-left:0;border-top:2px solid var(--cafe)}.dir section{padding:12px 16px}.dir a{font-size:1.1rem;padding:9px 0}.dir .cols{columns:2;column-gap:14px}.dir a{font-size:1rem}.dir .cols a span{gap:7px}.dir section:first-child{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.dir section:first-child h3{width:100%;margin:0}.dir section:first-child a{border:2px solid var(--cafe);border-radius:999px;padding:7px 14px;font-size:.95rem}.dir section:first-child a .ic{display:none}.dir section:first-child a:last-child{border-bottom:2px solid var(--cafe)}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="est" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></symbol>
+<symbol id="dado" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></symbol>
+<symbol id="lib" viewBox="0 0 24 24"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2zM9 8h7"/></symbol>
+<symbol id="lap" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+<symbol id="bel" viewBox="0 0 24 24"><path d="M10 20v-7h4v7zM10.5 13V8l3-3v8"/></symbol>
+<symbol id="acc" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M12 11v9M8 15h8"/></symbol>
+<symbol id="pel" viewBox="0 0 24 24"><circle cx="12" cy="13" r="6"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="7" r="2.2"/></symbol>
+<symbol id="fl" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol></defs></svg>
+<div class="sw" id="sw"><button class="on" data-v="a">A · Mosaico de colores</button><button data-v="b">B · Banda rosa con pestañas</button><button data-v="c">C · Directorio</button></div>
+
+<section class="pg on" id="a"><div class="nota">A: mosaico tipo "bento". Las categorías son cuadros de colores de distintos tamaños que llenan todo el ancho, sin huecos. Personajes van en una línea arriba.</div>
+<div class="fila-p"><b>Personajes</b><a class="pp">Sanrio</a><a class="pp">Gatitos</a><a class="pp">Hello Kitty</a><a class="pp">Snoopy</a><a class="pp">BTS</a></div>
+<div class="bento">
+<a class="b1 big"><span class="t">Juegos / Kawaii</span><svg class="ic g"><use href="#est"/></svg></a>
+<a class="b2 big"><span class="t">Juegos de mesa</span><svg class="ic g"><use href="#dado"/></svg></a>
+<a class="b3 big"><span class="t">Peluches</span><svg class="ic g"><use href="#pel"/></svg></a>
+<a class="b4"><span class="t">Papelería</span><svg class="ic g"><use href="#lib"/></svg></a>
+<a class="b5"><span class="t">Lapiceros</span><svg class="ic g"><use href="#lap"/></svg></a>
+<a class="b6"><span class="t">Beauty</span><svg class="ic g"><use href="#bel"/></svg></a>
+<a class="b7"><span class="t">Accesorios</span><svg class="ic g"><use href="#acc"/></svg></a></div>
+<div class="fake"><i></i><i></i><i></i><i></i></div></section>
+
+<section class="pg" id="b"><div class="nota">B: una banda rosa con un título y dos botones (Personajes / Tipos). Al tocar uno, salen todas sus opciones juntas, como botones grandes que llenan la banda.</div>
+<div class="banda"><div><h2>¿Qué estás buscando?</h2><div class="tg" id="tg"><button class="on" data-p="0">Por personaje</button><button data-p="1">Por tipo de producto</button></div></div>
+<div class="chips"><div class="pan on"><a class="pp" style="display:none"></a><a><svg class="ic"><use href="#est"/></svg>Sanrio</a><a><svg class="ic"><use href="#est"/></svg>Gatitos</a><a><svg class="ic"><use href="#est"/></svg>Hello Kitty</a><a><svg class="ic"><use href="#est"/></svg>Snoopy</a><a><svg class="ic"><use href="#est"/></svg>BTS</a></div>
+<div class="pan"><a><svg class="ic"><use href="#est"/></svg>Juegos / Kawaii</a><a><svg class="ic"><use href="#dado"/></svg>Juegos de mesa</a><a><svg class="ic"><use href="#lib"/></svg>Papelería</a><a><svg class="ic"><use href="#lap"/></svg>Lapiceros</a><a><svg class="ic"><use href="#bel"/></svg>Beauty</a><a><svg class="ic"><use href="#acc"/></svg>Accesorios</a><a><svg class="ic"><use href="#pel"/></svg>Peluches</a></div></div></div>
+<div class="fake"><i></i><i></i><i></i><i></i></div></section>
+
+<section class="pg" id="c"><div class="nota">C: un directorio, como el índice de un libro. Dos columnas con letras grandes y una flechita. Todo queda en un solo cuadro compacto, sin dibujos que ocupen espacio.</div>
+<div class="dir"><section><h3>Personajes</h3><a><span>Sanrio</span><svg class="ic"><use href="#fl"/></svg></a><a><span>Gatitos</span><svg class="ic"><use href="#fl"/></svg></a><a><span>Hello Kitty</span><svg class="ic"><use href="#fl"/></svg></a><a><span>Snoopy</span><svg class="ic"><use href="#fl"/></svg></a><a><span>BTS</span><svg class="ic"><use href="#fl"/></svg></a></section>
+<section><h3>Tipo de producto</h3><div class="cols"><a><span><svg class="ic"><use href="#est"/></svg>Juegos / Kawaii</span></a><a><span><svg class="ic"><use href="#dado"/></svg>Juegos de mesa</span></a><a><span><svg class="ic"><use href="#lib"/></svg>Papelería</span></a><a><span><svg class="ic"><use href="#lap"/></svg>Lapiceros</span></a><a><span><svg class="ic"><use href="#bel"/></svg>Beauty</span></a><a><span><svg class="ic"><use href="#acc"/></svg>Accesorios</span></a><a><span><svg class="ic"><use href="#pel"/></svg>Peluches</span></a></div></section></div>
+<div class="fake"><i></i><i></i><i></i><i></i></div></section>
+<script>
+document.getElementById("sw").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#sw button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.v));};
+document.getElementById("tg").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#tg button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("#b .pan").forEach((p,i)=>p.classList.toggle("on",i==+b.dataset.p));};
+</script></body></html>
