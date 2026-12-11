@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Borrador inicio · con fotos</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#fd95c8;--fuerte:#ee6fae;--claro:#fce3ee;--cafe:#783746;--lila:#cca1e8;--crema:#fdf1e7}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--cafe);font-family:Comfortaa,sans-serif;font-size:14px}
+a{color:inherit;text-decoration:none;cursor:pointer}
+h2,h3{font-family:Fredoka,sans-serif;font-weight:600;margin:0}
+.sw{display:flex;gap:6px;justify-content:center;padding:10px;background:var(--crema);flex-wrap:wrap}
+.sw button{font:inherit;font-weight:700;font-size:.78rem;border:2px solid var(--rosa);background:#fff;color:var(--cafe);border-radius:999px;padding:7px 12px;cursor:pointer}
+.sw button.on{background:var(--rosa);box-shadow:0 3px 0 #d8639f}
+.pg{max-width:1100px;margin:0 auto;padding:18px 16px 40px;display:none}.pg.on{display:block}
+.nota{background:var(--crema);border-radius:14px;padding:8px 12px;font-size:.78rem;margin:0 0 14px}
+.fake{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}.fake i{aspect-ratio:1;background:var(--claro);border-radius:18px}
+img{display:block;width:100%;height:100%;object-fit:cover;background:var(--claro)}
+/* A: pared de stickers */
+.pared{background:var(--crema);border-radius:30px;padding:20px}
+.pared>h2{font-size:1.5rem;text-align:center;margin-bottom:14px}
+.stk{display:grid;grid-template-columns:repeat(6,1fr);gap:16px 14px}
+.st{position:relative;display:block;aspect-ratio:1;border:5px solid #fff;border-radius:26px;overflow:hidden;box-shadow:0 6px 14px rgba(120,55,70,.16);transition:transform .2s}
+.st:nth-child(odd){transform:rotate(-2deg)}.st:nth-child(even){transform:rotate(2deg)}.st:hover{transform:rotate(0) scale(1.05)}
+.st span{position:absolute;left:0;right:0;bottom:0;padding:7px 6px;text-align:center;font:600 .95rem Fredoka;background:var(--rosa);color:var(--cafe)}
+.st.p span{background:var(--lila)}
+.lg{display:flex;gap:14px;justify-content:center;margin-top:14px;font-weight:700;font-size:.78rem}.lg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media(max-width:700px){.stk{grid-template-columns:repeat(3,1fr);gap:12px 10px}.pared{padding:14px}.st{border-width:4px;border-radius:20px}.st span{font-size:.78rem;padding:5px 3px}}
+/* B: polaroids */
+.pers-txt{text-align:center;font:600 1.5rem/1.5 Fredoka;margin:0 0 4px}
+.pers-txt a{padding:0 6px}.pers-txt a:hover{color:var(--fuerte)}
+.pers-txt i{display:inline-block;width:.6em;height:.55em;background:var(--rosa);clip-path:path('M5 9C-3 3 0-2 5 1C10-2 13 3 5 9Z');vertical-align:.05em;margin:0 4px}
+.sub{text-align:center;font-weight:700;opacity:.75;margin:0 0 16px}
+.pol{display:flex;gap:16px;overflow-x:auto;padding:14px 6px 22px;scroll-snap-type:x mandatory;scrollbar-width:none;justify-content:flex-start}.pol::-webkit-scrollbar{display:none}
+.po{flex:0 0 clamp(150px,15.5%,190px);scroll-snap-align:start;background:#fff;padding:9px 9px 0;border-radius:10px;box-shadow:0 8px 18px rgba(120,55,70,.18);transition:transform .2s}
+.po:nth-child(odd){transform:rotate(-2.2deg)}.po:nth-child(even){transform:rotate(1.8deg)}.po:hover{transform:rotate(0) translateY(-6px)}
+.po div{aspect-ratio:1;overflow:hidden;border-radius:4px}
+.po b{display:block;text-align:center;font:600 1.05rem Fredoka;padding:11px 0 13px}
+@media(max-width:700px){.po{flex-basis:44%}.pers-txt{font-size:1.15rem}}
+/* C: dos portadas */
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.por{border-radius:30px;padding:20px 20px 18px;position:relative;overflow:hidden}
+.por.r{background:var(--rosa)}.por.l{background:var(--lila)}
+.por h2{font-size:1.6rem;color:#fff}.por p{margin:2px 0 0;color:#fff;font-weight:700;font-size:.85rem}
+.col{position:relative;height:170px;margin:12px 0}
+.col div{position:absolute;width:128px;height:128px;border:5px solid #fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 16px rgba(120,55,70,.25)}
+.col div:nth-child(1){left:6%;top:18px;transform:rotate(-8deg)}.col div:nth-child(2){left:50%;margin-left:-64px;top:0;transform:rotate(3deg);z-index:2}.col div:nth-child(3){right:6%;top:22px;transform:rotate(9deg)}
+.nom{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center}
+.nom a{font:600 1.05rem Fredoka;color:#fff;border-bottom:2px solid rgba(255,255,255,.7)}
+.nom a:hover{border-color:#fff}
+@media(max-width:700px){.dos{grid-template-columns:1fr}.por{padding:16px}.col{height:150px;margin:8px 0}.col div{width:112px;height:112px}.por h2{font-size:1.35rem}}
+</style></head><body>
+<div class="sw" id="sw"><button class="on" data-v="a">A · Pared de stickers</button><button data-v="b">B · Polaroids</button><button data-v="c">C · Dos portadas</button></div>
+<section class="pg on" id="a"><div class="nota">A: una pared de fotos tipo sticker, con borde blanco y ligeramente chuecas. Los personajes (lila) y los tipos (rosa) van mezclados en una sola cuadrícula pegadita, sin espacios.</div><div class="pared" id="pa"><h2>¿Qué te gusta?</h2><div class="stk" id="stk"></div><div class="lg"><span><i style="background:var(--lila)"></i>Personajes</span><span><i style="background:var(--rosa)"></i>Tipo de producto</span></div></div><div class="fake"><i></i><i></i><i></i><i></i></div></section>
+<section class="pg" id="b"><div class="nota">B: los personajes como una frase grande con corazoncitos (sin botones). Abajo, los tipos como fotos polaroid que se deslizan y llenan todo el ancho.</div><p class="pers-txt" id="pt"></p><p class="sub">o elige por tipo de producto</p><div class="pol" id="pol"></div><div class="fake"><i></i><i></i><i></i><i></i></div></section>
+<section class="pg" id="c"><div class="nota">C: dos portadas grandes de colores, cada una con 3 fotos de tus productos amontonadas y, abajo, los nombres para elegir directo.</div><div class="dos"><div class="por l"><h2>Por personaje</h2><p>Tus favoritos de siempre</p><div class="col" id="c1"></div><div class="nom" id="n1"></div></div><div class="por r"><h2>Por tipo de producto</h2><p>Todo lo que tenemos para ti</p><div class="col" id="c2"></div><div class="nom" id="n2"></div></div></div><div class="fake"><i></i><i></i><i></i><i></i></div></section>
+<script>
+const U="https://hsruqcqsjfukalcmnfcx.supabase.co/storage/v1/object/public/fotos/productos/";
+const P=[["Sanrio","1795360202742-rxilx.webp"],["Gatitos","1795363153060-x7f9c.webp"],["Hello Kitty","1795792952433-uw0a7.jpg"],["Snoopy","1794665898713-hxi7d.webp"],["BTS","1795267472848-jxpjn.webp"]];
+const T=[["Juegos / Kawaii","1796773601232-nm6ff.jpg"],["Juegos de mesa","1796755391572-u9scp.webp"],["Papelería","1795276050243-9ew79.webp"],["Lapiceros","1793202386008-8yoax.webp"],["Beauty","1795371174081-aw0kk.webp"],["Accesorios","1796137095592-j73k5.webp"],["Peluches","1795792952433-uw0a7.jpg"]];
+const im=f=>`<img src="${U}${f}" alt="" loading="lazy">`;
+document.getElementById("stk").innerHTML=P.map(x=>`<a class="st p">${im(x[1])}<span>${x[0]}</span></a>`).join("")+T.map(x=>`<a class="st">${im(x[1])}<span>${x[0]}</span></a>`).join("");
+document.getElementById("pt").innerHTML=P.map(x=>`<a>${x[0]}</a>`).join('<i></i>');
+document.getElementById("pol").innerHTML=T.map(x=>`<a class="po"><div>${im(x[1])}</div><b>${x[0]}</b></a>`).join("");
+const col=(a)=>a.slice(0,3).map(x=>`<div>${im(x[1])}</div>`).join("");
+document.getElementById("c1").innerHTML=col(P);document.getElementById("c2").innerHTML=col([T[1],T[2],T[6]]);
+document.getElementById("n1").innerHTML=P.map(x=>`<a>${x[0]}</a>`).join("");document.getElementById("n2").innerHTML=T.map(x=>`<a>${x[0]}</a>`).join("");
+document.getElementById("sw").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#sw button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.v));};
+</script></body></html>
