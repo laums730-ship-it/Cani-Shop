@@ -15,7 +15,18 @@
       setTimeout(() => { im.src = b + (b.includes("?") ? "&" : "?") + "_r=" + Date.now() % 1e6; }, Math.min(300 * Math.pow(2, n), 3000));
     };
     document.addEventListener("error", e => { const im = e.target; if (im && im.tagName === "IMG" && !im.dataset.sinReint) reintentar(im); }, true);
-    document.addEventListener("load", e => { const im = e.target; if (im && im.tagName === "IMG") { im.dataset.rr = 0; im.classList.remove("foto-falla"); } }, true);
+    // Revisión de fotos JPG: si el archivo llega cortado (le falta el final), se pide de nuevo; si sigue mal, se muestra otra foto del producto o el logo
+    const cola = [], vistos = new Set();
+    const jpgOk = async u => { try { const r = await fetch(u, { cache: "reload" }); if (!r.ok) return null; const b = await r.blob(); if (b.size < 4) return null; const t = new Uint8Array(await b.slice(b.size - 2).arrayBuffer()); return t[0] === 0xFF && t[1] === 0xD9 ? b : false; } catch { return null; } };
+    const verificar = async im => {
+      const u = im.currentSrc || im.src; if (!/\.jpe?g(\?|$)/i.test(u) || im.dataset.v === "1") return;
+      im.dataset.v = "1";
+      let r = null;
+      for (let k = 0; k < 3 && !r; k++) { r = await jpgOk(u); if (!r) await new Promise(z => setTimeout(z, 600 * (k + 1))); }
+      if (r) { if (im.src === u || im.currentSrc === u) im.src = URL.createObjectURL(r); return; }
+      if (r === false || r === null) { im.dataset.sinReint = "1"; im.src = im.dataset.fb || T.logo || "estrella-rosa.svg"; im.classList.add("foto-falla"); }
+    };
+    document.addEventListener("load", e => { const im = e.target; if (im && im.tagName === "IMG") { im.dataset.rr = 0; im.classList.remove("foto-falla"); if (!im.src.startsWith("blob:")) verificar(im); } }, true);
     const barrer = () => {
       const alto = innerHeight || 800;
       document.querySelectorAll("img").forEach(im => {
