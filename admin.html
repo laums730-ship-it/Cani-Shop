@@ -2943,21 +2943,41 @@
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "carta-cani-shop.png"; document.body.appendChild(a); a.click(); a.remove(); toast("Carta guardada como imagen 💌");
     } catch (e) { if (e && e.name === "AbortError") return; console.warn(e); toast("No pude crear la imagen de la carta", true); }
   }
-  function imprimirCarta(txt, f) {
+  // Carta del scoop lista para imprimir: igual que la de amigo secreto (hoja A4 con la carta A6, botones Descargar PDF / Compartir / Imprimir)
+  async function imprimirCarta(txt, f) {
     if (!txt.trim()) return toast("La carta no tiene texto", true);
     const w = window.open("", "_blank"); if (!w) return toast("Permite las ventanas emergentes para imprimir", true);
-    const marco = new URL("carta-marco.webp", location.href).href, z = { "Caveat": 1.25, "Mali": .88, "Dancing Script": 1.22 }[f] || 1;
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Carta</title>
-<link href="https://fonts.googleapis.com/css2?family=${f.replace(/ /g, "+")}${/Caveat|Mali|Dancing/.test(f) ? ":wght@400;600" : ""}&display=block" rel="stylesheet">
-<style>@page{size:A6 landscape;margin:0}html,body{margin:0}
-.c{position:relative;width:148mm;height:105mm;margin:0 auto;overflow:hidden}.c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.t{position:absolute;left:17%;right:17%;top:20%;bottom:21%;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;
-font-family:'${f}',cursive;font-size:${(8.3 * z).toFixed(2)}mm;line-height:1.35;color:#783746}
-@media screen{body{background:#eee;padding:20px}.c{box-shadow:0 6px 20px rgba(0,0,0,.15)}}</style></head>
-<body><div class="c"><img src="${marco}" alt=""><div class="t" id="t"></div></div>
-<script>document.getElementById("t").textContent=${JSON.stringify(txt.trim())};
-document.fonts.ready.then(()=>{const t=document.getElementById("t");let k=1;while(t.scrollHeight>t.clientHeight+1&&k>.5){k-=.05;t.style.fontSize="calc(${(8.3 * z).toFixed(2)}mm*"+k+")";}
-const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(r=>i.onload=r)).then(()=>setTimeout(()=>print(),300));});<\/script></body></html>`);
+    w.document.write('<!doctype html><meta charset="utf-8"><title>Carta</title><body style="font:700 16px sans-serif;color:#783746;text-align:center;padding:40px">Preparando tu carta…</body>');
+    let png;
+    try { const blob = await cartaImagen(txt, f); png = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); }); }
+    catch (e) { console.warn(e); w.close(); return toast("No pude crear la carta", true); }
+    const pedido = ED && ED.numero ? "-" + ED.numero : "";
+    w.document.open();
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carta del scoop</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
+<style>@page{size:A4 portrait;margin:0}html,body{margin:0;color:#783746}
+.pag{position:relative;width:210mm;height:297mm;margin:0 auto;overflow:hidden;background:#fff;box-sizing:border-box}
+.pag img{position:absolute;left:31mm;top:20mm;width:148mm;height:105mm;display:block}
+.barra{display:none}
+@media screen{body{background:#eee;padding:12px 12px 96px}.pag{box-shadow:0 6px 20px rgba(0,0,0,.15);margin-bottom:20px}
+.barra{display:flex;gap:8px;flex-wrap:wrap;position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #f3c9dd;z-index:9}
+.barra button{flex:1 1 auto;border:0;border-radius:999px;padding:13px 16px;font:700 15px sans-serif;color:#783746;background:#fce3ee;box-shadow:0 3px 0 #f08fb9}
+.barra button.p{background:#fd95c8;flex:1 1 100%}.barra button:disabled{opacity:.6}}
+@media print{.barra{display:none!important}}</style></head>
+<body><div class="pag"><img id="c" alt="" src="${png}"></div>
+<div class="barra"><button class="p" id="b-pdf" type="button">Descargar PDF</button><button id="b-comp" type="button" hidden>Compartir (Epson)</button><button id="b-imp" type="button">Imprimir</button></div>
+<script>
+const nombre="Carta-scoop${pedido}";
+const movil=matchMedia("(pointer:coarse)").matches||Math.min(innerWidth,screen.width||innerWidth)<700;
+const pag=document.querySelector(".pag"),ancho=Math.min(innerWidth,screen.width||innerWidth);if(ancho<700)pag.style.zoom=Math.min(1,(ancho-24)/pag.offsetWidth);
+function hacerPDF(){const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});pdf.addImage(document.getElementById("c").src,"PNG",31,20,148,105);return pdf;}
+const bp=document.getElementById("b-pdf"),bc=document.getElementById("b-comp"),bi=document.getElementById("b-imp");
+bi.onclick=()=>print();
+bp.onclick=()=>{bp.disabled=true;bp.textContent="Preparando…";try{hacerPDF().save(nombre+".pdf");}catch(e){alert("No se pudo crear el PDF. Prueba con Imprimir.");}bp.disabled=false;bp.textContent="Descargar PDF";};
+try{const prueba=new File([""],"x.pdf",{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[prueba]})){bc.hidden=false;
+  bc.onclick=async()=>{bc.disabled=true;try{const blob=hacerPDF().output("blob");await navigator.share({files:[new File([blob],nombre+".pdf",{type:"application/pdf"})],title:"Carta del scoop"});}catch(e){}bc.disabled=false;};}}catch(e){}
+const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise(r=>im.onload=r)).then(()=>{if(!movil)setTimeout(()=>print(),300);});
+<\/script></body></html>`);
     w.document.close();
   }
   const precioCartaDe = () => { const v = SCF().precioCarta; return v === undefined || v === "" ? 4 : num(v); };
@@ -3082,8 +3102,7 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
         <label class="mini-campo">Usuario de TikTok<input id="sc-tk" value="${esc(x.tiktok || "")}" placeholder="@usuario"></label>
         <label class="check"><input type="checkbox" id="sc-carta-on" ${ED.items.some(i => i.id === "carta-scoop") ? "checked" : ""} ${lock ? "disabled" : ""}> 💌 Carta personalizada impresa (+${bs(precioCartaDe())})</label>
         ${ED.items.some(i => i.id === "carta-scoop") || x.carta ? `<label class="mini-campo">Texto de la carta (para imprimir)<textarea id="sc-carta-txt" rows="3" maxlength="280" style="font-family:'${esc(S.fuenteCarta || "Caveat")}',cursive;font-size:1.15rem">${esc(x.carta || "")}</textarea></label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="sc-carta-cel">📱 Compartir / guardar carta (celular)</button>
-        <button type="button" class="btn btn-sec btn-sm" id="sc-carta-imp">🖨️ Imprimir carta</button></div>` : ""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="sc-carta-imp">🖨️ Carta lista para imprimir (PDF)</button></div>` : ""}
         <div class="sc-cont" id="sc-cont"></div>
         ${comp}
         ${lock ? "" : `<button type="button" class="btn btn-peligro btn-sm" id="sc-quitar" style="align-self:flex-start">Quitar scoop</button>`}
@@ -3119,7 +3138,6 @@ const i=document.querySelector("img");(i.complete?Promise.resolve():new Promise(
     if (b.dataset.hquitar) { const n = +b.dataset.hquitar; ED.items = ED.items.filter(i => !(i.id === "happy" && i.caja_n === n) && !(i.en_scoop && i.en_caja === n)); if (ED.extra && ED.extra.happy) delete ED.extra.happy[n]; pintarExtra(); pintarItems(); return; }
     if (b.dataset.scm !== undefined) { const it = ED.items[+b.dataset.scm]; if (it) { GRUPO = +b.dataset.hg || 0; cambiarEnScoop({ id: it.id, nombre: it.nombre }, it.variante, +b.dataset.d); const g = GRUPO; GRUPO = 0; g ? pintarExtra() : pintarContScoop(); } return; }
     if (b.id === "sc-abrir") return abrirPickerScoop();
-    if (b.id === "sc-carta-cel") return compartirCarta((ED.extra || {}).carta || "", SCF().fuenteCarta || "Caveat");
     if (b.id === "sc-carta-imp") return imprimirCarta((ED.extra || {}).carta || "", S.fuenteCarta || "Caveat");
     if (b.dataset.g) { const arr = ED.extra[b.dataset.g] = ED.extra[b.dataset.g] || [], v = b.dataset.v, i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); b.classList.toggle("on", i < 0); }
   });
