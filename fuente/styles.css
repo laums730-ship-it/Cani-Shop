@@ -3146,3 +3146,5 @@ body.cat-abierta{overflow:hidden}
 @media(max-height:640px){.jm-sl.con-grid .jm-cel svg{max-height:min(78px,9.5vh)}.jm-sl.con-grid p{font-size:.85rem}}
 .item-gral{background:#fce3ee;border-radius:14px;padding:8px 12px;color:#783746;font-weight:700}
 .gral-tag{margin:8px 0;padding:8px 12px;border-radius:14px;background:#fce3ee;color:#783746;font-size:.82rem;font-weight:700;text-align:center;line-height:1.4}.gral-tag b{font-family:Fredoka,sans-serif;font-weight:600}
+/* Amigo secreto: se ve el producto completo (sin cortar ni ampliar) */
+.cj-p img,.as-combo-fotos img,.as-mini-f img,.asw [data-k=combo] .as-combo-fotos img{object-fit:contain!important;background:#fef2f9!important}
