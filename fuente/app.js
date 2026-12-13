@@ -14,7 +14,9 @@
       const b = base(src);
       setTimeout(() => { im.src = b + (b.includes("?") ? "&" : "?") + "_r=" + Date.now() % 1e6; }, Math.min(300 * Math.pow(2, n), 3000));
     };
-    document.addEventListener("error", e => { const im = e.target; if (im && im.tagName === "IMG" && !im.dataset.sinReint) reintentar(im); }, true);
+    document.addEventListener("error", e => { const im = e.target; if (!im || im.tagName !== "IMG" || im.dataset.sinReint) return;
+      const u = im.getAttribute("src") || ""; if (/\/storage\/v1\/render\/image\/public\//.test(u) && !im.dataset.orig) { im.dataset.orig = "1"; im.src = u.replace("/render/image/public/", "/object/public/").replace(/\?width=\d+&quality=\d+$/, ""); return; }
+      reintentar(im); }, true);
     // Revisión de fotos JPG: si el archivo llega cortado (le falta el final), se pide de nuevo; si sigue mal, se muestra otra foto del producto o el logo
     const cola = [], vistos = new Set();
     const jpgOk = async u => { try { const r = await fetch(u, { cache: "reload" }); if (!r.ok) return null; const b = await r.blob(); if (b.size < 4) return null; const t = new Uint8Array(await b.slice(b.size - 2).arrayBuffer()); return t[0] === 0xFF && t[1] === 0xD9 ? b : false; } catch { return null; } };
@@ -38,8 +40,6 @@
         if (im.complete && im.naturalWidth === 0) { reintentar(im, true); return; }
         if (!im.complete && cerca && !im.classList.contains("f2")) {
           if (im.loading === "lazy") im.loading = "eager";
-          const t = +(im.dataset.t0 || 0) || (im.dataset.t0 = Date.now());
-          if (Date.now() - t > 7000) { im.dataset.t0 = Date.now(); reintentar(im, true); }
         }
       });
     };
@@ -75,6 +75,8 @@
   const hayStock = p => tieneVar(p) ? p.variantes.some(v => disp(v.stock)) : (p.stock === undefined || disp(p.stock));
   const sinEmoji = t => String(t ?? "").replace(/(?!♡)[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu, "").replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+|[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
   const foto = p => (p.imagenes && p.imagenes[0]) || T.logo;
+  // Miniaturas livianas: las fotos de las listas se piden más chicas (Supabase las reduce); si falla, se usa la original
+  const mini = (u, w = 360) => { u = String(u || ""); return /\/storage\/v1\/object\/public\//.test(u) && !/\?/.test(u) ? u.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/") + `?width=${w}&quality=70` : u; };
   // Precios especiales por paquete (ej. 3 por Bs 55): siempre se cobra la combinación más barata
   const paqDe = p => (Array.isArray(p.paquetes) ? p.paquetes : []).map(t => ({ cant: Math.floor(+t.cant), precio: +t.precio })).filter(t => t.cant >= 1 && t.precio > 0).sort((x, y) => x.cant - y.cant);
   const costoPaq = (p, q) => { const paq = paqDe(p), best = [0]; for (let i = 1; i <= q; i++) { let b = best[i - 1] + p.precio; paq.forEach(t => { if (t.cant <= i) b = Math.min(b, best[i - t.cant] + t.precio); }); best.push(b); } return best[q] || 0; };
@@ -534,7 +536,7 @@
   let cardN = 0;
   const tarjeta = p => { const img2 = (p.imagenes || [])[1], per = personajeDe(p); return `
     <a class="tarjeta ${img2 ? "doble" : ""}" href="#/producto/${p.id}">
-      <div class="foto"><img class="f1 ${(p.imagenes || []).length ? "" : "sin-foto"}" ${(cardN++ < 4) ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="400" height="400" src="${foto(p)}" alt="${esc(p.nombre)}">${img2 ? `<img class="f2" loading="lazy" decoding="async" width="400" height="400" src="${esc(img2)}" alt="">` : ""}
+      <div class="foto"><img class="f1 ${(p.imagenes || []).length ? "" : "sin-foto"}" ${(cardN++ < 4) ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="400" height="400" src="${mini(foto(p), 400)}" alt="${esc(p.nombre)}">${img2 ? `<img class="f2" loading="lazy" decoding="async" width="400" height="400" src="${esc(mini(img2, 400))}" alt="">` : ""}
         ${!hayStock(p) ? `<span class="etiqueta agotado">Agotado</span>` : p.nuevo ? `<span class="etiqueta">Nuevo</span>` : ""}</div>
       <div class="info">${per ? `<span class="t-per">${esc(per.nombre)}</span>` : ""}<h3>${esc(sinEmoji(p.nombre))}</h3><div class="precio">${bs(p.precio)}</div>
         <span class="ver-mas">${hayStock(p) ? "Ver opciones →" : "Ver detalles →"}</span></div>
@@ -2043,14 +2045,14 @@ El universo Obakenu está organizado en familias, y cada personaje tiene su prop
       <div class="as-bloque">
         <h2 class="as-tit"><span class="as-num">3</span>Elige tu combo de hasta ${bsAS(monto)}</h2>
         ${combos.length ? `<div class="as-combos">${combos.map((c, k) => k !== asIdx ? "" : `<article class="as-combo">
-            <div class="as-combo-fotos as-n${c.items.length}">${c.items.map(p => `<a href="#/producto/${esc(p.id)}" data-asf="${esc(p.id)}"><img src="${esc(foto(p))}" alt="${esc(sinEmoji(p.nombre))}" loading="lazy"></a>`).join("")}</div>
+            <div class="as-combo-fotos as-n${c.items.length}">${c.items.map(p => `<a href="#/producto/${esc(p.id)}" data-asf="${esc(p.id)}"><img src="${esc(mini(foto(p), 480))}" alt="${esc(sinEmoji(p.nombre))}" width="240" height="240" fetchpriority="high" decoding="async"></a>`).join("")}</div>
             <div class="as-combo-txt"><h3>${NOMBRES_COMBO[(k + asRonda * 3) % NOMBRES_COMBO.length] || "Combo"}</h3>
               <ul>${c.items.map(p => `<li><span>${esc(sinEmoji(p.nombre))}</span><b>${bsAS(p.precio)}</b></li>${tieneVar(p) ? `<li class="as-var"><select data-asv="${esc(p.id)}" aria-label="Elige color o personaje de ${esc(sinEmoji(p.nombre))}">${(a => { const k = a.findIndex(v => filtroAS.per.some(id => coincideVarAS(v, nomCatAS(id)))); return a.map((v, n) => `<option value="${esc(v.nombre)}"${n === k ? " selected" : ""}>${esc(v.nombre)}</option>`).join(""); })(libresAS(p))}</select></li>` : ""}`).join("")}<li class="as-incl"><span>Carta impresa + envoltorio</span><b>Gratis</b></li></ul>
               <div class="as-combo-pie"><div><small>Total</small><strong>${bsAS(c.total)}</strong></div><button type="button" class="btn as-llevar" data-combo="${k}">Lo quiero</button></div>
               ${monto - c.total >= polPrecio() ? `<button type="button" class="as-pol-link" data-pol-add>Te alcanza para sumar 4 polaroids</button>` : ""}${monto - c.total >= 1 ? `<p class="as-sobra">Te sobran ${bsAS(monto - c.total)}</p>` : ""}
             </div></article>`).join("")}</div>`
         : `<p class="vacio">Todavía no tenemos combos para este monto. Mira los regalos sueltos de abajo.</p>`}
-        ${combos.length > 1 ? `<div class="as-mas"><h3>También te puede gustar</h3><div class="as-mas-fila">${combos.map((c, k) => k === asIdx || (k - asIdx + combos.length) % combos.length > 8 ? "" : `<button type="button" class="as-mini" data-asir="${k}"><span class="as-mini-f">${c.items.map(p => `<img src="${esc(foto(p))}" alt="" loading="lazy">`).join("")}</span><b>${bsAS(c.total)}</b><small>${esc(c.items.map(p => sinEmoji(p.nombre)).join(" + "))}</small></button>`).filter(Boolean).slice(0, 8).join("")}</div></div>` : ""}
+        ${combos.length > 1 ? `<div class="as-mas"><h3>También te puede gustar</h3><div class="as-mas-fila">${combos.map((c, k) => k === asIdx || (k - asIdx + combos.length) % combos.length > 8 ? "" : `<button type="button" class="as-mini" data-asir="${k}"><span class="as-mini-f">${c.items.map(p => `<img src="${esc(mini(foto(p), 240))}" alt="" loading="lazy" decoding="async">`).join("")}</span><b>${bsAS(c.total)}</b><small>${esc(c.items.map(p => sinEmoji(p.nombre)).join(" + "))}</small></button>`).filter(Boolean).slice(0, 8).join("")}</div></div>` : ""}
         ${combos.length ? `<div class="as-dado-wrap"><button type="button" class="as-dado" id="as-dado"><span class="as-dado-ic" aria-hidden="true">🎲</span> Ver otro combo</button><small class="as-dado-n">Combo ${asIdx + 1} de ${combos.length}</small></div>` : ""}
         <div class="as-caja-wrap"><button type="button" class="as-caja-ir" id="as-caja-ir">Armar mi combo</button></div>
       </div>
@@ -2147,7 +2149,7 @@ El universo Obakenu está organizado en familias, y cada personaje tiene su prop
           <div class="cj-bus"><input type="search" id="cj-q" placeholder="Buscar regalos…" aria-label="Buscar regalos"><select id="cj-ord" aria-label="Ordenar"><option value="mayor">Mayor precio</option><option value="menor">Menor precio</option></select></div>
           ${asSalaOn && (filtroAS.per.length || filtroAS.cat.length) ? `<p class="cj-nota">Regalos de lo que le gusta a <b>${esc(nomCorto((asSalaCtx || {}).para) || "tu amigo secreto")}</b> <button type="button" class="cj-todo" id="cj-todo" hidden>Ver todo el catálogo</button></p>` : ""}
           <div class="cj-chips" id="cj-chips" ${asSalaOn && (filtroAS.per.length || filtroAS.cat.length) ? "hidden" : ""} role="group" aria-label="Filtrar por personaje o categoría">${PERS().concat(CATEG()).filter(c => !/happy\s*box/i.test(c.nombre)).map(c => `<button type="button" class="cj-chip-f ${filtroAS.per.includes(c.id) || filtroAS.cat.includes(c.id) ? "on" : ""}" data-f="${esc(c.id)}" data-tp="${PERS().some(x => x.id === c.id) ? "per" : "cat"}">${esc(c.nombre)}</button>`).join("")}</div>
-          <div class="cj-grid" id="cj-grid">${todosCaja.map(p => `<div class="cj-p" data-cj="${esc(p.id)}" data-pr="${+p.precio}" data-t="${esc(textoAS(p))}" data-c="${esc((p.categorias || []).join(","))}" role="button" tabindex="0" aria-pressed="false"><img src="${esc(foto(p))}" alt="" loading="lazy"><b>${esc(sinEmoji(p.nombre))}</b><span class="cj-pr">${bsAS(p.precio)}</span>${tieneVar(p) ? `<select class="cj-v" data-cjv="${esc(p.id)}" aria-label="Elige color o personaje">${(p.variantes || []).map(v => `<option value="${esc(v.nombre)}">${esc(v.nombre)}</option>`).join("")}</select>` : ""}<i class="cj-ok">✓</i></div>`).join("") || `<p class="vacio">No hay regalos de este monto por ahora.</p>`}</div><p class="vacio cj-nada" id="cj-nada" hidden>No encontramos regalos con eso. Prueba otra palabra o quita un filtro.</p>`;
+          <div class="cj-grid" id="cj-grid">${todosCaja.map(p => `<div class="cj-p" data-cj="${esc(p.id)}" data-pr="${+p.precio}" data-t="${esc(textoAS(p))}" data-c="${esc((p.categorias || []).join(","))}" role="button" tabindex="0" aria-pressed="false"><img src="${esc(mini(foto(p), 240))}" alt="" loading="lazy" decoding="async"><b>${esc(sinEmoji(p.nombre))}</b><span class="cj-pr">${bsAS(p.precio)}</span>${tieneVar(p) ? `<select class="cj-v" data-cjv="${esc(p.id)}" aria-label="Elige color o personaje">${(p.variantes || []).map(v => `<option value="${esc(v.nombre)}">${esc(v.nombre)}</option>`).join("")}</select>` : ""}<i class="cj-ok">✓</i></div>`).join("") || `<p class="vacio">No hay regalos de este monto por ahora.</p>`}</div><p class="vacio cj-nada" id="cj-nada" hidden>No encontramos regalos con eso. Prueba otra palabra o quita un filtro.</p>`;
         cards[3].before(caja);
         const P = { portada: mk([hero], "portada"), modo: mk([modo], "modo"), pres: mk([cards[0]], "pres"), gusto: mk([cards[1]], "gusto"), combo: mk([cards[2]], "combo"), caja: mk([caja], "caja"), carta: mk([cards[3]], "carta"), pol: mk([polTit, polBub, pol], "pol"), grupo: mk([...(grupo.previousElementSibling ? [grupo.previousElementSibling.previousElementSibling, grupo.previousElementSibling] : []), grupo].filter(Boolean), "grupo") };
         const ruta = () => asSalaOn ? (asCajaOn ? ["gusto", "combo", "caja", "carta", "pol"] : ["gusto", "combo", "carta", "pol"]) : asModo === "grupo" ? ["portada", "modo", "grupo"] : asCajaOn ? ["portada", "modo", "pres", "gusto", "combo", "caja", "carta", "pol"] : ["portada", "modo", "pres", "gusto", "combo", "carta", "pol"];
