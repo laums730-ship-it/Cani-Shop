@@ -1962,17 +1962,17 @@ El universo Obakenu está organizado en familias, y cada personaje tiene su prop
       if (t >= min && t <= monto) sale.push({ items: [a, b], total: t, mezcla: catDe(a) !== catDe(b) });
       for (let k = j + 1; k < L.length && monto >= 50; k++) { const c = L[k], t3 = t + +c.precio; if (t3 >= min && t3 <= monto) sale.push({ items: [a, b, c], total: t3, mezcla: true }); }
     }
-    if (monto >= 80) { const L4 = L.filter(p => +p.precio <= monto * 0.45), M4 = L4.length > 45 ? L4.filter((_, i) => i % Math.ceil(L4.length / 45) === 0) : L4;
+    if (monto >= 60) { const L4 = L.filter(p => +p.precio <= monto * 0.45), M4 = L4.length > 45 ? L4.filter((_, i) => i % Math.ceil(L4.length / 45) === 0) : L4;
       for (let a = 0; a < M4.length; a++) for (let b = a + 1; b < M4.length; b++) for (let c = b + 1; c < M4.length; c++) for (let d = c + 1; d < M4.length; d++) { const t4 = +M4[a].precio + +M4[b].precio + +M4[c].precio + +M4[d].precio; if (t4 >= min && t4 <= monto) sale.push({ items: [M4[a], M4[b], M4[c], M4[d]], total: t4, mezcla: true }); } }
     // Primero los que más se acercan al monto y mezclan tipos de producto; sin repetir productos entre combos
     const dia = new Date().getDate();
     sale.sort((x, y) => (y.mezcla - x.mezcla) || (y.total - x.total) || ((x.items[0].id + dia) > (y.items[0].id + dia) ? 1 : -1));
     if (asRonda > 0) { const buenos = sale.slice(0, 300), rnd = semillaAS(asRonda * 7919 + Math.round(monto)); for (let i = buenos.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [buenos[i], buenos[j]] = [buenos[j], buenos[i]]; } sale.splice(0, buenos.length, ...buenos); }
     const usos = {}, elegidos = [];
-    const cupo = { 2: 12, 3: 12, 4: 8 }, hay = { 2: 0, 3: 0, 4: 0 };
-    for (const c of sale) { const n = c.items.length; if (hay[n] >= cupo[n] || c.items.some(p => (usos[p.id] || 0) >= 3)) continue; hay[n]++; elegidos.push(c); c.items.forEach(p => usos[p.id] = (usos[p.id] || 0) + 1); if (elegidos.length === 30) break; }
+    const cupo = { 2: 24, 3: 36, 4: 20 }, hay = { 2: 0, 3: 0, 4: 0 };
+    for (const c of sale) { const n = c.items.length; if (hay[n] >= cupo[n] || c.items.some(p => (usos[p.id] || 0) >= 6)) continue; hay[n]++; elegidos.push(c); c.items.forEach(p => usos[p.id] = (usos[p.id] || 0) + 1); if (elegidos.length === 80) break; }
     if (asRonda === 0) { const rnd = semillaAS(Math.round(monto) + new Date().getDate() * 31); for (let i = elegidos.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [elegidos[i], elegidos[j]] = [elegidos[j], elegidos[i]]; } }
-    if (elegidos.length < 6 && fmin > .35) { const mas = combosAS(monto, fmin - .2); if (mas.length > elegidos.length) return mas; }
+    if (elegidos.length < 20 && fmin > .35) { const mas = combosAS(monto, fmin - .2); if (mas.length > elegidos.length) return mas; }
     return elegidos;
   }
   const NOMBRES_COMBO = ["El combo dulzura", "El combo sorpresa", "El combo favorito", "El combo ternura", "El combo brillito", "El combo cositas lindas", "El combo kawaii", "El combo confeti", "El combo abrazo", "El combo chispa"];
