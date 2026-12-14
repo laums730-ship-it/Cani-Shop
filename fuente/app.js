@@ -975,11 +975,11 @@
       else if (b.dataset.var) {
         const nom = b.dataset.var, mas = e.target.closest("[data-menos]"); if (!mas) ult = nom;
         if (PK) {
-          if (mas) { sel[nom] = (sel[nom] || 0) - 1; if (sel[nom] <= 0) delete sel[nom]; falta = false; pintarPan(); return; }
-          if (cant === 1) { for (const k in sel) delete sel[k]; sel[nom] = 1; }
-          else if (selTot() >= cant) return toast(`Ya elegiste los ${cant}. Quita uno con − para cambiar.`);
-          else if ((sel[nom] || 0) >= maxDe(p, nom)) return toast(`De este modelo solo hay ${maxDe(p, nom)}`);
-          else sel[nom] = (sel[nom] || 0) + 1;
+          if (mas) { sel[nom] = (sel[nom] || 0) - 1; if (sel[nom] <= 0) delete sel[nom]; if (cant > 1 && selTot() < cant) cant = Math.max(1, selTot()); falta = false; pintarPan(); return; }
+          if ((sel[nom] || 0) >= maxDe(p, nom)) return toast(`De este modelo solo hay ${maxDe(p, nom)}`);
+          // cada modelo que tocas se suma solito a tu pack (y el precio por paquete se aplica)
+          if (selTot() >= cant) { if (cant >= maxCant()) return toast(`Solo quedan ${maxCant()} en total`); cant++; }
+          sel[nom] = (sel[nom] || 0) + 1;
         } else vari = nom;
         falta = false; pintarPan();
         // al elegir un modelo, la galería se desplaza (solo de lado) a la foto de ese modelo; la página no se mueve
