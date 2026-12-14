@@ -135,7 +135,26 @@
     const ronda = sc(per(50, 205, 1.1, R, [4, 18], [10, 4]) + per(125, 215, 1.1, LI, [-10, 4], [4, 18]) + per(205, 215, 1.1, F, [-4, 18], [10, 4]) + per(280, 205, 1.1, R, [-10, 4], [-4, 18]) + card(90, 160, -8, null, .45) + card(165, 168, 4, null, .45) + card(245, 168, -4, null, .45) + star(165, 40, 14, F) + star(60, 60, 9, LI) + star(280, 70, 10, R));
     const taco = `<path d="M-15 10a15 15 0 0 1 30 0z" fill="${R}" ${sw('stroke-width="2.5"')}/><path d="M-9 4h18" ${sw('stroke-width="2"')}/>`;
     const palabras = ["Taco", "Gato", "Cabra", "Queso", "Pizza"];
+    // Piles: prendas dibujadas sin letras (camiseta, calcetín, gorro y polera de manga larga como "trampa")
+    const CR = "#fdf1e7";
+    const camiseta = (f = R) => `<path d="M-17 -16L-8 -23Q0 -17 8 -23L17 -16L11 -6L7 -9L7 15L-7 15L-7 -9L-11 -6Z" fill="${f}" ${sw('stroke-width="2.5"')}/>`;
+    const polera = (f = R) => `<path d="M-17 -16L-8 -23Q0 -17 8 -23L17 -16L22 8L15 10L11 -3L7 -3L7 15L-7 15L-7 -3L-11 -3L-15 10L-22 8Z" fill="${f}" ${sw('stroke-width="2.5"')}/>`;
+    const calcetin = (f = R) => `<path d="M-7 -22H7V-2L16 7Q19 14 12 17H-1Q-7 17-7 10Z" fill="${f}" ${sw('stroke-width="2.5"')}/><path d="M-7 -14H7" ${sw('stroke-width="2.5" fill="none"')}/>`;
+    const gorro = (f = R) => `<path d="M-15 6Q-15 -16 0 -16Q15 -16 15 6Z" fill="${f}" ${sw('stroke-width="2.5"')}/><rect x="-17" y="6" width="34" height="8" rx="3" fill="${W}" ${sw('stroke-width="2.5"')}/><circle cx="0" cy="-20" r="4.5" fill="${W}" ${sw('stroke-width="2.5"')}/>`;
+    const sets = [R, F, LI, CR];
+    const grupoCartas = (x, y, face, k = .6) => sets.map((c, i) => card(x + (i - 1.5) * 38 * k * 1.6, y, 0, face(c), k)).join("");
+    const abanico = (x, y, caras, k = 1) => caras.map((f, i) => card(x + (i - (caras.length - 1) / 2) * 30 * k, y + Math.abs(i - (caras.length - 1) / 2) * 3, (i - (caras.length - 1) / 2) * 7, f, k)).join("");
+    const pilesEsc = [
+      ["Saca las prendas", "Cada prenda viene en 4 cartas, una de cada color. Saca 6 prendas por cada jugador y 1 más. Con 4 jugadores son 25 prendas. Mézclalas.", sc(grupoCartas(165, 62, camiseta, .55) + `<path d="M118 100q47 14 94 0" fill="none" ${sw('stroke-width="2.5" stroke-dasharray="2 8"')}/>` + abanico(105, 175, [calcetin(R), gorro(F), camiseta(LI), calcetin(CR)], .85) + abanico(235, 180, [gorro(LI), camiseta(F), gorro(CR)], .85) + star(40, 40, 10, F) + star(290, 45, 9, LI))],
+      ["Reparte", "Cada uno recibe 6 montoncitos de 4 cartas, boca abajo. Las 4 que sobran van boca abajo al centro.", sc([45, 100, 155].map(x => pile(x, 78, 4, .5)).join("") + [45, 100, 155].map(x => pile(x, 160, 4, .5)).join("") + `<path d="M200 30v180" fill="none" ${sw('stroke-width="2.5" stroke-dasharray="2 8"')}/>` + [245, 285].map(x => card(x, 90, 0, null, .5)).join("") + [245, 285].map(x => card(x, 150, 0, null, .5)).join("") + star(100, 215, 9, F))],
+      ["A la cuenta de 3", "Todos juegan a la vez, sin turnos. Voltean las 4 cartas del centro y empieza la carrera.", sc(puntos(165, 36) + per(55, 225, 1.1, R, [-6, 14], [10, -12]) + per(165, 232, 1.1, LI, [-8, 14], ARR) + per(275, 225, 1.1, F, [-10, -12], [6, 14]) + card(120, 120, -6, camiseta(R), .6) + card(155, 118, 3, calcetin(F), .6) + card(190, 120, -3, gorro(LI), .6) + card(225, 118, 6, camiseta(CR), .6))],
+      ["Deja una y toma otra", "Levanta un solo montoncito. Primero dejas 1 carta boca arriba en el centro y luego tomas otra que te sirva.", sc(abanico(82, 150, [camiseta(R), camiseta(F), camiseta(LI), calcetin(F)], .85) + card(165, 70, -6, calcetin(F), .7) + card(240, 160, 5, camiseta(CR), .85) + arr(105, 110, 140, 82) + arr(205, 150, 150, 168) + cruz(120, 70) + check(215, 108))],
+      ["No se quitan cartas", "Solo cambias con el centro. Nunca tomas cartas de los montoncitos de otros jugadores.", sc(per(55, 225, 1.2, R, D, [24, -6]) + pile(55, 150, 3, .6) + per(275, 225, 1.2, F, [-24, -6], D) + pile(275, 150, 3, .6) + arr(100, 100, 230, 100) + cruz(165, 100) + pile(165, 205, 3, .7, camiseta(LI)) + check(215, 160))],
+      ["Junta 4 iguales", "Cuando tus 4 cartas son la misma prenda, aunque sean de distinto color, ponlas boca arriba. Ojo con las parecidas.", sc(grupoCartas(165, 70, camiseta, .62) + check(30, 70) + sets.map((c, i) => card(165 + (i - 1.5) * 59, 170, 0, i === 3 ? polera(c) : camiseta(c), .62)).join("") + cruz(30, 170))],
+      ["¡Piles!", "Con tus 6 grupos listos, grita ¡Piles! Todos revisan. Si hay un error, el juego sigue.", sc(per(165, 232, 1.6, R, [-12, -36], [12, -36]) + bub(165, 36, "", 80) + card(45, 165, -8, camiseta(F), .6) + card(80, 185, 4, gorro(LI), .6) + card(285, 165, 8, calcetin(R), .6) + card(250, 185, -4, camiseta(CR), .6) + star(60, 90, 10, F) + star(270, 90, 10, LI))],
+      ["Gana", "Gana quien primero junta sus 6 grupos de 4 prendas iguales.", festejo]];
     return {
+      piles: pilesEsc,
       salmon: [["Todos de pie", "Pónganse de pie. Cada uno toma su mazo de cartas y lo sostiene boca abajo.", ronda],
         ["Voltea y grita", "Todos al mismo tiempo: voltea tu carta de arriba, mírala y grita la acción que sale, por ejemplo “¡Choca esos cinco!”.", sc(per(165, 228, 1.7, R, [-12, 12], ARR) + bub(235, 40, "", 70) + per(48, 215, .9, LI, [-4, 20], [14, -20]) + bub(60, 70, "", 60) + per(290, 218, .8, F, [-8, 14], [8, 14]))],
         ["Busca a tu pareja", "Escucha a los demás. Busca a quien gritó la misma acción que tú, míralo a los ojos y vayan uno hacia el otro.", sc(per(55, 225, 1.3, R, [-6, 20], ARR) + bub(60, 38, "", 60) + per(275, 225, 1.3, F, [-8, -32], [6, 20]) + bub(270, 38, "", 60) + `<path d="M105 92 Q165 40 225 92" fill="none" ${sw('stroke-dasharray="2 8"')}/>` + star(165, 62, 11, LI) + per(165, 232, .8, LI, [-14, 2], [14, 2]) + bub(165, 124, "", 56))],
@@ -165,7 +184,7 @@
         ["Gana", "Quien se queda sin cartas primero.", festejo]]
     };
   })();
-  const escenaDe = p => { const n = String(p.nombre || "").toLowerCase(); return /salmon|salmón/.test(n) ? ESC.salmon : /coffee|caf[eé]/.test(n) ? ESC.coffee : /taco/.test(n) ? ESC.taco : null; };
+  const escenaDe = p => { const n = String(p.nombre || "").toLowerCase(); return /salmon|salmón/.test(n) ? ESC.salmon : /coffee|caf[eé]/.test(n) ? ESC.coffee : /taco/.test(n) ? ESC.taco : /^piles?$/.test(n.trim()) ? ESC.piles : null; };
   const abrirReglas = id => { const p = PRODS.find(x => x.id === id); if (!p) return; const r = reglasDe(p), es = escenaDe(p);
     let h = $("#jm-hoja"); if (h) h.remove(); h = document.createElement("div"); h.id = "jm-hoja"; h.className = "jm-hoja";
     const slides = es ? es.map((x, i) => `<div class="jm-sl${x[0] === "Gana" ? " gana" : ""}${Array.isArray(x[2]) ? " con-grid" : ""}"><span class="jm-num">${i + 1}</span>${Array.isArray(x[2]) ? `<div class="jm-grid g${x[2].length}">${x[2].map(g => `<div class="jm-cel">${g[0]}<div class="jm-tx"><b>${esc(g[1])}</b><span>${esc(g[2])}</span></div></div>`).join("")}</div>` : x[2]}<h3>${esc(x[0])}</h3><p>${esc(x[1])}</p>${x[3] || ""}</div>`).join("")
