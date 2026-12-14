@@ -184,7 +184,7 @@
         ["Gana", "Quien se queda sin cartas primero.", festejo]]
     };
   })();
-  const escenaDe = p => { const n = String(p.nombre || "").toLowerCase(); return /salmon|salmón/.test(n) ? ESC.salmon : /coffee|caf[eé]/.test(n) ? ESC.coffee : /taco/.test(n) ? ESC.taco : /^piles?$/.test(n.trim()) ? ESC.piles : null; };
+  const escenaDe = p => { const n = String(p.nombre || "").toLowerCase(); return /salmon|salmón/.test(n) ? ESC.salmon : /coffee|caf[eé]/.test(n) ? ESC.coffee : /taco/.test(n) ? ESC.taco : /\bpiles\b/.test(n) ? ESC.piles : null; };
   const abrirReglas = id => { const p = PRODS.find(x => x.id === id); if (!p) return; const r = reglasDe(p), es = escenaDe(p);
     let h = $("#jm-hoja"); if (h) h.remove(); h = document.createElement("div"); h.id = "jm-hoja"; h.className = "jm-hoja";
     const slides = es ? es.map((x, i) => `<div class="jm-sl${x[0] === "Gana" ? " gana" : ""}${Array.isArray(x[2]) ? " con-grid" : ""}"><span class="jm-num">${i + 1}</span>${Array.isArray(x[2]) ? `<div class="jm-grid g${x[2].length}">${x[2].map(g => `<div class="jm-cel">${g[0]}<div class="jm-tx"><b>${esc(g[1])}</b><span>${esc(g[2])}</span></div></div>`).join("")}</div>` : x[2]}<h3>${esc(x[0])}</h3><p>${esc(x[1])}</p>${x[3] || ""}</div>`).join("")
