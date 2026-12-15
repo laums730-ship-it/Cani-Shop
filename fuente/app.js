@@ -174,9 +174,29 @@
       ["Cuenta tus puntos", "Suma tus números. Si tienes x2, duplica ese total. Luego suma los bonus, y 15 más si hiciste Flip 7. Si te pasaste, son 0.", sc(pill(165, 45, "8+6+3=17", 190, 22) + arr(165, 72, 165, 92) + pill(165, 118, "17 x 2 = 34", 190, 22) + arr(165, 145, 165, 165) + pill(165, 192, "34 + 4 = 38", 190, 22))],
       ["Nueva ronda", "La ronda termina cuando todos se plantaron o se pasaron, o cuando alguien hace Flip 7. Anoten los puntos: ahora reparte el de la izquierda.", ronda],
       ["Gana", "Cuando termina una ronda y alguien tiene 200 puntos o más, gana quien tenga más puntos.", sc(festejo.replace(/^<svg[^>]*>|<\/svg>$/g, "") + pill(165, 205, "200", 100, 26))]];
+    // Sospechosos Inusuales: cartas de sospechoso (cabeza y hombros), lupa, cartas Sí / No
+    const cara = (c = R) => `<circle cx="0" cy="-8" r="11" fill="${c}" ${sw('stroke-width="2.5"')}/><path d="M-16 24Q-16 7 0 7Q16 7 16 24Z" fill="${c}" ${sw('stroke-width="2.5"')}/>`;
+    const lupa = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><circle r="15" fill="${W}" fill-opacity=".6" ${sw()}/><path d="M11 11l16 16" ${sw('stroke-width="6" fill="none"')}/></g>`;
+    const cols4 = [R, F, LI, CR];
+    // rejilla de 12 sospechosos (3 filas x 4). volteadas: índices boca abajo. marca: índice con aro
+    const rejilla = (x, y, volteadas = [], marca = -1, k = .5) => Array.from({ length: 12 }, (_, i) => { const cx = x + ((i % 4) - 1.5) * 76 * k * 1.12, cy = y + (Math.floor(i / 4) - 1) * 76 * k * 1.1; const vo = volteadas.includes(i); return card(cx, cy, 0, vo ? null : cara(cols4[(i * 3 + Math.floor(i / 4)) % 4]), k) + (i === marca ? `<circle cx="${cx}" cy="${cy}" r="${40 * k * 1.15}" fill="none" ${sw('stroke-width="3.5"')}/>` : ""); }).join("");
+    const siNo = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${check(0, 0)}</g>`;
+    const noC = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${cruz(0, 0)}</g>`;
+    const preg = (x, y, rot = 0, k = 1) => card(x, y, rot, `<path d="M-8 -10Q-8 -20 0 -20Q9 -20 9 -12Q9 -6 0 -2V4" fill="none" ${sw('stroke-width="4"')}/><circle cx="0" cy="14" r="3" fill="${C}"/>`, k);
+    const sospEsc = [
+      ["Atrapa al culpable", "Alguien vio al culpable, pero solo recuerda sus gustos y costumbres. Entre todos descubren quién es. ¡Ganan o pierden juntos!", sc(rejilla(150, 125, [], 5, .55) + lupa(280, 70, 1.1) + star(300, 190, 9, F) + star(35, 35, 9, LI))],
+      ["Arma la mesa", "Pon 12 sospechosos boca arriba, en 3 filas de 4. Mezcla las cartas de pregunta y las de culpable, y déjalas boca abajo.", sc(rejilla(115, 125, [], -1, .5) + pile(268, 85, 3, .55) + pile(268, 175, 3, .55, cara(LI)) + arr(268, 115, 268, 140))],
+      ["Elige al testigo", "Una persona es el testigo. Deja a la vista las cartas Sí y No, y saca en secreto una carta de culpable: ahí ve quién es. Los demás son detectives.", sc(per(165, 232, 1.5, F, [-14, -22], [14, -22]) + card(165, 58, 0, cara(LI), .5) + siNo(60, 200, .9) + noC(270, 200, .9) + per(45, 120, .9, R, D, D) + per(285, 120, .9, LI, D, D) + lupa(45, 60, .8) + lupa(285, 60, .8))],
+      ["Lee una pregunta", "Un detective da vuelta la primera carta de pregunta y la lee en voz alta. Todavía no hablen entre ustedes.", sc(per(90, 228, 1.4, R, [-10, -30], [14, -18]) + preg(165, 90, -4, 1.1) + bub(255, 70, "", 70) + per(265, 232, 1.1, F, D, D) + star(40, 60, 9, LI) + star(210, 170, 8, F))],
+      ["El testigo responde", "El testigo solo puede decir Sí o No, y pone la carta de pregunta debajo de su respuesta. Nada de pistas, gestos ni caras.", sc(per(165, 232, 1.4, F, [-14, -20], [14, -20]) + siNo(70, 80, 1.1) + noC(260, 80, 1.1) + preg(100, 165, -8, .75) + arr(115, 130, 90, 105) + puntos(165, 40))],
+      ["Descarten sospechosos", "Ahora sí pueden hablar. Piensen quién encaja con la respuesta y descarten al menos 1 sospechoso, dándolo vuelta. Decidan entre todos, o por mayoría.", sc(rejilla(150, 125, [1, 6, 9], -1, .55) + noC(280, 70, 1) + arr(262, 90, 215, 118) + star(300, 190, 9, F))],
+      ["Cuidado con el culpable", "Si descartan al culpable, el testigo lo dice y todos pierden. Si descartan a alguien inocente, no pasa nada.", sc(rejilla(150, 125, [1, 6], 5, .55) + noC(280, 70, 1.2) + lupa(40, 190, 1) + star(300, 190, 8, LI))],
+      ["Sigan jugando", "Repitan: pregunta, respuesta y descarte. Si quieren medirse, anoten en la hoja: número de ronda por sospechosos descartados. Menos tiempo es mejor.", sc(pill(165, 60, "3 x 2 = 6", 190, 24) + preg(70, 160, -6, .8) + arr(100, 160, 130, 160) + siNo(165, 160, .9) + arr(190, 160, 225, 160) + rejilla(270, 160, [1, 6], -1, .3))],
+      ["Gana", "Ganan si descartan a los 11 inocentes y solo queda el culpable. ¡Caso resuelto!", festejo]];
     return {
       piles: pilesEsc,
       flip: flipEsc,
+      sospechosos: sospEsc,
       salmon: [["Todos de pie", "Pónganse de pie. Cada uno toma su mazo de cartas y lo sostiene boca abajo.", ronda],
         ["Voltea y grita", "Todos al mismo tiempo: voltea tu carta de arriba, mírala y grita la acción que sale, por ejemplo “¡Choca esos cinco!”.", sc(per(165, 228, 1.7, R, [-12, 12], ARR) + bub(235, 40, "", 70) + per(48, 215, .9, LI, [-4, 20], [14, -20]) + bub(60, 70, "", 60) + per(290, 218, .8, F, [-8, 14], [8, 14]))],
         ["Busca a tu pareja", "Escucha a los demás y busca a quien gritó tu misma acción. Si no hay pareja, manda tu carta al fondo del mazo y sigue con la siguiente.", sc(per(55, 225, 1.3, R, [-6, 20], ARR) + bub(60, 38, "", 60) + per(275, 225, 1.3, F, [-8, -32], [6, 20]) + bub(270, 38, "", 60) + `<path d="M105 92 Q165 40 225 92" fill="none" ${sw('stroke-dasharray="2 8"')}/>` + star(165, 62, 11, LI) + per(165, 232, .8, LI, [-14, 2], [14, 2]) + bub(165, 124, "", 56))],
@@ -206,7 +226,7 @@
         ["Gana", "Quien se queda sin cartas y es el primero en golpear el montón cuando hay una coincidencia o una carta especial.", festejo]]
     };
   })();
-  const escenaDe = p => { const n = String(p.nombre || "").toLowerCase(); return /salmon|salmón/.test(n) ? ESC.salmon : /coffee|caf[eé]/.test(n) ? ESC.coffee : /taco/.test(n) ? ESC.taco : /\bpiles\b/.test(n) ? ESC.piles : /flip\s*7/.test(n) ? ESC.flip : null; };
+  const escenaDe = p => { const n = String(p.nombre || "").toLowerCase(); return /salmon|salmón/.test(n) ? ESC.salmon : /coffee|caf[eé]/.test(n) ? ESC.coffee : /taco/.test(n) ? ESC.taco : /\bpiles\b/.test(n) ? ESC.piles : /flip\s*7/.test(n) ? ESC.flip : /sospechosos/.test(n) ? ESC.sospechosos : null; };
   const abrirReglas = id => { const p = PRODS.find(x => x.id === id); if (!p) return; const r = reglasDe(p), es = escenaDe(p);
     let h = $("#jm-hoja"); if (h) h.remove(); h = document.createElement("div"); h.id = "jm-hoja"; h.className = "jm-hoja";
     const slides = es ? es.map((x, i) => `<div class="jm-sl${x[0] === "Gana" ? " gana" : ""}${Array.isArray(x[2]) ? " con-grid" : ""}"><span class="jm-num">${i + 1}</span>${Array.isArray(x[2]) ? `<div class="jm-grid g${x[2].length}">${x[2].map(g => `<div class="jm-cel">${g[0]}<div class="jm-tx"><b>${esc(g[1])}</b><span>${esc(g[2])}</span></div></div>`).join("")}</div>` : x[2]}<h3>${esc(x[0])}</h3><p>${esc(x[1])}</p>${x[3] || ""}</div>`).join("")
