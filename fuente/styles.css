@@ -3150,3 +3150,18 @@ body.cat-abierta{overflow:hidden}
 .cj-p img,.as-combo-fotos img,.as-mini-f img,.asw [data-k=combo] .as-combo-fotos img{object-fit:contain!important;background:#fef2f9!important}
 
 .jm-chips.mini{gap:5px;max-width:340px}.jm-chips.mini b{font-size:.84rem;padding:4px 10px;box-shadow:0 2px 0 #d8639f}
+
+/* Cartel de combo mas corto */
+.jm-combo.corto{padding:12px 12px 10px!important;margin:6px 0 12px!important}
+.jm-combo.corto h3{font-size:1.15rem!important;margin:0 0 8px!important}
+.jm-fila{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.jm-fila span{background:rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.8rem;color:#fff;white-space:nowrap}
+.jm-fila b{font-family:Fredoka,sans-serif;font-weight:600;font-size:1rem;margin-left:2px}
+.jm-combo.corto .jm-pie{margin:8px 0 0!important;font-size:.76rem!important}
+.jm-combo.corto>.jm-fila{background:none!important;border:0!important;padding:0!important;border-radius:0!important;flex:none!important}
+.jm-combo.corto .jm-fila b{display:inline!important;color:#fff!important}
+.jm-combo.corto .jm-fila span{display:inline-flex;align-items:baseline;gap:5px}
+.jm-combo.corto .jm-fila{flex-wrap:nowrap;gap:5px}
+.jm-combo.corto .jm-fila span{padding:5px 8px;font-size:.72rem;gap:4px}
+.jm-combo.corto .jm-fila b{font-size:.92rem}
+.jm-combo.corto .jm-pie{text-align:center}
