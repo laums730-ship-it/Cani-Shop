@@ -3176,3 +3176,16 @@ body.cat-abierta{overflow:hidden}
 .jm-combo.corto .jm-fila b{background:#783746;color:#fff!important;border-radius:999px;padding:3px 10px;font-size:1rem;line-height:1.2;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 @media(max-width:500px){.jm-combo.corto .jm-fila{gap:4px}.jm-combo.corto .jm-fila span{padding:3px 4px 3px 9px;gap:4px;font-size:.68rem}.jm-combo.corto .jm-fila b{padding:2px 8px;font-size:.88rem}}
 @media(max-width:380px){.jm-combo.corto .jm-fila{gap:3px}.jm-combo.corto .jm-fila span{padding:3px 3px 3px 7px;gap:3px;font-size:.62rem}.jm-combo.corto .jm-fila b{padding:2px 6px;font-size:.8rem}}
+
+/* Como se juega en celular: sin zoom, hoja completa y letras mas chicas */
+@media(max-width:559px){
+.jm-hoja-in{max-height:none!important;height:100dvh!important;border-radius:0!important}
+.jm-cab{padding:12px 14px 0}
+.jm-sl{padding:6px 16px;gap:6px}
+.jm-sl h3{font-size:1.4rem!important}
+.jm-sl p{font-size:.88rem!important;line-height:1.3;max-width:28ch}
+.jm-num{width:34px;height:34px;font-size:1.05rem}
+.jm-sl svg{max-height:min(210px,27vh)!important}
+.jm-chips b{font-size:.9rem;padding:4px 11px}
+.jm-chips{gap:5px}
+}
