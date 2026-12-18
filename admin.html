@@ -3638,6 +3638,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
   }
   // Precios especiales por paquete (ej. 10 por Bs 160): se descuentan en la primera línea del producto
   const PAQ_NOTA = "Precio especial por paquete", COMBO_NOTA = "Combo juegos de mesa";
+  const KIT_NOTA = "Kit Vacaciones Creativas", KIT_A = "libro-bobbie-goods-para-colorear", KIT_B = "marcadores-de-acrilico";
   const esJuegoMesa = id => { const p = PRODS.find(x => x.id === id); return !!(p && Array.isArray(p.categorias) && p.categorias.includes("juegos-de-mesa")); };
   const costoPaq = (base, paq, q) => { const best = [0]; for (let i = 1; i <= q; i++) { let b = best[i - 1] + base; paq.forEach(t => { const n = Math.floor(+t.cant), pr = +t.precio; if (n >= 1 && pr > 0 && n <= i) b = Math.min(b, best[i - n] + pr); }); best.push(b); } return best[q] || 0; };
   function planPaq() {   // [{k, dto}] descuentos que corresponden según los paquetes de cada producto
@@ -3657,6 +3658,11 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
         const dto = n >= 3 ? Math.round(pmin * 20) / 100 : n === 2 ? Math.round(pmin * 10) / 100 : 0;
         const libre = !num(ED.items[kmin].desc) || ED.items[kmin].desc_nota === COMBO_NOTA;
         plan.push({ ks, el: libre ? [kmin] : [], k0: libre ? kmin : undefined, dto, nota: COMBO_NOTA }); } }
+    // Kit Vacaciones Creativas: libro para colorear + marcadores acrílicos = Bs 11 menos por cada par (en la línea de los marcadores)
+    { const q = id => ED.items.reduce((a, i) => a + (!i.en_scoop && i.id === id ? num(i.cant) : 0), 0);
+      const ks = []; ED.items.forEach((i, k) => { if (!i.en_scoop && i.id === KIT_B) ks.push(k); });
+      if (ks.length) { const k0 = ks.find(k => !num(ED.items[k].desc) || ED.items[k].desc_nota === KIT_NOTA);
+        plan.push({ ks, el: k0 !== undefined ? [k0] : [], k0, dto: Math.min(q(KIT_A), q(KIT_B)) * 11, nota: KIT_NOTA }); } }
     return plan;
   }
   function aplicarPaq() {
