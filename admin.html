@@ -4057,13 +4057,23 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
     const T2 = AJ, logo = new URL("logo-nota.png", location.href).href;
     const usr = u => (u || "").replace(/\/+$/, "").split("/").pop().replace(/^@/, "");
     const ig = usr(T2.instagram), tk = usr(T2.tiktok), tel = (T2.whatsapp || "").replace(/^591/, ""), web = location.host;
+    // Kit Vacaciones Creativas: cada libro + marcadores sale como una sola fila "Kit" con su precio de kit
+    const kp = kitPares(), kitFilas = []; let base = ED.items.map(i => ({ ...i })), kitDto = 0;
+    if (kp > 0) {
+      const la = base.find(i => !i.en_scoop && i.id === KIT_A), lb = base.find(i => !i.en_scoop && i.id === KIT_B), precioKit = num(la.precio) + num(lb.precio) - 11, porColor = {};
+      let r = kp; base.forEach(i => { if (i.en_scoop || i.id !== KIT_A || r <= 0) return; const t = Math.min(r, num(i.cant)); r -= t; i.cant = num(i.cant) - t; if (String(i.desc_nota || "") === PAQ_NOTA) { i.desc = 0; i.desc_nota = ""; } porColor[i.variante || ""] = (porColor[i.variante || ""] || 0) + t; });
+      r = kp; base.forEach(i => { if (i.en_scoop || i.id !== KIT_B || r <= 0) return; const t = Math.min(r, num(i.cant)); r -= t; i.cant = num(i.cant) - t; if (String(i.desc_nota || "").startsWith(KIT_NOTA)) { i.desc = Math.max(0, num(i.desc) - kp * 11); i.desc_nota = ""; } });
+      base = base.filter(i => i.en_scoop || num(i.cant) > 0);
+      Object.keys(porColor).forEach(col => kitFilas.push({ sub: `Libro${col ? " " + col : ""} + 24 marcadores acrílicos`, cant: porColor[col], precio: precioKit }));
+      kitDto = kp * 11;
+    }
     // Productos con precio por paquete: se muestran como un solo "Pack" con la lista corta de modelos
     const enPack = new Set(), packs = {};
-    ED.items.forEach(i => { if (i.en_scoop || !i.id) return; const p = PRODS.find(x => x.id === i.id); if (!p || !Array.isArray(p.paquetes) || !p.paquetes.length) return;
+    base.forEach(i => { if (i.en_scoop || !i.id) return; const p = PRODS.find(x => x.id === i.id); if (!p || !Array.isArray(p.paquetes) || !p.paquetes.length) return;
       const g = packs[i.id] = packs[i.id] || { p, lineas: [] }; g.lineas.push(i); });
     Object.keys(packs).forEach(id => { const g = packs[id], q = g.lineas.reduce((a, i) => a + num(i.cant), 0);
       if (q > 1 && g.lineas.some(i => i.desc_nota === PAQ_NOTA)) g.lineas.forEach(i => enPack.add(i)); else delete packs[id]; });
-    const conDesc = ED.items.some(i => num(i.desc) > 0 && !enPack.has(i));
+    const conDesc = base.some(i => num(i.desc) > 0 && !enPack.has(i));
     // La nota sale PAGADO si el pedido está en Pagado/Entregado (aunque todavía no lo hayas guardado) o si ya pagó todo
     const estadoSel = (FP.querySelector("[name=estado]:checked") || {}).value || ED.estado, esPago = ["pagado", "entregado"].includes(estadoSel);
     const pagadoTodo = c.total > 0 && (c.saldo <= 0.004 || (esPago && !pag)), medio = (FP.medio_pago && FP.medio_pago.value) || ED.medio_pago || "";
@@ -4074,8 +4084,9 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
     const detalleHappy = i => { if (i.id !== "happy") return ""; const h = hxDe(i.caja_n);
       const l = [...elementosHappy(i.caja_n).map(j => `${num(j.cant) > 1 ? num(j.cant) + " × " : ""}${j.nombre}${j.variante ? " (" + j.variante + ")" : ""}`), h.lazo ? "Lazo" : "", h.carta ? "Carta" : ""].filter(Boolean);
       return l.map(t => `<small>• ${esc(t)}</small>`).join(""); };
-    const visibles = ED.items.filter(i => !i.en_scoop && (!enPack.has(i) || packs[i.id].lineas[0] === i));
-    const filas = visibles.map((i, k) => {
+    const visibles = base.filter(i => !i.en_scoop && (!enPack.has(i) || packs[i.id].lineas[0] === i));
+    const filas = kitFilas.map((f, k) => `<tr><td class="n">${k + 1}</td><td class="p"><b>Kit Vacaciones Creativas</b><small>${esc(f.sub)}</small></td>
+        <td class="r">${bs(f.precio)}</td><td class="c">${f.cant}</td>${conDesc ? `<td class="r d"></td>` : ""}<td class="r t">${bs(f.precio * f.cant)}</td></tr>`).join("") + visibles.map((i, k0) => { const k = k0 + kitFilas.length;
       if (enPack.has(i)) { const g = packs[i.id], q = g.lineas.reduce((a, j) => a + num(j.cant), 0), tot = g.lineas.reduce((a, j) => a + linea(j), 0), exacto = g.p.paquetes.some(t => +t.cant === q);
         const modelos = g.lineas.map(j => `${j.variante || "—"}${num(j.cant) > 1 ? " ×" + num(j.cant) : ""}`).join(", ");
         return `<tr><td class="n">${k + 1}</td><td class="p"><b>${esc(i.nombre)} · ${exacto ? "Pack de " + q : q + " unidades"}</b><small>${esc(modelos)}</small></td>
@@ -4174,8 +4185,8 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
       <div><h3>Estado del pedido</h3>${pagadoTodo ? `<span class="tag ok">PAGADO</span>` : `<span class="tag debe">POR PAGAR</span>`}
         ${medio && pagadoTodo ? `<div class="medio">${esc(medio)}${fPago ? " · " + fPago : ""}</div>` : ""}</div>
       <div class="tot">
-        <div><span>Subtotal</span><span>${bs(c.sub)}</span></div>
-        ${c.desc ? `<div class="d"><span>Descuentos</span><span>− ${bs(c.desc)}</span></div>` : ""}
+        <div><span>Subtotal</span><span>${bs(c.sub - kitDto)}</span></div>
+        ${c.desc - kitDto > 0.004 ? `<div class="d"><span>Descuentos</span><span>− ${bs(c.desc - kitDto)}</span></div>` : ""}
         ${envio ? `<div><span>Envío</span><span>${bs(envio)}</span></div>` : ""}
         <div class="total"><span>Total</span><span>${bs(c.total)}</span></div>
       </div>
