@@ -144,8 +144,9 @@
     .vistas button{display:flex;align-items:center;gap:6px;border:0;background:none;border-radius:999px;padding:7px 13px;font:inherit;font-weight:800;font-size:.8rem;color:var(--cafe);cursor:pointer}
     .vistas button .mi{width:16px;height:16px}
     .vistas button.on{background:var(--rosa)}
-    .kan{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:8px}
+    .kan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:8px}
     .kan-col{background:#f8eef3;border-radius:18px;padding:10px 8px 8px;min-width:0}
+    .kan-t{min-width:0;overflow:hidden}.kan-t .r{flex-wrap:wrap;gap:0 8px}
     .kan-col h3{display:flex;align-items:center;justify-content:space-between;font-size:.95rem;padding:2px 8px 10px}
     .kan-col h3 span{font-family:var(--f-txt,inherit);font-size:.72rem;font-weight:800;background:#fff;border-radius:999px;padding:2px 9px}
     .kan-zona{display:grid;gap:8px;min-height:50px;border-radius:12px;transition:background .15s}
