@@ -275,13 +275,14 @@
     .barra input{flex:1;min-width:180px;border:2px solid var(--borde);border-radius:999px;padding:10px 16px;background:#fff}
     .filtro{border:2px solid var(--borde);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem}
     .filtro.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
-    #ped-filtros{align-items:center;gap:8px}
+    #ped-filtros{align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
+    #ped-filtros::-webkit-scrollbar{display:none}
+    #ped-filtros .filtro{flex:none;white-space:nowrap;padding:7px 12px;font-size:.85rem}
     #ped-filtros .filtro{display:inline-flex;align-items:center;gap:7px}
     #ped-filtros .n{min-width:22px;padding:1px 7px;border-radius:999px;background:var(--rosa);color:var(--tinta);font-size:.76rem;font-weight:800;text-align:center}
     #ped-filtros .n:empty{display:none}
     #ped-filtros .filtro.on .n{background:#fff;color:var(--tinta)}
-    .pf-sep{flex-basis:100%;height:0}
-    .pf-tit{font-size:.78rem;font-weight:800;color:var(--gris);margin-right:2px}
+    .pf-sep{flex:none;width:2px;height:26px;background:var(--borde);border-radius:2px;margin:0 4px}
     #ped-filtros .filtro.pend{border-style:dashed;border-color:#f3b3d1;background:var(--rosa-claro);color:#c04a7a}
     #ped-filtros .filtro.pend .n{background:#fff;color:#c04a7a}
     #ped-filtros .filtro.pend.on{background:#c04a7a;border-color:#c04a7a;border-style:solid;color:#fff}
@@ -613,8 +614,6 @@
       #filtros,#ped-filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-12px;margin-right:-12px;padding:2px 12px}
       #filtros::-webkit-scrollbar,#ped-filtros::-webkit-scrollbar{display:none}
       .filtro{flex:none;padding:7px 12px;font-size:.84rem}
-      .pf-sep{flex-basis:auto;width:2px;height:26px;background:var(--borde);border-radius:2px;margin:0 4px}
-      .pf-tit{display:none}
       .barra > .btn,.barra > label.btn{flex:1 1 auto}
       .ed-pie{gap:6px!important;padding:10px 12px!important}
       .ed-pie .btn{padding:11px 12px;min-width:0}
@@ -1107,14 +1106,13 @@
     <div class="barra" id="ped-filtros">
       <button class="filtro on" data-pf="nuevo">Nuevos<span class="n" data-n="nuevo"></span></button>
       <button class="filtro" data-pf="confirmado">Por alistar<span class="n" data-n="confirmado"></span></button>
-      <button class="filtro" data-pf="oficina">Recoger en oficina<span class="n" data-n="oficina"></span></button>
-      <button class="filtro" data-pf="yango">Envío por Yango<span class="n" data-n="yango"></span></button>
+      <button class="filtro" data-pf="oficina">En oficina<span class="n" data-n="oficina"></span></button>
+      <button class="filtro" data-pf="yango">Por Yango<span class="n" data-n="yango"></span></button>
       <button class="filtro" data-pf="entregado">Entregados</button>
       <button class="filtro" data-pf="cancelado">Cancelados</button>
       <button class="filtro" data-pf="todos">Todos</button>
       <span class="pf-sep" id="pf-sep" aria-hidden="true"></span>
-      <span class="pf-tit" id="pf-tit">Por revisar</span>
-      <button class="filtro pend" data-pf="carta" id="pf-carta" hidden>Cartas por imprimir<span class="n"></span></button>
+      <button class="filtro pend" data-pf="carta" id="pf-carta" hidden>Cartas<span class="n"></span></button>
       <button class="filtro pend" data-pf="sinemp" id="pf-sinemp" hidden>Falta empaque<span class="n"></span></button>
     </div>
     <div class="aviso-config" id="ped-falta" hidden style="margin-bottom:16px">
@@ -2821,7 +2819,7 @@
     if (bc) { bc.hidden = !nCartas && pfiltro !== "carta"; bc.querySelector(".n").textContent = nCartas; }
     { const nE = PEDS.filter(faltaEmp).length, be = $("#pf-sinemp"); if (be) { be.hidden = !EMP || (!nE && pfiltro !== "sinemp"); be.querySelector(".n").textContent = nE; } }
     document.querySelectorAll("#ped-filtros [data-n]").forEach(x => { const c = PEDS.filter(p => p.estado === x.dataset.n).length; x.textContent = c || ""; });
-    { const sin = $("#pf-carta").hidden && $("#pf-sinemp").hidden; $("#pf-sep").hidden = sin; $("#pf-tit").hidden = sin; }
+    { const sin = $("#pf-carta").hidden && $("#pf-sinemp").hidden; $("#pf-sep").hidden = sin; }
     let l = PEDS.filter(p => pfiltro === "todos" ? true : pfiltro === "carta" ? cartaPend(p) : pfiltro === "sinemp" ? faltaEmp(p) : pfiltro === "porentregar" ? ["oficina", "yango", "pagado"].includes(p.estado) : p.estado === pfiltro);
     if (q) l = l.filter(p => sinTilde(`#${p.numero} ${p.numero} ${p.cliente} ${p.telefono}`).includes(sinTilde(q)));
     if (!l.length) { $("#ped-lista").innerHTML = `<div class="vacio">${PEDS.length ? "No hay pedidos aquí." : "Todavía no llegan pedidos. Cuando alguien compre en tu tienda, aparece aquí 💕"}</div>`; return; }
