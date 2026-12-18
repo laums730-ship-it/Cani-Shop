@@ -144,7 +144,7 @@
     .vistas button{display:flex;align-items:center;gap:6px;border:0;background:none;border-radius:999px;padding:7px 13px;font:inherit;font-weight:800;font-size:.8rem;color:var(--cafe);cursor:pointer}
     .vistas button .mi{width:16px;height:16px}
     .vistas button.on{background:var(--rosa)}
-    .kan{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:8px}
+    .kan{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:8px}
     .kan-col{background:#f8eef3;border-radius:18px;padding:10px 8px 8px;min-width:0}
     .kan-col h3{display:flex;align-items:center;justify-content:space-between;font-size:.95rem;padding:2px 8px 10px}
     .kan-col h3 span{font-family:var(--f-txt,inherit);font-size:.72rem;font-weight:800;background:#fff;border-radius:999px;padding:2px 9px}
@@ -165,7 +165,7 @@
     .kan-vacio{font-size:.75rem;color:var(--gris);text-align:center;padding:12px 4px}
     .kan-nota{font-size:.78rem;color:var(--gris);margin:10px 2px 0}
     body.mover-silencioso #ped,body.mover-silencioso #ped-velo{visibility:hidden}
-    @media (max-width:860px){.kan{grid-template-columns:repeat(4,78vw)}#ped-vistas{order:3}}
+    @media (max-width:860px){.kan{grid-template-columns:repeat(5,78vw)}#ped-vistas{order:3}}
 
     /* ===== Calendario de contenido ===== */
     .cal-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -654,7 +654,8 @@
     .ped-card .der{text-align:right}
     .ped-card .der b{font-family:var(--f-tit);font-size:1.25rem;color:var(--rosa-tinta);display:block}
     .est{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800}
-    .est-nuevo{background:#f3e8fc;color:#7a4aa0}.est-confirmado{background:#e8f8ef;color:#1d7a4c}.est-pagado{background:#fce3ee;color:#a03a6c}
+    .est-nuevo{background:#f3e8fc;color:#7a4aa0}.est-confirmado{background:#fce3ee;color:#a03a6c}.est-pagado{background:#fce3ee;color:#a03a6c}.est-oficina{background:#ece0f7;color:#6b3f93}.est-yango{background:#fdd3e8;color:#a03a6c}
+    .pago-tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800}.pago-ok{background:#d9f3e4;color:#14683f}.pago-no{background:#fce3ee;color:#a03a6c}.pago-parc{background:#f3e8fc;color:#7a4aa0}
     .est-entregado{background:#eee;color:#555}.est-cancelado{background:#fdecee;color:var(--rojo)}
     .falta{color:var(--rojo);font-weight:800;font-size:.85rem}
     .editor-ancho{width:min(720px,100%)}
@@ -1091,14 +1092,14 @@
       <button class="btn" id="ped-nuevo">＋ Nuevo pedido</button>
     </div>
     <div class="barra" id="ped-filtros">
-      <button class="filtro on" data-pf="nuevo">🆕 Nuevos</button>
+      <button class="filtro on" data-pf="nuevo">Nuevos</button>
       <button class="filtro" data-pf="carta" id="pf-carta" hidden>💌 Cartas por imprimir</button>
       <button class="filtro" data-pf="sinemp" id="pf-sinemp" hidden>Falta empaque</button>
-      <button class="filtro" data-pf="porentregar">🚚 Por entregar</button>
-      <button class="filtro" data-pf="confirmado">✅ Confirmados</button>
-      <button class="filtro" data-pf="pagado">💰 Pagados</button>
-      <button class="filtro" data-pf="entregado">📦 Entregados</button>
-      <button class="filtro" data-pf="cancelado">✖ Cancelados</button>
+      <button class="filtro" data-pf="confirmado">Por alistar</button>
+      <button class="filtro" data-pf="oficina">Recoger en oficina</button>
+      <button class="filtro" data-pf="yango">Envío por Yango</button>
+      <button class="filtro" data-pf="entregado">Entregados</button>
+      <button class="filtro" data-pf="cancelado">Cancelados</button>
       <button class="filtro" data-pf="todos">Todos</button>
     </div>
     <div class="aviso-config" id="ped-falta" hidden style="margin-bottom:16px">
@@ -1426,11 +1427,12 @@
     <section class="pb">
       <h3 class="pb-t">Estado del pedido</h3>
       <div class="estados" id="ped-estados">
-        <label><input type="radio" name="estado" value="nuevo"><span>🆕 Nuevo</span></label>
-        <label><input type="radio" name="estado" value="confirmado"><span>✅ Confirmado</span></label>
-        <label><input type="radio" name="estado" value="pagado"><span>💰 Pagado</span></label>
-        <label><input type="radio" name="estado" value="entregado"><span>📦 Entregado</span></label>
-        <label><input type="radio" name="estado" value="cancelado"><span>✖ Cancelado</span></label>
+        <label><input type="radio" name="estado" value="nuevo"><span>Nuevo</span></label>
+        <label><input type="radio" name="estado" value="confirmado"><span>Por alistar</span></label>
+        <label><input type="radio" name="estado" value="oficina"><span>Recoger en oficina</span></label>
+        <label><input type="radio" name="estado" value="yango"><span>Envío por Yango</span></label>
+        <label><input type="radio" name="estado" value="entregado"><span>Entregado</span></label>
+        <label><input type="radio" name="estado" value="cancelado"><span>Cancelado</span></label>
       </div>
       <p class="ayuda" id="ped-stock-info"></p>
       <label class="check" id="ped-sinstock-fila" hidden><input type="checkbox" id="ped-sinstock"> No descontar stock (solo registrar la venta)</label>
@@ -1489,7 +1491,7 @@
       <div><span>Descuentos</span><b id="pt-desc"></b></div>
       <div><span>Envío</span><input name="envio" type="number" min="0" step="0.5" value="0"></div>
       <div class="pt-total"><span>TOTAL</span><b id="pt-total"></b></div>
-      <div><span>Pagado</span><input name="pagado" type="number" min="0" step="0.5" value="0"></div>
+      <div><span>Pagado</span><input name="pagado" type="number" min="0" step="0.5" value="0"><button type="button" id="ped-pagar-todo" class="btn btn-sec btn-sm" style="margin-top:6px">Marcar todo pagado</button></div>
       <div id="pt-medio-fila"><span>Medio de pago</span><select name="medio_pago"><option>QR</option><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></div>
       <div><span>Saldo</span><b id="pt-saldo"></b></div>
     </div>
@@ -2282,7 +2284,7 @@
   // ---------- Inicio ----------
   const ICK = { ped: '<svg class="mi" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg>', sube: '<svg class="mi" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',
     est: '<svg class="mi" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17.4l-6.1 3.4 1.4-6.7-5-4.6 6.8-.8z"/></svg>', rep: '<svg class="mi" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M12 12v3M12 18h.01"/></svg>' };
-  const ESTADO_CORTO = { nuevo: "Nuevo", confirmado: "Confirmado", pagado: "Pagado", entregado: "Entregado", cancelado: "Cancelado" };
+  const ESTADO_CORTO = { nuevo: "Nuevo", confirmado: "Por alistar", oficina: "En oficina", yango: "Por Yango", pagado: "Por entregar", entregado: "Entregado", cancelado: "Cancelado" };
   const diaDe = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
   const cuandoVendio = p => p.pagado_en || p.entregado_en || p.creado;
   function pintarInicio() {
@@ -2291,17 +2293,17 @@
     const nombre = (AJ && AJ.duena) || "Laura";
     $("#ini-hola").textContent = `¡Hola, ${nombre}!`;
     $("#ini-fecha").textContent = hoy.toLocaleDateString("es-BO", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + " · así va tu tienda hoy";
-    const ventas = PEDS.filter(p => ["pagado", "entregado"].includes(p.estado));
+    const ventas = PEDS.filter(estaPagado);
     const enRango = (p, a, b) => { const t = diaDe(cuandoVendio(p)); return t > h0 - a * DIA && t <= h0 - b * DIA; };
     const sem = ventas.filter(p => enRango(p, 7, 0)), ant = ventas.filter(p => enRango(p, 14, 7));
     const tot = l => l.reduce((a, p) => a + cuentas(p.items || [], p.envio, p.pagado).total, 0);
     const vSem = tot(sem), vAnt = tot(ant);
     const cambio = vAnt ? Math.round((vSem - vAnt) / vAnt * 100) : null;
     const gan = COSTOS ? sem.reduce((a, p) => a + gananciaPed(p.items || []).gan, 0) : null;
-    const nN = PEDS.filter(p => p.estado === "nuevo").length, nC = PEDS.filter(p => p.estado === "confirmado").length, nP = PEDS.filter(p => p.estado === "pagado").length;
+    const nN = PEDS.filter(p => p.estado === "nuevo").length, nC = PEDS.filter(p => p.estado === "confirmado").length, nP = PEDS.filter(p => ["oficina", "yango", "pagado"].includes(p.estado)).length;
     const rep = PRODS.filter(porReponer).sort((a, b) => total(a) - total(b)), nAg = rep.filter(agotado).length;
     $("#ini-kpis").innerHTML = `
-      <button type="button" class="ini-kpi dest" data-ir-tab="pedidos"><small>${ICK.ped}Pedidos en curso</small><b>${nN + nC + nP} pedido${nN + nC + nP === 1 ? "" : "s"}</b><span>${[nN && `${nN} nuevo${nN === 1 ? "" : "s"}`, nC && `${nC} confirmado${nC === 1 ? "" : "s"}`, nP && `${nP} por entregar`].filter(Boolean).join(" · ") || "¡Todo al día!"}</span></button>
+      <button type="button" class="ini-kpi dest" data-ir-tab="pedidos"><small>${ICK.ped}Pedidos en curso</small><b>${nN + nC + nP} pedido${nN + nC + nP === 1 ? "" : "s"}</b><span>${[nN && `${nN} nuevo${nN === 1 ? "" : "s"}`, nC && `${nC} por alistar`, nP && `${nP} por entregar`].filter(Boolean).join(" · ") || "¡Todo al día!"}</span></button>
       <button type="button" class="ini-kpi" data-ir-tab="estadisticas"><small>${ICK.sube}Ventas de la semana</small><b>${bs(vSem)}</b><span class="${cambio === null ? "" : cambio >= 0 ? "sube" : "baja"}">${cambio === null ? `${sem.length} venta${sem.length === 1 ? "" : "s"}` : `${cambio >= 0 ? "+" : ""}${cambio}% que la semana anterior`}</span></button>
       <button type="button" class="ini-kpi" data-ir-tab="estadisticas"><small>${ICK.est}Ganancia de la semana</small><b>${gan === null ? "—" : bs(gan)}</b><span class="${gan === null ? "" : "sube"}">${gan === null ? "Carga los costos para verla" : vSem ? `${Math.round(gan / vSem * 100)}% de lo vendido` : "Aún sin ventas esta semana"}</span></button>
       <button type="button" class="ini-kpi" data-ir-tab="productos" data-filtro-rep="1"><small>${ICK.rep}Por reponer</small><b>${rep.length} producto${rep.length === 1 ? "" : "s"}</b><span class="${nAg ? "baja" : ""}">${nAg ? `${nAg} agotado${nAg === 1 ? "" : "s"}` : rep.length ? "Con pocas unidades" : "Stock al día"}</span></button>`;
@@ -2702,9 +2704,9 @@
 
   // ---------- Pedidos ----------
   let PEDS = [], pfiltro = "nuevo", ED = null, nNuevosAntes = null;
-  const ACTIVOS = ["nuevo", "confirmado", "pagado"];
-  const DESCUENTAN = ["confirmado", "pagado", "entregado"];
-  const ESTADO_TXT = { nuevo: "🆕 Nuevo", confirmado: "✅ Confirmado", pagado: "💰 Pagado", entregado: "📦 Entregado", cancelado: "✖ Cancelado" };
+  const ACTIVOS = ["nuevo", "confirmado", "oficina", "yango", "pagado"];
+  const DESCUENTAN = ["confirmado", "oficina", "yango", "pagado", "entregado"];
+  const ESTADO_TXT = { nuevo: "Nuevo", confirmado: "Por alistar", oficina: "Recoger en oficina", yango: "Envío por Yango", pagado: "Por entregar", entregado: "Entregado", cancelado: "Cancelado" };
   const fecha = c => new Date(c).toLocaleString("es-BO", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const num = x => Math.max(0, parseFloat(x) || 0);
   // Fechas del pedido: el campo de fecha trabaja con "aaaa-mm-dd"; se guarda a mediodía para que no cambie de día por la zona horaria
@@ -2722,6 +2724,9 @@
     const total = Math.max(0, sub - desc + num(envio));
     return { sub, desc, total, saldo: Math.max(0, total - num(pagado)) };
   };
+  // El pago va aparte del estado: pagado = entregado o ya cubrió todo el total
+  const estaPagado = p => { if (!p || p.estado === "cancelado") return false; if (["entregado", "pagado"].includes(p.estado)) return true; const c = cuentas(p.items || [], p.envio, p.pagado); return c.total > 0 && c.saldo <= 0.004; };
+  const pagoTag = p => { if (!p || p.estado === "cancelado" || p.estado === "nuevo") return ""; if (estaPagado(p)) return `<span class="pago-tag pago-ok">Pagado</span>`; return num(p.pagado) > 0 ? `<span class="pago-tag pago-parc">Anticipo</span><span class="pago-tag pago-no">Por cobrar</span>` : `<span class="pago-tag pago-no">Por cobrar</span>`; };
   const prodDe = i => PRODS.find(p => p.id === i.id);
   const stockDe = i => {
     const p = prodDe(i); if (!p) return null;
@@ -2746,7 +2751,7 @@
   }
 
   let pvista = (() => { try { return localStorage.getItem("ped-vista") || "lista"; } catch (e) { return "lista"; } })();
-  const COLS = [["nuevo", "Nuevos"], ["confirmado", "Confirmados"], ["pagado", "Pagados"], ["entregado", "Entregados"]];
+  const COLS = [["nuevo", "Nuevos"], ["confirmado", "Por alistar"], ["oficina", "Recoger en oficina"], ["yango", "Envío por Yango"], ["entregado", "Entregados"]];
   function pintarTablero(q) {
     let l = PEDS; if (q) l = l.filter(p => sinTilde(`#${p.numero} ${p.numero} ${p.cliente} ${p.telefono}`).includes(sinTilde(q)));
     const DIA = 864e5, limite = Date.now() - 30 * DIA;
@@ -2758,7 +2763,7 @@
         const vale = (p.items || []).some(i => /vale sellitos/i.test(i.desc_nota || "")), carta = (p.items || []).some(i => /carta/i.test(i.id || "") || /carta/i.test(i.nombre || ""));
         return `<div class="kan-t ${cartaPend(p) ? "carta-pend" : ""}" draggable="true" data-kped="${p.numero}"><div class="r"><b>#${p.numero} · ${esc(p.cliente || "Sin nombre")}</b><strong>${bs(cuentas(p.items || [], p.envio, p.pagado).total)}</strong></div>
           <small>${fechaCorta(p.creado)}${p.entrega ? " · " + esc(p.entrega) : ""}</small>
-          <div class="chips">${cartaPend(p) ? `<em style="background:#fd95c8;color:#fff;font-weight:800">Carta por imprimir</em>` : ""}<em>${ex.tipo === "scoop" ? "Scoop" : `${n} producto${n === 1 ? "" : "s"}`}</em>${vale ? `<em class="l">Vale sellitos</em>` : ""}${carta ? `<em class="l">Con carta</em>` : ""}${ex.recibe ? `<em class="l">Regalo</em>` : ""}${faltaEn(p) ? `<em class="r">Falta stock</em>` : ""}</div></div>`;
+          <div class="chips">${pagoTag(p)}${cartaPend(p) ? `<em style="background:#fd95c8;color:#fff;font-weight:800">Carta por imprimir</em>` : ""}<em>${ex.tipo === "scoop" ? "Scoop" : `${n} producto${n === 1 ? "" : "s"}`}</em>${vale ? `<em class="l">Vale sellitos</em>` : ""}${carta ? `<em class="l">Con carta</em>` : ""}${ex.recibe ? `<em class="l">Regalo</em>` : ""}${faltaEn(p) ? `<em class="r">Falta stock</em>` : ""}</div></div>`;
       }).join("") : `<p class="kan-vacio">Sin pedidos</p>`}</div></section>`;
     }).join("");
     const nCan = l.filter(p => p.estado === "cancelado").length;
@@ -2800,7 +2805,7 @@
     const nCartas = PEDS.filter(cartaPend).length, bc = $("#pf-carta");
     if (bc) { bc.hidden = !nCartas && pfiltro !== "carta"; bc.textContent = `💌 Cartas por imprimir (${nCartas})`; }
     { const nE = PEDS.filter(faltaEmp).length, be = $("#pf-sinemp"); if (be) { be.hidden = !EMP || (!nE && pfiltro !== "sinemp"); be.textContent = `Falta empaque (${nE})`; } }
-    let l = PEDS.filter(p => pfiltro === "todos" ? true : pfiltro === "carta" ? cartaPend(p) : pfiltro === "sinemp" ? faltaEmp(p) : pfiltro === "porentregar" ? ["confirmado", "pagado"].includes(p.estado) : p.estado === pfiltro);
+    let l = PEDS.filter(p => pfiltro === "todos" ? true : pfiltro === "carta" ? cartaPend(p) : pfiltro === "sinemp" ? faltaEmp(p) : pfiltro === "porentregar" ? ["oficina", "yango", "pagado"].includes(p.estado) : p.estado === pfiltro);
     if (q) l = l.filter(p => sinTilde(`#${p.numero} ${p.numero} ${p.cliente} ${p.telefono}`).includes(sinTilde(q)));
     if (!l.length) { $("#ped-lista").innerHTML = `<div class="vacio">${PEDS.length ? "No hay pedidos aquí." : "Todavía no llegan pedidos. Cuando alguien compre en tu tienda, aparece aquí 💕"}</div>`; return; }
     $("#ped-lista").innerHTML = l.map(p => {
@@ -2819,7 +2824,7 @@
           ${COSTOS && p.estado !== "cancelado" ? (() => { const g = gananciaPed(p.items, p.extra); return `<div class="meta" style="margin:6px 0 0"><span class="tag costo">Costo ${bs(g.costo)}</span><span class="tag ${g.gan < 0 ? "rojo" : "gan"}">Ganas ${bs(g.gan)} · ${Math.round(g.marg * 100)}%</span>${g.sinCosto ? `<span class="tag gris">Falta costo de ${g.sinCosto}</span>` : ""}</div>`; })() : ""}
           ${faltaEn(p) ? `<div class="falta">⚠️ Falta stock de algún producto: revísalo</div>` : ""}
         </div>
-        <div class="der"><b>${bs(c.total)}</b><span class="est est-${p.estado}">${ESTADO_TXT[p.estado] || p.estado}</span></div>
+        <div class="der"><b>${bs(c.total)}</b><span class="est est-${p.estado}">${ESTADO_TXT[p.estado] || p.estado}</span><div style="margin-top:4px;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">${pagoTag(p)}</div></div>
       </div>`;
     }).join("");
   }
@@ -2869,6 +2874,7 @@
     }
   }
   $("#ped-estados").addEventListener("change", () => { ajustarEstado(); if (ED) pintarItems(); });
+  $("#ped-pagar-todo").onclick = () => { if (!ED) return; FP.pagado.value = cuentas(ED.items, FP.envio.value, 0).total; FP.pagado.dispatchEvent(new Event("input", { bubbles: true })); toast("Pago puesto. Guarda el pedido para que quede."); };
   FP.fecha_pedido.addEventListener("change", () => {
     if (!ED || ED.numero) return;   // solo en pedidos nuevos: pago y entrega siguen a la fecha del pedido si no las tocaste
     const antes = FP.fecha_pedido.dataset.prev || "", ahora = FP.fecha_pedido.value;
@@ -3301,7 +3307,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     const cols = "numero,creado,estado,origen,cliente,telefono,ciudad,entrega,items,envio,pagado,extra" + (TX_COLS ? ",pagado_en,medio_pago" : "");
     const { data, error } = await db.from("pedidos").select(cols).order("numero", { ascending: false }).limit(10000);
     TODOS = error ? [] : (data || []);
-    TX = TODOS.filter(p => p.estado === "pagado" || p.estado === "entregado");
+    TX = TODOS.filter(estaPagado);
     $("#tx-falta").hidden = TX_COLS;
     pintarTx(); pintarEst();
   }
@@ -3331,7 +3337,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
         <div class="tx-info"><h4>#${p.numero} · ${esc(p.cliente || "Sin nombre")}</h4>
           <small>${d.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })} · ${n} ${n === 1 ? "producto" : "productos"} · ${esc(p.medio_pago || "QR")} · ${p.origen === "web" ? "Tienda online" : "Venta manual"}</small></div>
         <div class="tx-monto">${bs(totalPed(p))}<small>${p.estado === "entregado" ? "Entregado" : "Pagado"}</small></div></div>`;
-    }).join("") : `<div class="vacio">No hay transacciones en este período.<br><small>Cuando marques un pedido como Pagado aparecerá aquí.</small></div>`;
+    }).join("") : `<div class="vacio">No hay transacciones en este período.<br><small>Cuando un pedido quede pagado aparecerá aquí.</small></div>`;
   }
   $("#tx-buscar").oninput = pintarTx;
   $("#tx-lista").addEventListener("click", async e => {
@@ -3379,7 +3385,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     if ($("#t-estadisticas").hidden) return;
     const l = enRango(TX, PER), k = kpisDe(l), PA = anterior(PER), ka = kpisDe(enRango(TX, PA));
     const todosPer = enRango(TODOS, PER, p => new Date(p.creado));
-    const noCanc = todosPer.filter(p => p.estado !== "cancelado"), pagadosDeEstos = todosPer.filter(p => p.estado === "pagado" || p.estado === "entregado");
+    const noCanc = todosPer.filter(p => p.estado !== "cancelado"), pagadosDeEstos = todosPer.filter(estaPagado);
     const tasa = noCanc.length ? pagadosDeEstos.length / todosPer.length * 100 : 0;
     const delta = (a, b) => !b ? `<em class="neutro">sin datos de ${anteriorTxt(PER)}</em>` : `<em class="${a >= b ? "sube" : "baja"}">${a >= b ? "▲" : "▼"} ${Math.abs(Math.round((a - b) / b * 100))}% vs ${anteriorTxt(PER)}</em>`;
     $("#est-kpis").innerHTML = Object.entries(METRICAS).map(([id, [nom, f]]) => `<button type="button" class="kpi ${EST_MET === id ? "on" : ""}" data-met="${id}"><span>${nom}</span><b>${f(k[id])}</b>${delta(k[id], ka[id])}</button>`).join("")
@@ -3454,7 +3460,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     $("#est-reactivar").innerHTML = reac.length ? reac.map(c => `<div class="barra-h"><div class="bh-c"><div class="bh-t"><b>${esc(c.nom || "Sin nombre")}</b><small>${bs(c.tot)} · ${c.n} ${c.n === 1 ? "compra" : "compras"}</small></div><small class="bh-sub">Última compra: ${fCorta(new Date(c.t))}</small></div>${telN(c.tel).length >= 8 ? `<a class="btn btn-sec btn-sm" target="_blank" rel="noopener" href="https://wa.me/${telN(c.tel)}?text=${encodeURIComponent(`¡Hola ${(c.nom || "").split(" ")[0]}! Te extrañamos en ${AJ.nombre || "Cani Shop"} ♡ Llegaron novedades que te pueden encantar: ${location.origin}/`)}">Escribir</a>` : ""}</div>`).join("") : `<p class="ayuda">Todos tus clientes compraron en los últimos 60 días.</p>`;
     // Embudo
     const est = e => todosPer.filter(p => p.estado === e).length, tot = todosPer.length || 1;
-    $("#est-embudo").innerHTML = todosPer.length ? barras([["Pedidos recibidos", todosPer.length], ["Nuevos", est("nuevo")], ["Confirmados", est("confirmado")], ["Pagados o entregados", est("pagado") + est("entregado")], ["Cancelados", est("cancelado")]]
+    $("#est-embudo").innerHTML = todosPer.length ? barras([["Pedidos recibidos", todosPer.length], ["Nuevos", est("nuevo")], ["Por alistar", est("confirmado")], ["Por entregar", est("oficina") + est("yango") + est("pagado")], ["Pagados o entregados", todosPer.filter(estaPagado).length], ["Cancelados", est("cancelado")]]
       .map(([t, n]) => ({ t, d: `${n} · ${Math.round(n / tot * 100)}%`, p: n / tot * 100 }))) : `<p class="ayuda">No llegaron pedidos en este período.</p>`;
   }
   let estRz; window.addEventListener("resize", () => { clearTimeout(estRz); estRz = setTimeout(pintarEst, 200); });
@@ -3612,7 +3618,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     $("#ped-stock-info").innerHTML = ED.stock_descontado
       ? "📦 <b>El stock de este pedido ya se descontó.</b> Para cambiar productos o cantidades, pásalo a <b>Nuevo</b> y guarda (el stock vuelve)."
       : sinDescuento() ? "Este pedido se guarda <b>sin descontar stock</b>. Cuando tengas el stock cargado, desmarca la casilla y guarda para descontarlo."
-      : "El stock se descuenta solo al guardar como <b>Confirmado</b>, <b>Pagado</b> o <b>Entregado</b>. Si lo cancelas, vuelve.";
+      : "El stock se descuenta solo al guardar como <b>Por alistar</b>, <b>Recoger en oficina</b>, <b>Envío por Yango</b> o <b>Entregado</b>. Si lo cancelas, vuelve.";
   }
   // Precios especiales por paquete (ej. 10 por Bs 160): se descuentan en la primera línea del producto
   const PAQ_NOTA = "Precio especial por paquete", COMBO_NOTA = "Combo juegos de mesa";
@@ -3779,7 +3785,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     if (entF && entF !== ymd(ED.entregado_en) && !(esHoy(entF) && !ED.entregado_en)) datos.entregado_en = ymdIso(entF);
     const ex = { ...(ED.extra || {}) };
     if (ED.items.some(i => i.id === "scoop")) { ex.tipo = "scoop"; ex.video = ED.items.some(i => i.id === "video-scoop"); } else { delete ex.tipo; delete ex.colores; delete ex.personajes; delete ex.video; delete ex.recibe; }
-    // "No descontar stock": el pedido queda registrado como Confirmado / Pagado / Entregado sin tocar el stock
+    // "No descontar stock": el pedido queda registrado como Por alistar / Por entregar / Entregado sin tocar el stock
     if (DESCUENTAN.includes(nuevoEstado) && !ED.stock_descontado && sinDescuento()) ex.sin_stock = true; else delete ex.sin_stock;
     datos.extra = ex;
     const b = $("#ped-guardar"); b.disabled = true; b.textContent = "Guardando…";
@@ -3796,7 +3802,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     if (ED.numero) ({ error } = await db.from("pedidos").update(datos).eq("numero", ED.numero));
     else { ({ data: fila, error } = await db.from("pedidos").insert(datos).select().single()); if (fila) ED.numero = fila.numero; }
     if (error) { fin(); return toast("No se pudo guardar: " + error.message, true); }
-    // 3) descontar stock si pasa a Confirmado / Pagado / Entregado
+    // 3) descontar stock si pasa a Por alistar / Por entregar / Entregado
     let aviso = "Pedido guardado 💕";
     if (!ED.stock_descontado && DESCUENTAN.includes(nuevoEstado)) {
       if (ex.sin_stock) aviso = "Pedido guardado sin descontar stock";
