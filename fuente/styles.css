@@ -3189,3 +3189,12 @@ body.cat-abierta{overflow:hidden}
 .jm-chips b{font-size:.9rem;padding:4px 11px}
 .jm-chips{gap:5px}
 }
+
+.kit-mini{background:#fce3ee;border:2px dashed #ee6fae;color:#783746;border-radius:18px;padding:12px 14px;margin:10px 0;text-align:center}
+.kit-mini b{font-family:Fredoka,sans-serif;font-weight:600;font-size:1.05rem;display:block;color:#ee6fae}
+.kit-mini p{margin:4px 0 2px;font-weight:700;font-size:.9rem;line-height:1.35}
+.kit-mini s{opacity:.6;font-weight:600}
+.kit-mini em{font-style:normal;font-family:Fredoka,sans-serif;font-weight:600;background:#ee6fae;color:#fff;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.kit-mini small{display:block;font-size:.76rem;opacity:.85}
+.kit-mini a{display:inline-block;margin-top:8px;font-weight:800;font-size:.84rem;color:#ee6fae;text-decoration:none}
+.t-kit{display:block;margin:2px 0 4px;font-size:.72rem;font-weight:800;color:#ee6fae;line-height:1.25}
