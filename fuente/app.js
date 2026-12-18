@@ -90,7 +90,8 @@
   const enKit = p => !!p && (p.id === KIT.a || p.id === KIT.b);
   const comboDto = its => { const q = id => its.filter(i => i.id === id).reduce((a, i) => a + i.cant, 0); return Math.min(q(KIT.a), q(KIT.b)) * KIT.dto; };
   const kitAviso = p => { const otro = PRODS.find(x => x.id === (p.id === KIT.a ? KIT.b : KIT.a)), pa = PRODS.find(x => x.id === KIT.a), pb = PRODS.find(x => x.id === KIT.b); if (!otro || !pa || !pb) return ""; const antes = pa.precio + pb.precio;
-    return `<div class="kit-mini"><b>Kit Vacaciones Creativas</b><p>Libro para colorear + 24 marcadores acrílicos <s>${bs(antes)}</s> <em>${bs(antes - KIT.dto)}</em></p><small>Agrega los dos a tu carrito y el descuento se aplica automáticamente.</small>${hayStock(otro) ? `<a href="#/producto/${esc(otro.id)}">${otro.id === KIT.a ? "Ver el libro" : "Ver los marcadores"} →</a>` : ""}</div>`; };
+    const nom = otro.id === KIT.a ? "el libro para colorear" : "los 24 marcadores acrílicos";
+    return `<a class="kit-btn" href="#/producto/${esc(otro.id)}"><img src="${esc(mini(foto(otro), 200))}" alt="" loading="lazy"><span class="kit-txt"><small>Kit Vacaciones Creativas</small><b>Llévalo con ${nom}</b><span><s>${bs(antes)}</s> <strong>${bs(antes - KIT.dto)}</strong> los dos</span></span><span class="kit-fl" aria-hidden="true">→</span></a><small class="kit-nota">Agrega los dos a tu carrito y el descuento se aplica automáticamente.</small>`; };
   const ahorroPaq = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoPaq(p, q[id]) : a; }, 0); };
   // Descuento por compra general: 2 unidades 10%, 3 unidades 15%, 4 o más 20% (se suma a lo demás)
   const juegosDe = its => its.filter(i => esJuego(PRODS.find(x => x.id === i.id)));
