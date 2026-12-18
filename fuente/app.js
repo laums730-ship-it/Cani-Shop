@@ -76,7 +76,10 @@
   const sinEmoji = t => String(t ?? "").replace(/(?!♡)[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu, "").replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+|[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
   const foto = p => (p.imagenes && p.imagenes[0]) || T.logo;
   // Miniaturas livianas: las fotos de las listas se piden más chicas (Supabase las reduce); si falla, se usa la original
-  const mini = (u, w = 360) => { u = String(u || ""); return /\/storage\/v1\/object\/public\//.test(u) && !/\?/.test(u) ? u.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/") + `?width=${w}&resize=contain&quality=70` : u; };
+  // Antes las miniaturas se pedían a Supabase ("render/image"), pero cada foto distinta cuenta como
+  // una transformación y el plan Pro solo incluye 100 al mes (lo demás se cobra). Las fotos ya son WebP
+  // livianas, así que se usa la original y no se gasta ninguna transformación.
+  const mini = u => String(u || "");
   // Precios especiales por paquete (ej. 3 por Bs 55): siempre se cobra la combinación más barata
   const paqDe = p => (Array.isArray(p.paquetes) ? p.paquetes : []).map(t => ({ cant: Math.floor(+t.cant), precio: +t.precio })).filter(t => t.cant >= 1 && t.precio > 0).sort((x, y) => x.cant - y.cant);
   const costoPaq = (p, q) => { const paq = paqDe(p), best = [0]; for (let i = 1; i <= q; i++) { let b = best[i - 1] + p.precio; paq.forEach(t => { if (t.cant <= i) b = Math.min(b, best[i - t.cant] + t.precio); }); best.push(b); } return best[q] || 0; };
