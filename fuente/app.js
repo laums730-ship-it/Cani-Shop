@@ -88,7 +88,10 @@
   // Kit Vacaciones Creativas: libro para colorear + marcadores acrílicos juntos = Bs 11 menos por cada par
   const KIT = { a: "libro-bobbie-goods-para-colorear", b: "marcadores-de-acrilico", dto: 11 };
   const enKit = p => !!p && (p.id === KIT.a || p.id === KIT.b);
-  const comboDto = its => { const q = id => its.filter(i => i.id === id).reduce((a, i) => a + i.cant, 0); return Math.min(q(KIT.a), q(KIT.b)) * KIT.dto; };
+  const kitPares = its => { const q = id => its.filter(i => i.id === id).reduce((a, i) => a + i.cant, 0); return Math.min(q(KIT.a), q(KIT.b)); };
+  const comboDto = its => kitPares(its) * KIT.dto;
+  // Los libros que van en un kit se cobran a precio normal (sin el precio por paquete): así no se suman dos promociones
+  const costoLinea = (p, q, its) => { const k = p.id === KIT.a ? Math.min(kitPares(its), q) : 0; return costoPaq(p, q - k) + k * p.precio; };
   const kitAviso = p => { const pa = PRODS.find(x => x.id === KIT.a), pb = PRODS.find(x => x.id === KIT.b); if (!pa || !pb || !hayStock(pa) || !hayStock(pb)) return ""; const antes = pa.precio + pb.precio;
     const cols = tieneVar(pa) ? `<div class="kit-etq">Elige el color del libro</div><div class="kit-cols">${pa.variantes.filter(v => disp(v.stock)).map(v => `<button type="button" class="kit-col" data-kitv="${esc(v.nombre)}">${v.imagen ? `<img src="${esc(mini(v.imagen, 120))}" alt="" loading="lazy">` : ""}<span>${esc(v.nombre)}</span></button>`).join("")}</div>` : "";
     return `<div class="kit-box"><div class="kit-txt"><small>Kit Vacaciones Creativas</small><b>Libro para colorear + 24 marcadores acrílicos</b><span><s>${bs(antes)}</s> <strong>${bs(antes - KIT.dto)}</strong> los dos</span></div>${cols}<button type="button" class="kit-add" data-kitadd>Agregar el kit · ${bs(antes - KIT.dto)}</button></div>`; };
@@ -103,12 +106,12 @@
     agregar(pb.id, null, 1, true); agregar(pa.id, va, 1, true); avisoAgregado(pa.id, va);
     const n = $("#ag-nom"), r = $("#ag-var"); if (n) n.textContent = "Kit Vacaciones Creativas"; if (r) r.textContent = `Libro ${va || ""} + 24 marcadores acrílicos`;
   });
-  const ahorroPaq = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoPaq(p, q[id]) : a; }, 0); };
+  const ahorroPaq = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoLinea(p, q[id], its) : a; }, 0); };
   // Descuento por compra general: 2 unidades 10%, 3 unidades 15%, 4 o más 20% (se suma a lo demás)
   const juegosDe = its => its.filter(i => esJuego(PRODS.find(x => x.id === i.id)));
   const unidades = its => juegosDe(its).reduce((a, i) => a + i.cant, 0);
   const pctGral = n => (n >= 4 ? 20 : n === 3 ? 15 : n === 2 ? 10 : 0);
-  const brutoProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + costoPaq(p, q[id]) : a; }, 0) - comboDto(its); };
+  const brutoProds = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + costoLinea(p, q[id], its) : a; }, 0) - comboDto(its); };
   // El porcentaje solo se aplica a lo que cuestan los juegos de mesa
   const dtoGral = its => { const j = juegosDe(its), q = {}; j.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); const base = Object.keys(q).reduce((a, id) => a + costoPaq(PRODS.find(x => x.id === id), q[id]), 0); return Math.round(base * pctGral(unidades(its))) / 100; };
   const avisoGral = its => { const n = unidades(its), p = pctGral(n); if (!n) return ""; if (n >= 4) return `Llevas ${n} juegos: tienes 20% de descuento en tus juegos`; return `${p ? `Llevas ${n} juegos: tienes ${p}% de descuento. ` : ""}Agrega 1 juego más y ahorras ${pctGral(n + 1)}%`; };
@@ -507,7 +510,7 @@
         <button class="quitar" data-quitar="${i.k}">Quitar</button>
       </div>`).join("") + htmlPol : `<div class="carrito-vacio"><div class="cv-cani" aria-hidden="true"></div><p>Hay tantas cositas lindas esperándote…</p><a class="btn cv-btn" href="#/catalogo" data-cerrar-carrito>Ver la tienda</a></div>`;
     $("#subtotal").textContent = bs(totalProds(items) + packsPol.length * polPrecio());
-    { const ah = ahorroProds(items), cd = comboDto(items), dg = dtoGral(items); $("#carrito-items").insertAdjacentHTML("beforeend", (unidades(items) ? `<p class="item-ahorro item-gral">${avisoGral(items)}</p>` : "") + (ah > 0 ? `<p class="item-ahorro">${[ahorroPaq(items) > 0 ? "Precio especial" : "", cd > 0 ? "Kit Vacaciones Creativas" : "", dg > 0 ? `Descuento por llevar ${unidades(items)} juegos` : ""].filter(Boolean).join(" + ")} aplicado: ahorras ${bs(ah)}</p>` : "")); }
+    { const ah = ahorroProds(items), cd = comboDto(items), dg = dtoGral(items); $("#carrito-items").insertAdjacentHTML("beforeend", (unidades(items) ? `<p class="item-ahorro item-gral">${avisoGral(items)}</p>` : "") + (ah > 0 ? `<p class="item-ahorro">${[ahorroPaq(items) > 0 ? "Precio especial" : "", cd > 0 ? `Kit Vacaciones Creativas${kitPares(items) > 1 ? ` ×${kitPares(items)}` : ""}` : "", dg > 0 ? `Descuento por llevar ${unidades(items)} juegos` : ""].filter(Boolean).join(" + ")} aplicado: ahorras ${bs(ah)}</p>` : "")); }
     $("#carrito-pie").style.display = items.length || packsPol.length ? "" : "none";
   }
   $("#carrito-items").addEventListener("click", e => {
@@ -622,7 +625,7 @@
       const p = PRODS.find(x => x.id === i.id);
       return `• ${i.cant} x ${p.nombre}${i.variante ? ` (${i.variante})` : ""} — ${bs(p.precio * i.cant)}`;
     });
-    { const ah = ahorroPaq(items), cd = comboDto(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); if (cd > 0) lineas.push(`• Kit Vacaciones Creativas (libro + marcadores): -${bs(cd)}`); const dg = dtoGral(items); if (dg > 0) lineas.push(`• Descuento por llevar ${unidades(items)} juegos (${pctGral(unidades(items))}%): -${bs(dg)}`); }
+    { const ah = ahorroPaq(items), cd = comboDto(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); if (cd > 0) lineas.push(`• Kit Vacaciones Creativas ×${kitPares(items)} (libro + marcadores a ${bs(PRODS.find(x => x.id === KIT.a).precio + PRODS.find(x => x.id === KIT.b).precio - KIT.dto)} c/u): -${bs(cd)}`); const dg = dtoGral(items); if (dg > 0) lineas.push(`• Descuento por llevar ${unidades(items)} juegos (${pctGral(unidades(items))}%): -${bs(dg)}`); }
     packsPol.forEach(k => lineas.push(`• 1 x Pack 4 polaroids — ${bs(polPrecio())}`, `   📸 Pack 4 polaroids (fotos subidas en la web, código ${k.carpeta.slice(5)})`));
     const total = totalProds(items) + packsPol.length * polPrecio();
     const msg = [`🌸 *NUEVO PEDIDO · ${String(T.nombre).toUpperCase()}* 🌸`, numero ? `Pedido #${numero}` : null, "",
