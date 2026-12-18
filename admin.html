@@ -667,7 +667,7 @@
     .ped-card .der b{font-family:var(--f-tit);font-size:1.25rem;color:var(--rosa-tinta);display:block}
     .est{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800}
     .est-nuevo{background:#f3e8fc;color:#7a4aa0}.est-confirmado{background:#fce3ee;color:#a03a6c}.est-pagado{background:#fce3ee;color:#a03a6c}.est-oficina{background:#ece0f7;color:#6b3f93}.est-yango{background:#fdd3e8;color:#a03a6c}
-    .pago-tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800}.pago-ok{background:#d9f3e4;color:#14683f}.pago-no{background:#fce3ee;color:#a03a6c}.pago-parc{background:#f3e8fc;color:#7a4aa0}
+    .pago-tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800}.pago-ok{background:#1f9d62;color:#fff;display:inline-flex;align-items:center;gap:4px;letter-spacing:.2px}.ped-card.es-pagado,.kan-t.es-pagado{border-left:6px solid #1f9d62;background:#f1fbf5}.ped-card.es-pagado h3::after{content:""}.pago-no{background:#fce3ee;color:#a03a6c}.pago-parc{background:#f3e8fc;color:#7a4aa0}
     .est-entregado{background:#eee;color:#555}.est-cancelado{background:#fdecee;color:var(--rojo)}
     .falta{color:var(--rojo);font-weight:800;font-size:.85rem}
     .editor-ancho{width:min(720px,100%)}
@@ -2739,7 +2739,8 @@
   };
   // El pago va aparte del estado: pagado = entregado o ya cubrió todo el total
   const estaPagado = p => { if (!p || p.estado === "cancelado") return false; if (["entregado", "pagado"].includes(p.estado)) return true; const c = cuentas(p.items || [], p.envio, p.pagado); return c.total > 0 && c.saldo <= 0.004; };
-  const pagoTag = p => { if (!p || p.estado === "cancelado" || p.estado === "nuevo") return ""; if (estaPagado(p)) return `<span class="pago-tag pago-ok">Pagado</span>`; return num(p.pagado) > 0 ? `<span class="pago-tag pago-parc">Anticipo</span><span class="pago-tag pago-no">Por cobrar</span>` : `<span class="pago-tag pago-no">Por cobrar</span>`; };
+  const OKSVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  const pagoTag = p => { if (!p || p.estado === "cancelado") return ""; if (estaPagado(p)) return `<span class="pago-tag pago-ok">${OKSVG}Pagado</span>`; if (p.estado === "nuevo") return ""; return num(p.pagado) > 0 ? `<span class="pago-tag pago-parc">Anticipo</span><span class="pago-tag pago-no">Por cobrar</span>` : `<span class="pago-tag pago-no">Por cobrar</span>`; };
   const prodDe = i => PRODS.find(p => p.id === i.id);
   const stockDe = i => {
     const p = prodDe(i); if (!p) return null;
@@ -2774,7 +2775,7 @@
       return `<section class="kan-col"><h3>${t}<span>${c.length}</span></h3><div class="kan-zona" data-zona="${e}">${c.length ? c.map(p => {
         const ex = p.extra || {}, n = (p.items || []).reduce((a, i) => a + (i.en_scoop ? 0 : num(i.cant)), 0);
         const vale = (p.items || []).some(i => /vale sellitos/i.test(i.desc_nota || "")), carta = (p.items || []).some(i => /carta/i.test(i.id || "") || /carta/i.test(i.nombre || ""));
-        return `<div class="kan-t ${cartaPend(p) ? "carta-pend" : ""}" draggable="true" data-kped="${p.numero}"><div class="r"><b>#${p.numero} · ${esc(p.cliente || "Sin nombre")}</b><strong>${bs(cuentas(p.items || [], p.envio, p.pagado).total)}</strong></div>
+        return `<div class="kan-t ${estaPagado(p) ? "es-pagado " : ""}${cartaPend(p) ? "carta-pend" : ""}" draggable="true" data-kped="${p.numero}"><div class="r"><b>#${p.numero} · ${esc(p.cliente || "Sin nombre")}</b><strong>${bs(cuentas(p.items || [], p.envio, p.pagado).total)}</strong></div>
           <small>${fechaCorta(p.creado)}${p.entrega ? " · " + esc(p.entrega) : ""}</small>
           <div class="chips">${pagoTag(p)}${cartaPend(p) ? `<em style="background:#fd95c8;color:#fff;font-weight:800">Carta por imprimir</em>` : ""}<em>${ex.tipo === "scoop" ? "Scoop" : `${n} producto${n === 1 ? "" : "s"}`}</em>${vale ? `<em class="l">Vale sellitos</em>` : ""}${carta ? `<em class="l">Con carta</em>` : ""}${ex.recibe ? `<em class="l">Regalo</em>` : ""}${faltaEn(p) ? `<em class="r">Falta stock</em>` : ""}</div></div>`;
       }).join("") : `<p class="kan-vacio">Sin pedidos</p>`}</div></section>`;
@@ -2825,7 +2826,7 @@
     if (!l.length) { $("#ped-lista").innerHTML = `<div class="vacio">${PEDS.length ? "No hay pedidos aquí." : "Todavía no llegan pedidos. Cuando alguien compre en tu tienda, aparece aquí 💕"}</div>`; return; }
     $("#ped-lista").innerHTML = l.map(p => {
       const c = cuentas(p.items || [], p.envio, p.pagado), n = (p.items || []).reduce((a, i) => a + (i.en_scoop ? 0 : num(i.cant)), 0);
-      return `<div class="ped-card ${cartaPend(p) ? "carta-pend" : tieneCarta(p) ? "carta-ok" : ""}" data-ped="${p.numero}">
+      return `<div class="ped-card ${estaPagado(p) ? "es-pagado " : ""}${cartaPend(p) ? "carta-pend" : tieneCarta(p) ? "carta-ok" : ""}" data-ped="${p.numero}">
         <div>
           <h3>#${p.numero} · ${esc(p.cliente || "Sin nombre")}</h3>
           <div class="meta"><span>${fecha(p.creado)}</span><span>${n} producto${n === 1 ? "" : "s"}</span>
