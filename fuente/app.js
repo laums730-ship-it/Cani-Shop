@@ -89,9 +89,20 @@
   const KIT = { a: "libro-bobbie-goods-para-colorear", b: "marcadores-de-acrilico", dto: 11 };
   const enKit = p => !!p && (p.id === KIT.a || p.id === KIT.b);
   const comboDto = its => { const q = id => its.filter(i => i.id === id).reduce((a, i) => a + i.cant, 0); return Math.min(q(KIT.a), q(KIT.b)) * KIT.dto; };
-  const kitAviso = p => { const otro = PRODS.find(x => x.id === (p.id === KIT.a ? KIT.b : KIT.a)), pa = PRODS.find(x => x.id === KIT.a), pb = PRODS.find(x => x.id === KIT.b); if (!otro || !pa || !pb) return ""; const antes = pa.precio + pb.precio;
-    const nom = otro.id === KIT.a ? "el libro para colorear" : "los 24 marcadores acrílicos";
-    return `<a class="kit-btn" href="#/producto/${esc(otro.id)}"><img src="${esc(mini(foto(otro), 200))}" alt="" loading="lazy"><span class="kit-txt"><small>Kit Vacaciones Creativas</small><b>Llévalo con ${nom}</b><span><s>${bs(antes)}</s> <strong>${bs(antes - KIT.dto)}</strong> los dos</span></span><span class="kit-fl" aria-hidden="true">→</span></a><small class="kit-nota">Agrega los dos a tu carrito y el descuento se aplica automáticamente.</small>`; };
+  const kitAviso = p => { const pa = PRODS.find(x => x.id === KIT.a), pb = PRODS.find(x => x.id === KIT.b); if (!pa || !pb || !hayStock(pa) || !hayStock(pb)) return ""; const antes = pa.precio + pb.precio;
+    const cols = tieneVar(pa) ? `<div class="kit-etq">Elige el color del libro</div><div class="kit-cols">${pa.variantes.filter(v => disp(v.stock)).map(v => `<button type="button" class="kit-col" data-kitv="${esc(v.nombre)}">${v.imagen ? `<img src="${esc(mini(v.imagen, 120))}" alt="" loading="lazy">` : ""}<span>${esc(v.nombre)}</span></button>`).join("")}</div>` : "";
+    return `<div class="kit-box"><div class="kit-txt"><small>Kit Vacaciones Creativas</small><b>Libro para colorear + 24 marcadores acrílicos</b><span><s>${bs(antes)}</s> <strong>${bs(antes - KIT.dto)}</strong> los dos</span></div>${cols}<button type="button" class="kit-add" data-kitadd>Agregar el kit · ${bs(antes - KIT.dto)}</button></div>`; };
+  document.addEventListener("click", e => {
+    const c = e.target.closest("[data-kitv]");
+    if (c) { c.parentNode.querySelectorAll("[data-kitv]").forEach(x => x.classList.toggle("on", x === c)); c.closest(".kit-box").classList.remove("falta"); return; }
+    const b = e.target.closest("[data-kitadd]"); if (!b) return;
+    const box = b.closest(".kit-box"), on = box.querySelector("[data-kitv].on"), pa = PRODS.find(x => x.id === KIT.a), pb = PRODS.find(x => x.id === KIT.b); if (!pa || !pb) return;
+    if (tieneVar(pa) && !on) { box.classList.add("falta"); return toast("Elige el color del libro"); }
+    const va = on ? on.dataset.kitv : null, enCar = (id, v) => carrito.filter(i => i.id === id && (i.variante || null) === v).reduce((a, i) => a + i.cant, 0);
+    if (enCar(pa.id, va) + 1 > maxDe(pa, va) || enCar(pb.id, null) + 1 > maxDe(pb, null)) return toast("No hay más stock para el kit");
+    agregar(pb.id, null, 1, true); agregar(pa.id, va, 1, true); avisoAgregado(pa.id, va);
+    const n = $("#ag-nom"), r = $("#ag-var"); if (n) n.textContent = "Kit Vacaciones Creativas"; if (r) r.textContent = `Libro ${va || ""} + 24 marcadores acrílicos`;
+  });
   const ahorroPaq = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoPaq(p, q[id]) : a; }, 0); };
   // Descuento por compra general: 2 unidades 10%, 3 unidades 15%, 4 o más 20% (se suma a lo demás)
   const juegosDe = its => its.filter(i => esJuego(PRODS.find(x => x.id === i.id)));
