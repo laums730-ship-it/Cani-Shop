@@ -4104,10 +4104,10 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
     const visibles = base.filter(i => !i.en_scoop && (!enPack.has(i) || packs[i.id].lineas[0] === i) && (!enCombo.has(i) || comboL[0] === i));
     const filas = kitFilas.map((f, k) => `<tr><td class="n">${k + 1}</td><td class="p"><b>${esc(f.nombre)}</b><small>${esc(f.sub)}</small></td>
         <td class="r">${bs(f.precio + f.dto)}</td><td class="c">${f.cant}</td>${conDesc ? `<td class="r d">− ${bs(f.dto * f.cant)}</td>` : ""}<td class="r t">${bs(f.precio * f.cant)}</td></tr>`).join("") + visibles.map((i, k0) => { const k = k0 + kitFilas.length;
-      if (enCombo.has(i)) { const q = comboL.reduce((a, j) => a + num(j.cant), 0), bruto = comboL.reduce((a, j) => a + num(j.cant) * num(j.precio), 0), dto = comboL.reduce((a, j) => a + num(j.desc), 0), tot = comboL.reduce((a, j) => a + linea(j), 0);
-        const lista = comboL.map(j => `${j.nombre}${num(j.cant) > 1 ? " ×" + num(j.cant) : ""}`).join(", ");
-        return `<tr><td class="n">${k + 1}</td><td class="p"><b>Juegos de mesa · ${q} unidades</b><small>${esc(lista)}</small></td>
-        <td class="r">Combo</td><td class="c">${q}</td><td class="r d">${dtoCel(dto, bruto, q)}</td><td class="r t">${bs(tot)}</td></tr>`; }
+      if (enCombo.has(i)) { const q = comboL.reduce((a, j) => a + num(j.cant), 0), bruto = comboL.reduce((a, j) => a + num(j.cant) * num(j.precio), 0), dto = comboL.reduce((a, j) => a + num(j.desc), 0), tot = comboL.reduce((a, j) => a + linea(j), 0), pct = Math.round(dto / bruto * 1000) / 10;
+        const sub = comboL.map(j => `<tr class="sub"><td class="n"></td><td class="p" style="padding-left:18px">• ${esc(j.nombre)}</td><td class="r">${bs(j.precio)}</td><td class="c">${num(j.cant)}</td><td class="r d">− ${bs(j.desc)}</td><td class="r t">${bs(linea(j))}</td></tr>`).join("");
+        return `<tr><td class="n">${k + 1}</td><td class="p"><b>Juegos de mesa · ${q} unidades</b><small>${pct}% de descuento · ${bs(dto / q)} menos por unidad</small></td>
+        <td class="r"></td><td class="c">${q}</td><td class="r d"><b>− ${bs(dto)}</b></td><td class="r t">${bs(tot)}</td></tr>${sub}`; }
       if (enPack.has(i)) { const g = packs[i.id], q = g.lineas.reduce((a, j) => a + num(j.cant), 0), tot = g.lineas.reduce((a, j) => a + linea(j), 0), exacto = g.p.paquetes.some(t => +t.cant === q);
         const modelos = g.lineas.map(j => `${j.variante || "—"}${num(j.cant) > 1 ? " ×" + num(j.cant) : ""}`).join(", ");
         return `<tr><td class="n">${k + 1}</td><td class="p"><b>${esc(i.nombre)} · ${exacto ? "Pack de " + q : q + " unidades"}</b><small>${esc(modelos)}</small></td>
