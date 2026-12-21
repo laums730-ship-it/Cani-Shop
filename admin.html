@@ -4090,7 +4090,7 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
     const comboL = base.filter(i => !i.en_scoop && i.id && esJuegoMesa(i.id) && i.desc_nota === COMBO_NOTA && num(i.desc) > 0);
     const enCombo = new Set(comboL);
     const conDesc = kitFilas.length > 0 || enPack.size > 0 || enCombo.size > 0 || base.some(i => num(i.desc) > 0 && !enPack.has(i));
-    const dtoCel = (dto, bruto, q) => `<b>− ${bs(dto)}</b><span style="display:block;font-size:.74em;font-weight:700;line-height:1.25">${Math.round(dto / bruto * 1000) / 10}% menos<br>${bs(dto / q)} por unidad</span>`;
+    const dtoCel = (dto, bruto, q) => `<b>− ${bs(dto)}</b><span style="display:block;font-size:.74em;font-weight:700;line-height:1.25">${bs(dto / q)} menos por unidad</span>`;
     // La nota sale PAGADO si el pedido está en Pagado/Entregado (aunque todavía no lo hayas guardado) o si ya pagó todo
     const estadoSel = (FP.querySelector("[name=estado]:checked") || {}).value || ED.estado, esPago = ["pagado", "entregado"].includes(estadoSel);
     const pagadoTodo = c.total > 0 && (c.saldo <= 0.004 || (esPago && !pag)), medio = (FP.medio_pago && FP.medio_pago.value) || ED.medio_pago || "";
