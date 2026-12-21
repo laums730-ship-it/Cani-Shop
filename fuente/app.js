@@ -120,7 +120,7 @@
     const enCar = (id, v) => carrito.filter(i => i.id === id && (i.variante || null) === v).reduce((a, i) => a + i.cant, 0);
     if (ps.some(x => enCar(x.id, elegido(x)) + 1 > maxDe(x, elegido(x)))) return toast("No hay más stock para este pack");
     ps.forEach(x => agregar(x.id, elegido(x), 1, true)); avisoAgregado(ps[0].id, elegido(ps[0]));
-    const n = $("#ag-nom"), r = $("#ag-var"); if (n) n.textContent = k.nombre; if (r) r.textContent = ps.map(x => elegido(x) ? `${(k.etq || {})[x.id] ? (k.etq[x.id].replace(/^(el|la) (color del )?/, "")) : x.nombre} ${elegido(x)}` : x.nombre.split(" ").slice(0, 3).join(" ")).join(" + ");
+    const n = $("#ag-nom"), r = $("#ag-var"); if (n) n.textContent = k.nombre; if (r) r.textContent = ps.map(x => elegido(x) ? `${(k.etq || {})[x.id] ? (k.etq[x.id].replace(/^(el|la) (color del )?/, "").replace(/^./, c => c.toUpperCase())) : x.nombre} ${elegido(x)}` : x.nombre.split(" ").slice(0, 3).join(" ")).join(" + ");
   });
   const ahorroPaq = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoLinea(p, q[id], its) : a; }, 0); };
   // Descuento por compra general: 2 unidades 10%, 3 unidades 15%, 4 o más 20% (se suma a lo demás)
