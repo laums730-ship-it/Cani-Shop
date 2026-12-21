@@ -4102,19 +4102,18 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
       const l = [...elementosHappy(i.caja_n).map(j => `${num(j.cant) > 1 ? num(j.cant) + " × " : ""}${j.nombre}${j.variante ? " (" + j.variante + ")" : ""}`), h.lazo ? "Lazo" : "", h.carta ? "Carta" : ""].filter(Boolean);
       return l.map(t => `<small>• ${esc(t)}</small>`).join(""); };
     const visibles = base.filter(i => !i.en_scoop && (!enPack.has(i) || packs[i.id].lineas[0] === i) && (!enCombo.has(i) || comboL[0] === i));
-    const filas = kitFilas.map((f, k) => `<tr><td class="n">${k + 1}</td><td class="p"><b>${esc(f.nombre)}</b><small>${esc(f.sub)}</small></td>
-        <td class="r">${bs(f.precio + f.dto)}</td><td class="c">${f.cant}</td>${conDesc ? `<td class="r d">− ${bs(f.dto * f.cant)}</td>` : ""}<td class="r t">${bs(f.precio * f.cant)}</td></tr>`).join("") + visibles.map((i, k0) => { const k = k0 + kitFilas.length;
+    // Columnas: Producto · Cant. · Importe (cantidad × precio) · Desc. · Total  → Importe − Desc. = Total
+    const fila = (n, td, cant, imp, dto, tot, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td class="n">${n}</td>${td}<td class="c">${cant}</td>${conDesc ? `<td class="r">${bs(imp)}</td><td class="r d">${dto}</td>` : ""}<td class="r t">${bs(tot)}</td></tr>`;
+    const unit = (c, pr) => num(c) > 1 ? `${num(c)} × ${bs(pr)}` : "";
+    const filas = kitFilas.map((f, k) => fila(k + 1, `<td class="p"><b>${esc(f.nombre)}</b><small>${esc(f.sub)}</small></td>`, f.cant, (f.precio + f.dto) * f.cant, `− ${bs(f.dto * f.cant)}`, f.precio * f.cant)).join("") + visibles.map((i, k0) => { const k = k0 + kitFilas.length;
       if (enCombo.has(i)) { const q = comboL.reduce((a, j) => a + num(j.cant), 0), bruto = comboL.reduce((a, j) => a + num(j.cant) * num(j.precio), 0), dto = comboL.reduce((a, j) => a + num(j.desc), 0), tot = comboL.reduce((a, j) => a + linea(j), 0), pct = Math.round(dto / bruto * 1000) / 10;
-        const sub = comboL.map(j => `<tr class="sub"><td class="n"></td><td class="p" style="padding-left:18px">• ${esc(j.nombre)}</td><td class="r">${bs(j.precio)}</td><td class="c">${num(j.cant)}</td><td class="r d">− ${bs(j.desc)}</td><td class="r t">${bs(linea(j))}</td></tr>`).join("");
-        return `<tr><td class="n">${k + 1}</td><td class="p"><b>Juegos de mesa · ${q} unidades</b><small>${pct}% de descuento · ${bs(dto / q)} menos por unidad</small></td>
-        <td class="r">${bs(bruto)}</td><td class="c">${q}</td><td class="r d"><b>− ${bs(dto)}</b></td><td class="r t">${bs(tot)}</td></tr>${sub}`; }
+        const sub = comboL.map(j => fila("", `<td class="p" style="padding-left:18px">• ${esc(j.nombre)}${unit(j.cant, j.precio) ? `<small>${unit(j.cant, j.precio)}</small>` : ""}</td>`, num(j.cant), num(j.cant) * num(j.precio), `− ${bs(j.desc)}`, linea(j), "sub")).join("");
+        return fila(k + 1, `<td class="p"><b>Juegos de mesa · ${q} unidades</b><small>${pct}% de descuento · ${bs(dto / q)} menos por unidad</small></td>`, q, bruto, `<b>− ${bs(dto)}</b>`, tot) + sub; }
       if (enPack.has(i)) { const g = packs[i.id], q = g.lineas.reduce((a, j) => a + num(j.cant), 0), tot = g.lineas.reduce((a, j) => a + linea(j), 0), exacto = g.p.paquetes.some(t => +t.cant === q);
-        const modelos = g.lineas.map(j => `${j.variante || "—"}${num(j.cant) > 1 ? " ×" + num(j.cant) : ""}`).join(", ");
-        return `<tr><td class="n">${k + 1}</td><td class="p"><b>${esc(i.nombre)} · ${exacto ? "Pack de " + q : q + " unidades"}</b><small>${esc(modelos)}</small></td>
-        <td class="r">Pack</td><td class="c">${q}</td><td class="r d">${(() => { const bruto = g.lineas.reduce((a, j) => a + num(j.cant) * num(j.precio), 0), dto = bruto - tot; return dto > 0.004 ? dtoCel(dto, bruto, q) : ""; })()}</td><td class="r t">${bs(tot)}</td></tr>`; }
-      const sub = [i.variante, detalleScoop(i)].filter(Boolean).map(esc).join(" · ");
-      return `<tr><td class="n">${k + 1}</td><td class="p"><b>${esc(i.nombre)}</b>${sub ? `<small>${sub}</small>` : ""}${detalleHappy(i)}</td>
-        <td class="r">${bs(i.precio)}</td><td class="c">${num(i.cant)}</td>${conDesc ? `<td class="r d">${num(i.desc) ? "− " + bs(i.desc) : ""}</td>` : ""}<td class="r t">${bs(linea(i))}</td></tr>`; }).join("");
+        const modelos = g.lineas.map(j => `${j.variante || "—"}${num(j.cant) > 1 ? " ×" + num(j.cant) : ""}`).join(", "), bruto = g.lineas.reduce((a, j) => a + num(j.cant) * num(j.precio), 0), dto = bruto - tot;
+        return fila(k + 1, `<td class="p"><b>${esc(i.nombre)} · ${exacto ? "Pack de " + q : q + " unidades"}</b><small>${q} × ${bs(i.precio)}${modelos.replace(/[—,\s×\d]/g, "") ? " · " + esc(modelos) : ""}</small></td>`, q, bruto, dto > 0.004 ? dtoCel(dto, bruto, q) : "", tot); }
+      const sub = [i.variante, detalleScoop(i), unit(i.cant, i.precio)].filter(Boolean).map(esc).join(" · ");
+      return fila(k + 1, `<td class="p"><b>${esc(i.nombre)}</b>${sub ? `<small>${sub}</small>` : ""}${detalleHappy(i)}</td>`, num(i.cant), num(i.cant) * num(i.precio), num(i.desc) ? "− " + bs(i.desc) : "", linea(i)); }).join("");
     const entrega = [v.entrega, [sinMapa(v.direccion), v.ciudad].filter(Boolean).join(", ")].filter(Boolean).map(esc).join(" · ") || "—";
     const I = { wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c.3 1.9 2.6 4.2 4.5 4.5l1.3-1.2 2 1-.4 1.6c-3.6.4-8.2-4.2-7.8-7.8l1.6-.4 1 2z"/>',
       ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7"/>',
@@ -4200,7 +4199,7 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
     <div><b>Fecha</b><p>${fPedido}</p></div>
   </div>
   <div class="banda">
-    <table><thead><tr><th>N°</th><th>Producto</th><th class="r">Precio</th><th class="c">Cant.</th>${conDesc ? `<th class="r">Desc.</th>` : ""}<th class="r">Total</th></tr></thead>
+    <table><thead><tr><th>N°</th><th>Producto</th><th class="c">Cant.</th>${conDesc ? `<th class="r">Importe</th><th class="r">Desc.</th>` : ""}<th class="r">Total</th></tr></thead>
       <tbody>${filas}</tbody></table>
     <div class="bajo">
       <div><h3>Estado del pedido</h3>${pagadoTodo ? `<span class="tag ok">PAGADO</span>` : `<span class="tag debe">POR PAGAR</span>`}
