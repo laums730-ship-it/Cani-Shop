@@ -90,7 +90,7 @@
   const KITS = [
     { id: "vacaciones", nombre: "Kit Vacaciones Creativas", sub: "Libro para colorear + 24 marcadores acrílicos", corto: "Kit libro + marcadores", items: ["libro-bobbie-goods-para-colorear", "marcadores-de-acrilico"], en: "marcadores-de-acrilico", dto: 11,
       etq: { "libro-bobbie-goods-para-colorear": "el color del libro" } },
-    { id: "regalo2027", nombre: "Pack Regalo 2027", sub: "Agenda + mini calendario + lapicero borrable, en caja de regalo", corto: "Pack Regalo 2027", items: ["agenda-acolchada-2027-gatitos", "mini-calendario-gatitos", "borrables-gatito-colorido"], en: "agenda-acolchada-2027-gatitos", dto: 4,
+    { id: "regalo2027", nombre: "Pack Regalo 2027", sub: "Agenda + mini calendario + lapicero borrable", extra: "y te lo llevas en presentación de regalo", corto: "Pack Regalo 2027", items: ["agenda-acolchada-2027-gatitos", "mini-calendario-gatitos", "borrables-gatito-colorido"], en: "agenda-acolchada-2027-gatitos", dto: 4,
       etq: { "agenda-acolchada-2027-gatitos": "la agenda", "mini-calendario-gatitos": "el calendario", "borrables-gatito-colorido": "el lapicero" } }
   ];
   const KIT = KITS[0];
@@ -107,7 +107,7 @@
   const costoLinea = (p, q, its) => { const k = Math.min(q, kitsDe(p).reduce((a, kt) => a + kitN(its, kt), 0)); return costoPaq(p, q - k) + k * p.precio; };
   const kitAviso = p => kitsDe(p).filter(kitListo).map(k => { const ps = kitProds(k), antes = ps.reduce((a, x) => a + x.precio, 0);
     const cols = ps.filter(tieneVar).map(x => `<div class="kit-etq">Elige ${esc((k.etq || {})[x.id] || x.nombre)}</div><div class="kit-cols" data-kitp="${esc(x.id)}">${x.variantes.filter(v => disp(v.stock)).map(v => `<button type="button" class="kit-col" data-kitv="${esc(v.nombre)}">${v.imagen ? `<img src="${esc(mini(v.imagen, 120))}" alt="" loading="lazy">` : ""}<span>${esc(v.nombre)}</span></button>`).join("")}</div>`).join("");
-    return `<div class="kit-box" data-kit="${esc(k.id)}"><div class="kit-txt"><small>${esc(k.nombre)}</small><b>${esc(k.sub)}</b><span><s>${bs(antes)}</s> <strong>${bs(antes - k.dto)}</strong> ${ps.length === 2 ? "los dos" : "todo"}</span></div>${cols}<button type="button" class="kit-add" data-kitadd>Agregar ${k.id === "vacaciones" ? "el kit" : "el pack"} · ${bs(antes - k.dto)}</button></div>`; }).join("");
+    return `<div class="kit-box" data-kit="${esc(k.id)}"><div class="kit-txt"><small>${esc(k.nombre)}</small><b>${esc(k.sub)}</b><span><s>${bs(antes)}</s> <strong>${bs(antes - k.dto)}</strong> ${ps.length === 2 ? "los dos" : "todo"}</span><em class="kit-ah">Ahorras ${bs(k.dto)}${k.extra ? " " + k.extra : ""}</em></div>${cols}<button type="button" class="kit-add" data-kitadd>Agregar ${k.id === "vacaciones" ? "el kit" : "el pack"} · ${bs(antes - k.dto)}</button></div>`; }).join("");
   document.addEventListener("click", e => {
     const c = e.target.closest("[data-kitv]");
     if (c) { c.parentNode.querySelectorAll("[data-kitv]").forEach(x => x.classList.toggle("on", x === c)); if (!c.closest(".kit-box").querySelector(".kit-cols:not(:has(.on))")) c.closest(".kit-box").classList.remove("falta"); return; }
