@@ -3669,13 +3669,12 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
       const el = ks.filter(k => !num(ED.items[k].desc) || ED.items[k].desc_nota === PAQ_NOTA);
       plan.push({ ks, el, k0: el[0], dto, nota: PAQ_NOTA });
     });
-    // combo de juegos de mesa: con 2 juegos el más barato tiene 10%, con 3 o más tiene 20%
+    // combo de juegos de mesa (igual que la tienda): 2 juegos = 10%, 3 juegos = 15%, 4 o más = 20%, sobre el total de TODOS los juegos
     { const ks = []; ED.items.forEach((i, k) => { if (!i.en_scoop && i.id && esJuegoMesa(i.id)) ks.push(k); });
-      const n = ks.reduce((a, k) => a + num(ED.items[k].cant), 0);
-      if (ks.length) { const kmin = ks.reduce((a, k) => num(ED.items[k].precio) < num(ED.items[a].precio) ? k : a, ks[0]), pmin = num(ED.items[kmin].precio);
-        const dto = n >= 3 ? Math.round(pmin * 20) / 100 : n === 2 ? Math.round(pmin * 10) / 100 : 0;
-        const libre = !num(ED.items[kmin].desc) || ED.items[kmin].desc_nota === COMBO_NOTA;
-        plan.push({ ks, el: libre ? [kmin] : [], k0: libre ? kmin : undefined, dto, nota: COMBO_NOTA }); } }
+      const n = ks.reduce((a, k) => a + num(ED.items[k].cant), 0), pct = n >= 4 ? 20 : n === 3 ? 15 : n === 2 ? 10 : 0;
+      const el = ks.filter(k => !num(ED.items[k].desc) || ED.items[k].desc_nota === COMBO_NOTA);
+      const base = el.reduce((a, k) => a + num(ED.items[k].cant) * num(ED.items[k].precio), 0), dto = Math.round(base * pct) / 100;
+      if (ks.length) plan.push({ ks, el, k0: el[0], dto, nota: COMBO_NOTA }); }
     // Kits: Bs de descuento por cada kit completo, en la línea del producto "en"
     KITS.forEach(kt => { const ks = []; ED.items.forEach((i, k) => { if (!i.en_scoop && i.id === kt.en) ks.push(k); });
       if (ks.length) { const k0 = ks.find(k => !num(ED.items[k].desc) || String(ED.items[k].desc_nota || "").startsWith(kt.nombre)), n = kitN(kt);
@@ -3686,8 +3685,8 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     if (!ED) return;
     planPaq().forEach(({ ks, el, k0, dto, nota, etq }) => {
       ks.forEach(k => { const it = ED.items[k]; if (it.desc_nota === nota || (KITS.some(kt => kt.nombre === nota) && String(it.desc_nota || "").startsWith(nota))) { it.desc = 0; it.desc_nota = ""; delete it.desc_u; delete it.modo_desc; } });
-      if (dto > 0 && k0 !== undefined) { let rest = dto; const W = el.reduce((a, k) => a + num(ED.items[k].cant), 0);
-        el.forEach((k, j) => { const it = ED.items[k], parte = j === el.length - 1 ? rest : Math.round(dto * num(it.cant) / W * 100) / 100; rest = Math.round((rest - parte) * 100) / 100; if (parte > 0) { it.desc = parte; it.desc_nota = etq || nota; } }); }
+      if (dto > 0 && k0 !== undefined) { let rest = dto; const W = el.reduce((a, k) => a + num(ED.items[k].cant) * num(ED.items[k].precio), 0);
+        el.forEach((k, j) => { const it = ED.items[k], parte = j === el.length - 1 ? rest : Math.round(dto * num(it.cant) * num(it.precio) / W * 100) / 100; rest = Math.round((rest - parte) * 100) / 100; if (parte > 0) { it.desc = parte; it.desc_nota = etq || nota; } }); }
     });
   }
   function pintarItems(auto) {
@@ -4087,7 +4086,11 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
       const g = packs[i.id] = packs[i.id] || { p, lineas: [] }; g.lineas.push(i); });
     Object.keys(packs).forEach(id => { const g = packs[id], q = g.lineas.reduce((a, i) => a + num(i.cant), 0);
       if (q > 1 && g.lineas.some(i => i.desc_nota === PAQ_NOTA)) g.lineas.forEach(i => enPack.add(i)); else delete packs[id]; });
-    const conDesc = kitFilas.length > 0 || base.some(i => num(i.desc) > 0 && !enPack.has(i));
+    // Combo de juegos de mesa: una sola fila con el porcentaje y el descuento por unidad
+    const comboL = base.filter(i => !i.en_scoop && i.id && esJuegoMesa(i.id) && i.desc_nota === COMBO_NOTA && num(i.desc) > 0);
+    const enCombo = new Set(comboL);
+    const conDesc = kitFilas.length > 0 || enPack.size > 0 || enCombo.size > 0 || base.some(i => num(i.desc) > 0 && !enPack.has(i));
+    const dtoCel = (dto, bruto, q) => `<b>− ${bs(dto)}</b><span style="display:block;font-size:.74em;font-weight:700;line-height:1.25">${Math.round(dto / bruto * 1000) / 10}% menos<br>${bs(dto / q)} por unidad</span>`;
     // La nota sale PAGADO si el pedido está en Pagado/Entregado (aunque todavía no lo hayas guardado) o si ya pagó todo
     const estadoSel = (FP.querySelector("[name=estado]:checked") || {}).value || ED.estado, esPago = ["pagado", "entregado"].includes(estadoSel);
     const pagadoTodo = c.total > 0 && (c.saldo <= 0.004 || (esPago && !pag)), medio = (FP.medio_pago && FP.medio_pago.value) || ED.medio_pago || "";
@@ -4098,13 +4101,17 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
     const detalleHappy = i => { if (i.id !== "happy") return ""; const h = hxDe(i.caja_n);
       const l = [...elementosHappy(i.caja_n).map(j => `${num(j.cant) > 1 ? num(j.cant) + " × " : ""}${j.nombre}${j.variante ? " (" + j.variante + ")" : ""}`), h.lazo ? "Lazo" : "", h.carta ? "Carta" : ""].filter(Boolean);
       return l.map(t => `<small>• ${esc(t)}</small>`).join(""); };
-    const visibles = base.filter(i => !i.en_scoop && (!enPack.has(i) || packs[i.id].lineas[0] === i));
+    const visibles = base.filter(i => !i.en_scoop && (!enPack.has(i) || packs[i.id].lineas[0] === i) && (!enCombo.has(i) || comboL[0] === i));
     const filas = kitFilas.map((f, k) => `<tr><td class="n">${k + 1}</td><td class="p"><b>${esc(f.nombre)}</b><small>${esc(f.sub)}</small></td>
         <td class="r">${bs(f.precio + f.dto)}</td><td class="c">${f.cant}</td>${conDesc ? `<td class="r d">− ${bs(f.dto * f.cant)}</td>` : ""}<td class="r t">${bs(f.precio * f.cant)}</td></tr>`).join("") + visibles.map((i, k0) => { const k = k0 + kitFilas.length;
+      if (enCombo.has(i)) { const q = comboL.reduce((a, j) => a + num(j.cant), 0), bruto = comboL.reduce((a, j) => a + num(j.cant) * num(j.precio), 0), dto = comboL.reduce((a, j) => a + num(j.desc), 0), tot = comboL.reduce((a, j) => a + linea(j), 0);
+        const lista = comboL.map(j => `${j.nombre}${num(j.cant) > 1 ? " ×" + num(j.cant) : ""}`).join(", ");
+        return `<tr><td class="n">${k + 1}</td><td class="p"><b>Juegos de mesa · ${q} unidades</b><small>${esc(lista)}</small></td>
+        <td class="r">Combo</td><td class="c">${q}</td><td class="r d">${dtoCel(dto, bruto, q)}</td><td class="r t">${bs(tot)}</td></tr>`; }
       if (enPack.has(i)) { const g = packs[i.id], q = g.lineas.reduce((a, j) => a + num(j.cant), 0), tot = g.lineas.reduce((a, j) => a + linea(j), 0), exacto = g.p.paquetes.some(t => +t.cant === q);
         const modelos = g.lineas.map(j => `${j.variante || "—"}${num(j.cant) > 1 ? " ×" + num(j.cant) : ""}`).join(", ");
         return `<tr><td class="n">${k + 1}</td><td class="p"><b>${esc(i.nombre)} · ${exacto ? "Pack de " + q : q + " unidades"}</b><small>${esc(modelos)}</small></td>
-        <td class="r">Pack</td><td class="c">${q}</td>${conDesc ? `<td class="r d"></td>` : ""}<td class="r t">${bs(tot)}</td></tr>`; }
+        <td class="r">Pack</td><td class="c">${q}</td><td class="r d">${(() => { const bruto = g.lineas.reduce((a, j) => a + num(j.cant) * num(j.precio), 0), dto = bruto - tot; return dto > 0.004 ? dtoCel(dto, bruto, q) : ""; })()}</td><td class="r t">${bs(tot)}</td></tr>`; }
       const sub = [i.variante, detalleScoop(i)].filter(Boolean).map(esc).join(" · ");
       return `<tr><td class="n">${k + 1}</td><td class="p"><b>${esc(i.nombre)}</b>${sub ? `<small>${sub}</small>` : ""}${detalleHappy(i)}</td>
         <td class="r">${bs(i.precio)}</td><td class="c">${num(i.cant)}</td>${conDesc ? `<td class="r d">${num(i.desc) ? "− " + bs(i.desc) : ""}</td>` : ""}<td class="r t">${bs(linea(i))}</td></tr>`; }).join("");
