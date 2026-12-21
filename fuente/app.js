@@ -86,25 +86,41 @@
   const esJuego = p => !!(p && Array.isArray(p.categorias) && p.categorias.includes("juegos-de-mesa"));
   // Combo de juegos de mesa: con 2 juegos el más barato tiene 10% menos; con 3 o más, 20% menos
   // Kit Vacaciones Creativas: libro para colorear + marcadores acrílicos juntos = Bs 11 menos por cada par
-  const KIT = { a: "libro-bobbie-goods-para-colorear", b: "marcadores-de-acrilico", dto: 11 };
-  const enKit = p => !!p && (p.id === KIT.a || p.id === KIT.b);
-  const kitPares = its => { const q = id => its.filter(i => i.id === id).reduce((a, i) => a + i.cant, 0); return Math.min(q(KIT.a), q(KIT.b)); };
-  const comboDto = its => kitPares(its) * KIT.dto;
-  // Los libros que van en un kit se cobran a precio normal (sin el precio por paquete): así no se suman dos promociones
-  const costoLinea = (p, q, its) => { const k = p.id === KIT.a ? Math.min(kitPares(its), q) : 0; return costoPaq(p, q - k) + k * p.precio; };
-  const kitAviso = p => { const pa = PRODS.find(x => x.id === KIT.a), pb = PRODS.find(x => x.id === KIT.b); if (!pa || !pb || !hayStock(pa) || !hayStock(pb)) return ""; const antes = pa.precio + pb.precio;
-    const cols = tieneVar(pa) ? `<div class="kit-etq">Elige el color del libro</div><div class="kit-cols">${pa.variantes.filter(v => disp(v.stock)).map(v => `<button type="button" class="kit-col" data-kitv="${esc(v.nombre)}">${v.imagen ? `<img src="${esc(mini(v.imagen, 120))}" alt="" loading="lazy">` : ""}<span>${esc(v.nombre)}</span></button>`).join("")}</div>` : "";
-    return `<div class="kit-box"><div class="kit-txt"><small>Kit Vacaciones Creativas</small><b>Libro para colorear + 24 marcadores acrílicos</b><span><s>${bs(antes)}</s> <strong>${bs(antes - KIT.dto)}</strong> los dos</span></div>${cols}<button type="button" class="kit-add" data-kitadd>Agregar el kit · ${bs(antes - KIT.dto)}</button></div>`; };
+  // Kits: varios productos juntos a precio especial. El descuento va en la línea del producto "en"
+  const KITS = [
+    { id: "vacaciones", nombre: "Kit Vacaciones Creativas", sub: "Libro para colorear + 24 marcadores acrílicos", corto: "Kit libro + marcadores", items: ["libro-bobbie-goods-para-colorear", "marcadores-de-acrilico"], en: "marcadores-de-acrilico", dto: 11,
+      etq: { "libro-bobbie-goods-para-colorear": "el color del libro" } },
+    { id: "regalo2027", nombre: "Pack Regalo 2027", sub: "Agenda + mini calendario + lapicero borrable, en caja de regalo", corto: "Pack Regalo 2027", items: ["agenda-acolchada-2027-gatitos", "mini-calendario-gatitos", "borrables-gatito-colorido"], en: "agenda-acolchada-2027-gatitos", dto: 4,
+      etq: { "agenda-acolchada-2027-gatitos": "la agenda", "mini-calendario-gatitos": "el calendario", "borrables-gatito-colorido": "el lapicero" } }
+  ];
+  const KIT = KITS[0];
+  const kitsDe = p => p ? KITS.filter(k => k.items.includes(p.id)) : [];
+  const enKit = p => kitsDe(p).length > 0;
+  const kitProds = k => k.items.map(id => PRODS.find(x => x.id === id));
+  const kitListo = k => kitProds(k).every(x => x && hayStock(x));
+  const kitPrecio = k => kitProds(k).reduce((a, x) => a + (x ? x.precio : 0), 0) - k.dto;
+  const kitN = (its, k) => Math.min(...k.items.map(id => its.filter(i => i.id === id).reduce((a, i) => a + i.cant, 0)));
+  const kitPares = its => kitN(its, KIT);
+  const comboDto = its => KITS.reduce((a, k) => a + kitN(its, k) * k.dto, 0);
+  const kitsTxt = its => KITS.filter(k => kitN(its, k) > 0).map(k => `${k.nombre}${kitN(its, k) > 1 ? ` ×${kitN(its, k)}` : ""}`).join(" + ");
+  // Lo que va en un kit se cobra a precio normal (sin el precio por paquete): así no se suman dos promociones
+  const costoLinea = (p, q, its) => { const k = Math.min(q, kitsDe(p).reduce((a, kt) => a + kitN(its, kt), 0)); return costoPaq(p, q - k) + k * p.precio; };
+  const kitAviso = p => kitsDe(p).filter(kitListo).map(k => { const ps = kitProds(k), antes = ps.reduce((a, x) => a + x.precio, 0);
+    const cols = ps.filter(tieneVar).map(x => `<div class="kit-etq">Elige ${esc((k.etq || {})[x.id] || x.nombre)}</div><div class="kit-cols" data-kitp="${esc(x.id)}">${x.variantes.filter(v => disp(v.stock)).map(v => `<button type="button" class="kit-col" data-kitv="${esc(v.nombre)}">${v.imagen ? `<img src="${esc(mini(v.imagen, 120))}" alt="" loading="lazy">` : ""}<span>${esc(v.nombre)}</span></button>`).join("")}</div>`).join("");
+    return `<div class="kit-box" data-kit="${esc(k.id)}"><div class="kit-txt"><small>${esc(k.nombre)}</small><b>${esc(k.sub)}</b><span><s>${bs(antes)}</s> <strong>${bs(antes - k.dto)}</strong> ${ps.length === 2 ? "los dos" : "todo"}</span></div>${cols}<button type="button" class="kit-add" data-kitadd>Agregar ${k.id === "vacaciones" ? "el kit" : "el pack"} · ${bs(antes - k.dto)}</button></div>`; }).join("");
   document.addEventListener("click", e => {
     const c = e.target.closest("[data-kitv]");
-    if (c) { c.parentNode.querySelectorAll("[data-kitv]").forEach(x => x.classList.toggle("on", x === c)); c.closest(".kit-box").classList.remove("falta"); return; }
+    if (c) { c.parentNode.querySelectorAll("[data-kitv]").forEach(x => x.classList.toggle("on", x === c)); if (!c.closest(".kit-box").querySelector(".kit-cols:not(:has(.on))")) c.closest(".kit-box").classList.remove("falta"); return; }
     const b = e.target.closest("[data-kitadd]"); if (!b) return;
-    const box = b.closest(".kit-box"), on = box.querySelector("[data-kitv].on"), pa = PRODS.find(x => x.id === KIT.a), pb = PRODS.find(x => x.id === KIT.b); if (!pa || !pb) return;
-    if (tieneVar(pa) && !on) { box.classList.add("falta"); return toast("Elige el color del libro"); }
-    const va = on ? on.dataset.kitv : null, enCar = (id, v) => carrito.filter(i => i.id === id && (i.variante || null) === v).reduce((a, i) => a + i.cant, 0);
-    if (enCar(pa.id, va) + 1 > maxDe(pa, va) || enCar(pb.id, null) + 1 > maxDe(pb, null)) return toast("No hay más stock para el kit");
-    agregar(pb.id, null, 1, true); agregar(pa.id, va, 1, true); avisoAgregado(pa.id, va);
-    const n = $("#ag-nom"), r = $("#ag-var"); if (n) n.textContent = "Kit Vacaciones Creativas"; if (r) r.textContent = `Libro ${va || ""} + 24 marcadores acrílicos`;
+    const box = b.closest(".kit-box"), k = KITS.find(x => x.id === box.dataset.kit); if (!k) return;
+    const ps = kitProds(k); if (ps.some(x => !x)) return;
+    const elegido = x => { const on = box.querySelector(`[data-kitp="${x.id}"] [data-kitv].on`); return on ? on.dataset.kitv : null; };
+    const falta = ps.find(x => tieneVar(x) && !elegido(x));
+    if (falta) { box.classList.add("falta"); return toast(`Elige ${(k.etq || {})[falta.id] || falta.nombre}`); }
+    const enCar = (id, v) => carrito.filter(i => i.id === id && (i.variante || null) === v).reduce((a, i) => a + i.cant, 0);
+    if (ps.some(x => enCar(x.id, elegido(x)) + 1 > maxDe(x, elegido(x)))) return toast("No hay más stock para este pack");
+    ps.forEach(x => agregar(x.id, elegido(x), 1, true)); avisoAgregado(ps[0].id, elegido(ps[0]));
+    const n = $("#ag-nom"), r = $("#ag-var"); if (n) n.textContent = k.nombre; if (r) r.textContent = ps.map(x => elegido(x) ? `${(k.etq || {})[x.id] ? (k.etq[x.id].replace(/^(el|la) (color del )?/, "")) : x.nombre} ${elegido(x)}` : x.nombre.split(" ").slice(0, 3).join(" ")).join(" + ");
   });
   const ahorroPaq = its => { const q = {}; its.forEach(i => { q[i.id] = (q[i.id] || 0) + i.cant; }); return Object.keys(q).reduce((a, id) => { const p = PRODS.find(x => x.id === id); return p ? a + p.precio * q[id] - costoLinea(p, q[id], its) : a; }, 0); };
   // Descuento por compra general: 2 unidades 10%, 3 unidades 15%, 4 o más 20% (se suma a lo demás)
@@ -510,7 +526,7 @@
         <button class="quitar" data-quitar="${i.k}">Quitar</button>
       </div>`).join("") + htmlPol : `<div class="carrito-vacio"><div class="cv-cani" aria-hidden="true"></div><p>Hay tantas cositas lindas esperándote…</p><a class="btn cv-btn" href="#/catalogo" data-cerrar-carrito>Ver la tienda</a></div>`;
     $("#subtotal").textContent = bs(totalProds(items) + packsPol.length * polPrecio());
-    { const ah = ahorroProds(items), cd = comboDto(items), dg = dtoGral(items); $("#carrito-items").insertAdjacentHTML("beforeend", (unidades(items) ? `<p class="item-ahorro item-gral">${avisoGral(items)}</p>` : "") + (ah > 0 ? `<p class="item-ahorro">${[ahorroPaq(items) > 0 ? "Precio especial" : "", cd > 0 ? `Kit Vacaciones Creativas${kitPares(items) > 1 ? ` ×${kitPares(items)}` : ""}` : "", dg > 0 ? `Descuento por llevar ${unidades(items)} juegos` : ""].filter(Boolean).join(" + ")} aplicado: ahorras ${bs(ah)}</p>` : "")); }
+    { const ah = ahorroProds(items), cd = comboDto(items), dg = dtoGral(items); $("#carrito-items").insertAdjacentHTML("beforeend", (unidades(items) ? `<p class="item-ahorro item-gral">${avisoGral(items)}</p>` : "") + (ah > 0 ? `<p class="item-ahorro">${[ahorroPaq(items) > 0 ? "Precio especial" : "", cd > 0 ? kitsTxt(items) : "", dg > 0 ? `Descuento por llevar ${unidades(items)} juegos` : ""].filter(Boolean).join(" + ")} aplicado: ahorras ${bs(ah)}</p>` : "")); }
     $("#carrito-pie").style.display = items.length || packsPol.length ? "" : "none";
   }
   $("#carrito-items").addEventListener("click", e => {
@@ -625,7 +641,7 @@
       const p = PRODS.find(x => x.id === i.id);
       return `• ${i.cant} x ${p.nombre}${i.variante ? ` (${i.variante})` : ""} — ${bs(p.precio * i.cant)}`;
     });
-    { const ah = ahorroPaq(items), cd = comboDto(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); if (cd > 0) lineas.push(`• Kit Vacaciones Creativas ×${kitPares(items)} (libro + marcadores a ${bs(PRODS.find(x => x.id === KIT.a).precio + PRODS.find(x => x.id === KIT.b).precio - KIT.dto)} c/u): -${bs(cd)}`); const dg = dtoGral(items); if (dg > 0) lineas.push(`• Descuento por llevar ${unidades(items)} juegos (${pctGral(unidades(items))}%): -${bs(dg)}`); }
+    { const ah = ahorroPaq(items), cd = comboDto(items); if (ah > 0) lineas.push(`• Precio especial por paquete: -${bs(ah)}`); KITS.forEach(k => { const n = kitN(items, k); if (n > 0) lineas.push(`• ${k.nombre} ×${n} (${bs(kitPrecio(k))} c/u): -${bs(n * k.dto)}`); }); const dg = dtoGral(items); if (dg > 0) lineas.push(`• Descuento por llevar ${unidades(items)} juegos (${pctGral(unidades(items))}%): -${bs(dg)}`); }
     packsPol.forEach(k => lineas.push(`• 1 x Pack 4 polaroids — ${bs(polPrecio())}`, `   📸 Pack 4 polaroids (fotos subidas en la web, código ${k.carpeta.slice(5)})`));
     const total = totalProds(items) + packsPol.length * polPrecio();
     const msg = [`🌸 *NUEVO PEDIDO · ${String(T.nombre).toUpperCase()}* 🌸`, numero ? `Pedido #${numero}` : null, "",
@@ -694,7 +710,7 @@
     <a class="tarjeta ${img2 ? "doble" : ""}" href="#/producto/${p.id}">
       <div class="foto"><img class="f1 ${(p.imagenes || []).length ? "" : "sin-foto"}" ${(cardN++ < 4) ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="400" height="400" src="${mini(foto(p), 400)}" alt="${esc(p.nombre)}">${img2 ? `<img class="f2" loading="lazy" decoding="async" width="400" height="400" src="${esc(mini(img2, 400))}" alt="">` : ""}
         ${!hayStock(p) ? `<span class="etiqueta agotado">Agotado</span>` : p.nuevo ? `<span class="etiqueta">Nuevo</span>` : ""}</div>
-      <div class="info">${per ? `<span class="t-per">${esc(per.nombre)}</span>` : ""}<h3>${esc(sinEmoji(p.nombre))}</h3><div class="precio">${bs(p.precio)}</div>${(() => { const pa = PRODS.find(x => x.id === KIT.a), pb = PRODS.find(x => x.id === KIT.b); return enKit(p) && pa && pb && hayStock(pa) && hayStock(pb) ? `<span class="t-kit">Kit libro + marcadores: ${bs(pa.precio + pb.precio - KIT.dto)}</span>` : ""; })()}
+      <div class="info">${per ? `<span class="t-per">${esc(per.nombre)}</span>` : ""}<h3>${esc(sinEmoji(p.nombre))}</h3><div class="precio">${bs(p.precio)}</div>${kitsDe(p).filter(kitListo).map(k => `<span class="t-kit">${esc(k.corto)}: ${bs(kitPrecio(k))}</span>`).join("")}
         <span class="ver-mas">${hayStock(p) ? "Ver opciones →" : "Ver detalles →"}</span></div>
     </a>`; };
   const grilla = lista => lista.length ? `<div class="grilla">${lista.map(tarjeta).join("")}</div>` : `<p class="vacio">No encontramos productos 😿</p>`;
