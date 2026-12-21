@@ -81,7 +81,7 @@
   // livianas, así que se usa la original y no se gasta ninguna transformación.
   const mini = u => String(u || "");
   // Precios especiales por paquete (ej. 3 por Bs 55): siempre se cobra la combinación más barata
-  const paqDe = p => (Array.isArray(p.paquetes) ? p.paquetes : []).map(t => ({ cant: Math.floor(+t.cant), precio: +t.precio })).filter(t => t.cant >= 1 && t.precio > 0).sort((x, y) => x.cant - y.cant);
+  const paqDe = p => (Array.isArray(p.paquetes) ? p.paquetes : []).filter(t => !t.oculto).map(t => ({ cant: Math.floor(+t.cant), precio: +t.precio })).filter(t => t.cant >= 1 && t.precio > 0).sort((x, y) => x.cant - y.cant);
   const costoPaq = (p, q) => { const paq = paqDe(p), best = [0]; for (let i = 1; i <= q; i++) { let b = best[i - 1] + p.precio; paq.forEach(t => { if (t.cant <= i) b = Math.min(b, best[i - t.cant] + t.precio); }); best.push(b); } return best[q] || 0; };
   const esJuego = p => !!(p && Array.isArray(p.categorias) && p.categorias.includes("juegos-de-mesa"));
   // Combo de juegos de mesa: con 2 juegos el más barato tiene 10% menos; con 3 o más, 20% menos
