@@ -2739,7 +2739,7 @@
   const linea = i => num(i.cant) * num(i.precio) - num(i.desc);
   // Descuento: "por unidad" (se multiplica por la cantidad) o "total" (monto fijo de la línea). Lo guardado en `desc` siempre es el total.
   const modoDesc = i => i.modo_desc || (num(i.desc) > 0 ? "t" : "u");
-  const txtDesc = i => modoDesc(i) === "u" && num(i.desc) > 0 ? `Descuento: ${num(i.cant)} × ${bs(num(i.desc_u))} = ${bs(num(i.desc))}` : "";
+  const txtDesc = i => num(i.desc) <= 0 ? "" : modoDesc(i) === "u" ? `Descuento: ${num(i.cant)} × ${bs(num(i.desc_u))} = ${bs(num(i.desc))}` : `Descuento: − ${bs(num(i.desc))}${i.desc_nota ? " · " + i.desc_nota : ""}`;
   const cuentas = (items, envio, pagado) => {
     const sub = items.reduce((a, i) => a + num(i.cant) * num(i.precio), 0);
     const desc = items.reduce((a, i) => a + num(i.desc), 0);
