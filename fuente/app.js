@@ -1361,7 +1361,7 @@
     const ops = (SC.opciones || []).filter(o => o.nombre && +o.precio > 0);
     const CAJAS = (Array.isArray(SC.cajas) && SC.cajas.filter(c => c && c.nombre).length ? SC.cajas.filter(c => c && c.nombre)
       : [{ nombre: "Caja blanca", precio: 0, detalle: "Sin costo adicional", imagen: "" }, { nombre: "Caja especial", precio: 5, detalle: "", imagen: "" }]);
-    const st = { op: null, cant: 1, colores: [], personajes: [], video: false, archivo: null, caja: 0, carta: false };
+    const st = { op: null, cant: 1, colores: [], personajes: [], video: false, archivo: null, caja: 0, carta: false, cartaT: { abrio: 0, primera: 0, ultima: 0 } };   // cartaT: para medir cuánto tardan en escribir su carta
     const minC = +SC.minColores || 2, minP = +SC.minPersonajes || 2, pv = +SC.precioVideo || 0;
     const pc = SC.precioCarta === undefined || SC.precioCarta === "" ? 4 : +SC.precioCarta || 0, cartaOn = SC.carta !== false;
     const fuenteCarta = FUENTES_CARTA[SC.fuenteCarta] ? SC.fuenteCarta : "Caveat";
@@ -1469,6 +1469,7 @@
     F.addEventListener("input", e => {
       if (e.target.id !== "carta-txt") return;
       const t = e.target.value;
+      { const ahora = Date.now(); if (!st.cartaT.primera) st.cartaT.primera = ahora; st.cartaT.ultima = ahora; }
       $("#carta-cuenta").textContent = t.length;
       $("#carta-vista .carta-txt").innerHTML = esc(t) || '<span class="carta-ph">Aquí aparecerá tu mensaje…</span>';
       ajustarCarta();
@@ -1482,7 +1483,7 @@
       }
       if (e.target.name === "caja") st.caja = +e.target.value;
       if (e.target.id === "sc-video") st.video = e.target.checked;
-      if (e.target.id === "sc-carta") { st.carta = e.target.checked; $("#carta-box").hidden = !st.carta; if (st.carta) setTimeout(() => $("#carta-txt").focus(), 50); }
+      if (e.target.id === "sc-carta") { st.carta = e.target.checked; $("#carta-box").hidden = !st.carta; if (st.carta && !st.cartaT.abrio) st.cartaT.abrio = Date.now(); if (st.carta) setTimeout(() => $("#carta-txt").focus(), 50); }
       if (e.target.name === "entrega") ajustarEntrega(F);
       pintarTotal();
     });
@@ -1546,6 +1547,12 @@
               scoop: { opcion: ops[st.op].nombre, cant: 1, caja: (CAJAS[st.caja] || {}).nombre || "", video: st.video, colores: st.colores, personajes: st.personajes, tiktok: f.get("tiktok") || "", recibe,
                 carta: st.carta, carta_texto: st.carta ? (f.get("carta") || "").trim() : "" } } }) });
           if (r.ok) numero = await r.json();
+          // Medir cuánto tardó en escribir la carta (segundos). No frena el pedido si falla.
+          if (numero && st.carta && st.cartaT.primera && (f.get("carta") || "").trim()) {
+            const T = st.cartaT, tot = Math.round((Date.now() - T.abrio) / 1000), esc2 = Math.round((T.ultima - T.primera) / 1000);
+            fetch(`${base}/rest/v1/rpc/guardar_tiempo_carta`, { method: "POST", headers: { ...H, "Content-Type": "application/json" },
+              body: JSON.stringify({ num: numero, seg_total: Math.min(Math.max(tot, 0), 7200), seg_escribir: Math.min(Math.max(esc2, 0), 7200) }) }).catch(() => {});
+          }
         }
       } catch (err) { console.warn(err); }
       const vale = await lineaVale(f.get("telefono"));
