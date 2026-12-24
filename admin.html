@@ -2820,7 +2820,8 @@
   function tieneCarta(p) { return p && p.estado !== "cancelado" && /\[Amigo secreto \| Para:/.test(p.nota || ""); }
   function cartaPend(p) { return tieneCarta(p) && !(p.extra || {}).carta_impresa; }
   // Pedidos (desde noviembre 2026, cuando empezamos a anotar empaques) que aún no tienen empaque anotado
-  const faltaEmp = p => p.estado !== "cancelado" && String(p.creado) >= "2026-11-01" && !(((p.extra || {}).empaques || []).length);
+  // (un pedido unido a otro, con extra.empaque_en, no cuenta: su empaque ya está en el otro pedido)
+  const faltaEmp = p => p.estado !== "cancelado" && String(p.creado) >= "2026-11-01" && !(((p.extra || {}).empaques || []).length) && !(p.extra || {}).empaque_en;
   function pintarPedidos() {
     const q = $("#ped-buscar").value.trim().toLowerCase();
     const tab = pvista === "tablero";
