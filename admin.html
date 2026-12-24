@@ -2728,6 +2728,8 @@
   let PEDS = [], pfiltro = "nuevo", ED = null, nNuevosAntes = null;
   const ACTIVOS = ["nuevo", "confirmado", "oficina", "yango", "pagado"];
   const DESCUENTAN = ["confirmado", "oficina", "yango", "pagado", "entregado"];
+  // El stock se descuenta cuando el pedido está PAGADO completo (en cualquier estado menos Cancelado) o cuando ya se entregó
+  const descuentaPed = (estado, pagado, total) => estado !== "cancelado" && (estado === "entregado" || (total > 0 && num(pagado) >= total - 0.004));
   const ESTADO_TXT = { nuevo: "Nuevo", confirmado: "Por alistar", oficina: "Recoger en oficina", yango: "Envío por Yango", pagado: "Por entregar", entregado: "Entregado", cancelado: "Cancelado" };
   const fecha = c => new Date(c).toLocaleString("es-BO", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const num = x => Math.max(0, parseFloat(x) || 0);
@@ -2891,7 +2893,7 @@
     const est = (FP.querySelector("[name=estado]:checked") || {}).value || "nuevo", pagoOk = ["pagado", "entregado"].includes(est);
     $("#cf-pago").hidden = !(TX_COLS && pagoOk);
     $("#cf-ent").hidden = !(ENT_COLS && est === "entregado");
-    $("#ped-sinstock-fila").hidden = !(DESCUENTAN.includes(est) && ED && !ED.stock_descontado);
+    $("#ped-sinstock-fila").hidden = !(ED && !ED.stock_descontado && descuentaPed(est, FP.pagado.value || (["pagado", "entregado"].includes(est) ? cuentas(ED.items, FP.envio.value, 0).total : 0), cuentas(ED.items, FP.envio.value, 0).total));
     // en un pedido nuevo, si ya pusiste la fecha del pedido, el pago y la entrega empiezan en ese mismo día
     if (ED && !ED.numero) {
       if (pagoOk && !FP.fecha_pago.value) FP.fecha_pago.value = FP.fecha_pedido.value;
@@ -3827,6 +3829,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
       envio: num(FP.envio.value), pagado: num(FP.pagado.value) };
     if (TX_COLS) datos.medio_pago = FP.medio_pago.value || "QR";
     if (["pagado", "entregado"].includes(nuevoEstado) && !num(FP.pagado.value)) datos.pagado = cuentas(ED.items, FP.envio.value, 0).total;
+    const debeDescontar = descuentaPed(nuevoEstado, datos.pagado, cuentas(ED.items, FP.envio.value, 0).total);
     // Fechas: solo se mandan las que cambiaste (si no, quedan las de siempre o la de hoy)
     const esHoy = v => v === ymd(new Date()), pedF = FP.fecha_pedido.value;
     const pagoF = TX_COLS && ["pagado", "entregado"].includes(nuevoEstado) ? FP.fecha_pago.value : "";
@@ -3839,13 +3842,13 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     if (entF && entF !== ymd(ED.entregado_en) && !(esHoy(entF) && !ED.entregado_en)) datos.entregado_en = ymdIso(entF);
     const ex = { ...(ED.extra || {}) };
     if (ED.items.some(i => i.id === "scoop")) { ex.tipo = "scoop"; ex.video = ED.items.some(i => i.id === "video-scoop"); } else { delete ex.tipo; delete ex.colores; delete ex.personajes; delete ex.video; delete ex.recibe; }
-    // "No descontar stock": el pedido queda registrado como Por alistar / Por entregar / Entregado sin tocar el stock
-    if (DESCUENTAN.includes(nuevoEstado) && !ED.stock_descontado && sinDescuento()) ex.sin_stock = true; else delete ex.sin_stock;
+    // "No descontar stock": el pedido queda registrado (pagado o entregado) sin tocar el stock
+    if (debeDescontar && !ED.stock_descontado && sinDescuento()) ex.sin_stock = true; else delete ex.sin_stock;
     datos.extra = ex;
     const b = $("#ped-guardar"); b.disabled = true; b.textContent = "Guardando…";
     const fin = () => { b.disabled = false; b.textContent = "Guardar"; };
     // 1) devolver stock si vuelve a Nuevo o se cancela
-    if (ED.stock_descontado && !DESCUENTAN.includes(nuevoEstado)) {
+    if (ED.stock_descontado && !debeDescontar) {
       const { error } = await db.rpc("mover_stock", { num: ED.numero, signo: -1 });
       if (error) { fin(); return toast("No se pudo devolver el stock: " + error.message, true); }
       ED.stock_descontado = false;
@@ -3856,9 +3859,9 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     if (ED.numero) ({ error } = await db.from("pedidos").update(datos).eq("numero", ED.numero));
     else { ({ data: fila, error } = await db.from("pedidos").insert(datos).select().single()); if (fila) ED.numero = fila.numero; }
     if (error) { fin(); return toast("No se pudo guardar: " + error.message, true); }
-    // 3) descontar stock si pasa a Por alistar / Por entregar / Entregado
+    // 3) descontar stock si el pedido queda pagado completo o entregado
     let aviso = "Pedido guardado 💕";
-    if (!ED.stock_descontado && DESCUENTAN.includes(nuevoEstado)) {
+    if (!ED.stock_descontado && debeDescontar) {
       if (ex.sin_stock) aviso = "Pedido guardado sin descontar stock";
       else {
         const { error: e2 } = await db.rpc("mover_stock", { num: ED.numero, signo: 1 });
@@ -3869,7 +3872,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
           const r = igual ? await db.from("pedidos").update({ extra: { ...ex, sin_stock: true } }).eq("numero", ED.numero) : null;
           if (r && !r.error) aviso = "Pedido guardado sin descontar stock";
           else {
-            const vuelve = DESCUENTAN.includes(antes) ? "nuevo" : antes;
+            const vuelve = ["confirmado", "oficina", "yango", "pagado", "entregado"].includes(antes) ? "nuevo" : antes;
             await db.from("pedidos").update({ estado: vuelve }).eq("numero", ED.numero);
             fin(); await Promise.all([cargarPedidos(), cargar()]);
             abrirPedido(PEDS.find(p => p.numero === ED.numero));
