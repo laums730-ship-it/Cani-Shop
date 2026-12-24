@@ -2321,7 +2321,7 @@
     const tot = l => l.reduce((a, p) => a + cuentas(p.items || [], p.envio, p.pagado).total, 0);
     const vSem = tot(sem), vAnt = tot(ant);
     const cambio = vAnt ? Math.round((vSem - vAnt) / vAnt * 100) : null;
-    const gan = COSTOS ? sem.reduce((a, p) => a + gananciaPed(p.items || []).gan, 0) : null;
+    const gan = COSTOS ? sem.reduce((a, p) => a + gananciaPed(p.items || [], p.extra).gan, 0) : null;
     const nN = PEDS.filter(p => p.estado === "nuevo").length, nC = PEDS.filter(p => p.estado === "confirmado").length, nP = PEDS.filter(p => ["oficina", "yango", "pagado"].includes(p.estado)).length;
     const rep = PRODS.filter(porReponer).sort((a, b) => total(a) - total(b)), nAg = rep.filter(agotado).length;
     $("#ini-kpis").innerHTML = `
@@ -3344,6 +3344,7 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     l.forEach(p => {
       const t = totalPed(p); fact += t; let costo = 0;
       (p.items || []).forEach(i => { desc += num(i.desc); if (!EXTRAS.includes(i.id) && !i.en_scoop) unid += num(i.cant); const c = costoItem(i); if (c == null) { if (!EXTRAS.includes(i.id)) { sinCosto++; faltan.set(i.id, i.nombre || i.id); } } else costo += c; });
+      costo += empDe(p.extra);   // los empaques también son costo
       gan += t - num(p.envio) - costo;
     });
     const clis = new Set(l.map(cliKey));
