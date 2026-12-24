@@ -1170,6 +1170,9 @@
       <div class="caja-est"><h3>Descuentos otorgados</h3><div id="est-desc"></div></div>
     </div>
     <div class="est-dos">
+      <div class="caja-est"><h3>Costo de empaques</h3><div id="est-emps"></div></div>
+    </div>
+    <div class="est-dos">
       <div class="caja-est"><h3>Productos sin movimiento</h3><p class="ayuda" style="margin:-4px 0 10px">Con stock, pero sin ventas en los últimos 60 días. Ideales para promos, combos o Happy Box.</p><div id="est-quietos"></div></div>
       <div class="caja-est"><h3>Clientes para reactivar</h3><p class="ayuda" style="margin:-4px 0 10px">Compraron antes, pero no en los últimos 60 días. Escríbeles con una novedad o un cupón.</p><div id="est-reactivar"></div></div>
     </div>
@@ -3473,6 +3476,12 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
     // Descuentos
     const dm = {}; l.forEach(p => (p.items || []).forEach(i => { if (!num(i.desc)) return; const m = (i.desc_nota || "Sin motivo").trim() || "Sin motivo"; dm[m] = dm[m] || { t: 0, n: 0 }; dm[m].t += num(i.desc); dm[m].n++; }));
     const td = Object.entries(dm).sort((a, b) => b[1].t - a[1].t), mxd = td.length ? td[0][1].t : 1;
+    // Costo de empaques del período (sumado por tipo de empaque)
+    { const te = {}; let nPed = 0, tot = 0;
+      l.forEach(p => { const em = (p.extra && p.extra.empaques) || []; if (!em.length) return; nPed++;
+        em.forEach(e => { const c = num(e.cant) * num(e.costo), nom = String(e.nombre || e.id).replace(/\s*\(.*\)\s*$/, ""); const v = te[nom] = te[nom] || { n: 0, t: 0 }; v.n += num(e.cant); v.t += c; tot += c; }); });
+      const lis = Object.entries(te).sort((a, b) => b[1].t - a[1].t), mx = lis.length ? lis[0][1].t || 1 : 1;
+      $("#est-emps").innerHTML = lis.length ? `<p class="dato-g"><b>${bs(tot)}</b> en empaques · ${nPed} pedido${nPed === 1 ? "" : "s"} · ${k.fact ? Math.round(tot / k.fact * 100) : 0}% de lo cobrado</p>` + barras(lis.map(([m, v]) => ({ t: m, d: `${bs(v.t)} · ${v.n} ${v.n === 1 ? "unidad" : "unidades"}`, p: v.t / mx * 100 }))) : `<p class="ayuda">No hay empaques anotados en este período.</p>`; }
     $("#est-desc").innerHTML = k.desc ? `<p class="dato-g"><b>${bs(k.desc)}</b> en descuentos · ${Math.round(k.desc / ((k.fact + k.desc) || 1) * 100)}% de lo que habrías cobrado a precio lleno</p>` + barras(td.map(([m, v]) => ({ t: m, d: `${bs(v.t)} · ${v.n} ${v.n === 1 ? "vez" : "veces"}`, p: v.t / mxd * 100 }))) : `<p class="ayuda">No diste descuentos en este período.</p>`;
     // Sin movimiento (60 días)
     const hace = (n) => +sumD(d0(new Date()), -n);
