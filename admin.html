@@ -3019,7 +3019,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
 <style>@page{size:A4 portrait;margin:0}html,body{margin:0;color:#783746}
 .pag{position:relative;width:210mm;height:297mm;margin:0 auto;overflow:hidden;background:#fff;box-sizing:border-box}
-.pag img{position:absolute;left:31mm;top:20mm;width:148mm;height:105mm;display:block}
+.pag img{position:absolute;left:52.5mm;top:20mm;width:105mm;height:74.5mm;display:block}
 .barra{display:none}
 @media screen{body{background:#eee;padding:12px 12px 96px}.pag{box-shadow:0 6px 20px rgba(0,0,0,.15);margin-bottom:20px}
 .barra{display:flex;gap:8px;flex-wrap:wrap;position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #f3c9dd;z-index:9}
@@ -3032,7 +3032,7 @@
 const nombre="Carta-scoop${pedido}";
 const movil=matchMedia("(pointer:coarse)").matches||Math.min(innerWidth,screen.width||innerWidth)<700;
 const pag=document.querySelector(".pag"),ancho=Math.min(innerWidth,screen.width||innerWidth);if(ancho<700)pag.style.zoom=Math.min(1,(ancho-24)/pag.offsetWidth);
-function hacerPDF(){const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});pdf.addImage(document.getElementById("c").src,"PNG",31,20,148,105);return pdf;}
+function hacerPDF(){const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});pdf.addImage(document.getElementById("c").src,"PNG",52.5,20,105,74.5);return pdf;}
 const bp=document.getElementById("b-pdf"),bc=document.getElementById("b-comp"),bi=document.getElementById("b-imp");
 bi.onclick=()=>print();
 bp.onclick=()=>{bp.disabled=true;bp.textContent="Preparando…";try{hacerPDF().save(nombre+".pdf");}catch(e){alert("No se pudo crear el PDF. Prueba con Imprimir.");}bp.disabled=false;bp.textContent="Descargar PDF";};
