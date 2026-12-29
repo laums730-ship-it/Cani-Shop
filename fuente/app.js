@@ -2098,7 +2098,7 @@ El universo Obakenu está organizado en familias, y cada personaje tiene su prop
 
   // ---------- Amigo secreto por presupuesto ----------
   // Muestra regalos y combos que entran en el presupuesto del amigo secreto, con lo que hay en stock.
-  const AS = Object.assign({ activo: true, desde: "11-20", hasta: "12-31", montos: [30, 50, 80, 100] }, T.amigoSecreto || {});
+  const AS = Object.assign({ activo: false, desde: "11-20", hasta: "12-31", montos: [30, 50, 80, 100] }, T.amigoSecreto || {});
   window.__asOn = () => asOn();
   const asOn = () => { if (/[?&]prueba/.test(location.search)) return true; if (AS.activo === false) return false; const h = new Date(), md = String(h.getMonth() + 1).padStart(2, "0") + "-" + String(h.getDate()).padStart(2, "0"); return md >= AS.desde && md <= AS.hasta; };
   const bsAS = n => Number(n) % 1 ? bs(n) : `${T.moneda} ${Number(n)}`;
