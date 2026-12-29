@@ -70,7 +70,7 @@
   const bs = n => `${T.moneda} ${Number(n).toFixed(2).replace(".", ",")}`;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // stock puede ser número (cantidad) o true/false
-  const disp = x => x === true || (typeof x === "number" && x > 0);
+  const disp = x => x === true || ((typeof x === "number" || (typeof x === "string" && x.trim() !== "")) && +x > 0);
   const tieneVar = p => Array.isArray(p.variantes) && p.variantes.length > 0;
   const hayStock = p => tieneVar(p) ? p.variantes.some(v => disp(v.stock)) : (p.stock === undefined || disp(p.stock));
   const sinEmoji = t => String(t ?? "").replace(/(?!♡)[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu, "").replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+|[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
@@ -355,7 +355,7 @@
   const cerrarReglas = () => { const h = $("#jm-hoja"); if (h) h.remove(); document.body.style.overflow = ""; };
   document.addEventListener("click", e => { const r = e.target.closest("[data-jr]"); if (r) abrirReglas(r.dataset.jr); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarReglas(); });
-  const maxDe = (p, vari) => { const s = tieneVar(p) ? (p.variantes.find(v => v.nombre === vari) || {}).stock : p.stock; return typeof s === "number" ? s : 99; };
+  const maxDe = (p, vari) => { const s = tieneVar(p) ? (p.variantes.find(v => v.nombre === vari) || {}).stock : p.stock; return typeof s === "number" ? s : (typeof s === "string" && s.trim() !== "" && !isNaN(+s) ? +s : 99); };
 
   // Copia guardada en el teléfono: si Supabase no responde (límite, internet lento), se muestra lo último que se vio
   const copiaGuardar = (k, v) => { try { localStorage.setItem("cani-" + k, JSON.stringify(v)); } catch (e) {} };
