@@ -878,7 +878,9 @@
             <h2 class="rc-tit">Regreso a <span>clases</span></h2>
             <p class="rc-sub">Un nuevo año, muchas cosas bonitas.</p>
             <a class="rc-btn" href="#/catalogo/papeleria">Ver colección <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-          <div class="rc-foto" aria-hidden="true"><svg viewBox="0 0 200 140"><rect x="14" y="40" width="46" height="62" rx="4" fill="#fd95c8" transform="rotate(-6 37 71)"/><path d="M82 52a20 20 0 0 1 40 0" fill="none" stroke="#cca1e8" stroke-width="7"/><rect x="62" y="48" width="80" height="78" rx="22" fill="#cca1e8"/><rect x="76" y="92" width="52" height="22" rx="10" fill="#fce3ee"/><rect x="152" y="40" width="24" height="86" rx="7" fill="#ecb2cd"/><rect x="152" y="30" width="24" height="14" rx="4" fill="#783746"/></svg></div>
+          <div class="rc-foto">${(() => { const l = PRODS.filter(p => (p.categorias || []).includes("papeleria") && hayStock(p) && p.imagenes && p.imagenes[0]).slice(0, 12);
+            if (l.length < 4) return ""; const it = l.map(p => `<a href="#/producto/${p.id}" tabindex="-1"><img src="${mini(foto(p), 300)}" alt="${esc(p.nombre)}" width="300" height="300" loading="lazy" decoding="async"></a>`).join("");
+            return `<div class="rc-ven"><div class="rc-pista">${it}${it}</div></div>`; })()}</div>
         </div></div>
         <div class="rc-grid">
           <a class="rc-acc" href="#/buscar/libreta"><i style="background:#fd95c8"></i><b>Libretas y cuadernos</b><span>Espirales, minis y con lapicero</span></a>
