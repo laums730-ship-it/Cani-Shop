@@ -246,7 +246,7 @@ main{min-height:60vh}
 .circ-emoji{width:100%;height:100%;display:grid;place-items:center;font-size:clamp(2rem,5vw,3rem);background:linear-gradient(135deg,var(--rosa-claro),var(--rosa))}
 .form select{padding:12px 14px;border:2px solid var(--borde);border-radius:14px;font:inherit;background:#fff;color:var(--tinta)}
 .form select:focus{outline:none;border-color:var(--rosa-fuerte)}
-.marcas-fila{overflow-x:auto;flex-wrap:nowrap;justify-content:safe center;scrollbar-width:none;padding:4px 8px 10px;gap:clamp(14px,2.4vw,30px)!important;scroll-snap-type:x proximity}
+.marcas-fila{overflow-x:auto;flex-wrap:nowrap;justify-content:safe center;scrollbar-width:none;padding:4px 8px 10px;gap:clamp(14px,2.4vw,30px)!important;scroll-snap-type:x proximity;scroll-padding-left:16px}
 .marcas-fila::-webkit-scrollbar{display:none}
 
 .marca-item{flex:none}
@@ -2148,7 +2148,7 @@ body.pol-abierto{overflow:hidden}
 .as-confia span{font-size:.78rem;color:#8a5566;line-height:1.35}
 .as-mas{max-width:880px;margin:22px auto 0}
 .as-mas h3{font-size:.95rem;margin:0 0 10px;color:#783746}
-.as-mas-fila{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.as-mas-fila{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;scroll-padding-left:16px}
 .as-mini{flex:0 0 172px;scroll-snap-align:start;text-align:left;font:inherit;background:#fff;border:2px solid #fbd3e4;border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:5px;cursor:pointer;color:#783746}
 .as-mini:hover{border-color:#c8213c}
 .as-mini-f{display:flex;gap:3px}
@@ -3274,3 +3274,22 @@ body.cat-abierta{overflow:hidden}
 .rc-foto{min-width:0;width:100%}
 .rc-ven{width:100%;box-sizing:border-box;position:relative}
 .rc-grid>*{min-width:0}
+@media (max-width:820px){
+.rc-sec{padding-top:16px!important;gap:12px}
+.rc-cuad{padding:28px 10px 10px;border-radius:18px}
+.rc-hoja{padding:16px 14px 14px;gap:20px}
+.rc-etq{font-size:11px;padding:5px 12px}
+.rc-sec .rc-tit{font-size:clamp(34px,10vw,46px)!important}
+.rc-sub{font-size:13px;margin:0 0 12px}
+.rc-btn{font-size:14px;padding:11px 20px;min-height:42px}
+.rc-foto{transform:none!important;max-width:none!important;margin:0!important;padding:8px;border-radius:14px}
+.rc-cinta{display:none}
+.rc-ven{padding:6px 0}
+.rc-pista a{width:104px}
+.rc-dibujo{display:none}
+.rc-grid{display:flex!important;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 -16px;padding-left:16px;padding-right:16px;scroll-snap-type:x proximity;scroll-padding-left:16px}
+.rc-grid::-webkit-scrollbar{display:none}
+.rc-acc{flex:none;width:150px;scroll-snap-align:start;padding:10px 12px;border-width:2px;box-shadow:0 3px 0 #783746;border-radius:14px}
+.rc-acc b{font-size:14px;line-height:1.15}
+.rc-acc span{font-size:11px;line-height:1.3}
+}
