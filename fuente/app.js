@@ -833,7 +833,9 @@
   }
 
   function inicio() {
-    const bans = []; // banners quitados del inicio (la sección Regreso a clases va arriba)
+    // Banners del inicio (ej. Combos Juegos de Cartas): APAGADOS este mes. Para volver a prenderlos: BANNERS_INICIO = true
+    const BANNERS_INICIO = false;
+    const bans = BANNERS_INICIO ? (T.banners || []).filter(b => b && b.imagen) : [];
     const pers = PERS(), categs = CATEG().length ? CATEG() : CATS;
     const DEST = (Array.isArray(T.destacadas) && T.destacadas.filter(d => d && d.cat).length ? T.destacadas.filter(d => d && d.cat)
       : [{ titulo: "Novedades", cat: "__nuevos" }]).filter(d => d.cat !== "sanrio").slice(0, 3);
