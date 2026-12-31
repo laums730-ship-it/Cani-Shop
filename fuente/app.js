@@ -871,6 +871,25 @@
         ${bans.length > 1 ? `<div class="car-puntos" id="car-puntos">${bans.map((_, i) => `<button data-s="${i}" aria-label="Banner ${i + 1}" class="${i ? "" : "on"}"></button>`).join("")}</div>` : ""}
       </section>` : ""}
 
+      <section class="seccion rc-sec"><div class="rc-cuad" aria-label="Regreso a clases">
+        <div class="rc-anillas" aria-hidden="true">${"<i></i>".repeat(15)}</div>
+        <div class="rc-hoja">
+          <div class="rc-txt"><span class="rc-etq">TEMPORADA 2027</span>
+            <h2 class="rc-tit">Regreso a <span>clases</span></h2>
+            <p class="rc-sub">Un nuevo año, muchas cosas bonitas.</p>
+            <a class="rc-btn" href="#/catalogo/papeleria">Ver colección <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          <div class="rc-foto" aria-hidden="true"><svg viewBox="0 0 200 140"><rect x="14" y="40" width="46" height="62" rx="4" fill="#fd95c8" transform="rotate(-6 37 71)"/><path d="M82 52a20 20 0 0 1 40 0" fill="none" stroke="#cca1e8" stroke-width="7"/><rect x="62" y="48" width="80" height="78" rx="22" fill="#cca1e8"/><rect x="76" y="92" width="52" height="22" rx="10" fill="#fce3ee"/><rect x="152" y="40" width="24" height="86" rx="7" fill="#ecb2cd"/><rect x="152" y="30" width="24" height="14" rx="4" fill="#783746"/></svg></div>
+        </div></div>
+        <div class="rc-grid">
+          <a class="rc-acc" href="#/buscar/libreta"><i style="background:#fd95c8"></i><b>Libretas y cuadernos</b><span>Espirales, minis y con lapicero</span></a>
+          <a class="rc-acc" href="#/buscar/lapicero"><i style="background:#cca1e8"></i><b>Lapiceros y bolígrafos</b><span>Borrables, multicolor y de gel</span></a>
+          <a class="rc-acc" href="#/buscar/estuche"><i style="background:#ee6fae"></i><b>Estuches</b><span>Sanrio, Snoopy y peluditos</span></a>
+          <a class="rc-acc" href="#/buscar/termo"><i style="background:#cca1e8"></i><b>Mochilas y termos</b><span>Para llevar todo el día</span></a>
+          <a class="rc-acc" href="#/buscar/regla"><i style="background:#fd95c8"></i><b>Para organizarte</b><span>Post-it, reglas, tijeras, tajadores</span></a>
+          <a class="rc-acc" href="#/buscar/sticker"><i style="background:#ee6fae"></i><b>Para decorar</b><span>Stickers, sellos y marcadores</span></a>
+        </div>
+      </section>
+
       ${pers.length ? `<section class="seccion pers-fila"><h2 class="fila-tit">Personajes</h2><div class="pers-nombres">${pers.map(c => `<a class="pers-pill" href="#/catalogo/${c.id}">${esc(c.nombre)}</a>`).join("")}</div></section>` : ""}
 
       ${VIDS.length ? `<section class="seccion pers-fila vid-fila"><h2 class="fila-tit">Videos</h2><div class="marcas-fila">${circulosVideo(VIDS)}</div></section>` : ""}
