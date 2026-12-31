@@ -77,7 +77,7 @@
             <h2 class="rc-tit">Regreso a <span>clases</span></h2>
             <p class="rc-sub">Un nuevo a\xF1o, muchas cosas bonitas.</p>
             <a class="rc-btn" href="#/catalogo/papeleria">Ver colecci\xF3n <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-          <div class="rc-foto"><i class="rc-cinta" aria-hidden="true"></i>${(()=>{const v=K.filter(m=>(m.categorias||[]).includes("papeleria")&&ue(m)&&m.imagenes&&m.imagenes[0]).slice(0,12);if(v.length<4)return"";const $=v.map(m=>`<a href="#/producto/${m.id}" tabindex="-1"><img src="${aa(be(m),300)}" alt="${u(m.nombre)}" width="300" height="300" loading="lazy" decoding="async"></a>`).join("");return`<div class="rc-ven"><div class="rc-pista">${$}${$}</div></div>`})()}</div>
+          <div class="rc-foto"><i class="rc-cinta" aria-hidden="true"></i>${(()=>{const v=K.filter(m=>(m.categorias||[]).includes("papeleria")&&ue(m)&&m.imagenes&&m.imagenes[0]).slice(0,12);if(v.length<4)return"";const $=v.map(m=>`<a href="#/producto/${m.id}" tabindex="-1"><img src="${aa(be(m),300)}" alt="${u(m.nombre)}" width="300" height="300" decoding="async"></a>`).join("");return`<div class="rc-ven"><div class="rc-pista">${$}${$}</div></div>`})()}</div>
         </div></div>
         <div class="rc-grid">
           <a class="rc-acc" href="#/buscar/libreta"><i style="background:#fd95c8"></i><b>Libretas y cuadernos</b><span>Espirales, minis y con lapicero</span></a>

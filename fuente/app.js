@@ -879,7 +879,7 @@
             <p class="rc-sub">Un nuevo año, muchas cosas bonitas.</p>
             <a class="rc-btn" href="#/catalogo/papeleria">Ver colección <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
           <div class="rc-foto"><i class="rc-cinta" aria-hidden="true"></i>${(() => { const l = PRODS.filter(p => (p.categorias || []).includes("papeleria") && hayStock(p) && p.imagenes && p.imagenes[0]).slice(0, 12);
-            if (l.length < 4) return ""; const it = l.map(p => `<a href="#/producto/${p.id}" tabindex="-1"><img src="${mini(foto(p), 300)}" alt="${esc(p.nombre)}" width="300" height="300" loading="lazy" decoding="async"></a>`).join("");
+            if (l.length < 4) return ""; const it = l.map(p => `<a href="#/producto/${p.id}" tabindex="-1"><img src="${mini(foto(p), 300)}" alt="${esc(p.nombre)}" width="300" height="300" decoding="async"></a>`).join("");
             return `<div class="rc-ven"><div class="rc-pista">${it}${it}</div></div>`; })()}</div>
         </div></div>
         <div class="rc-grid">
