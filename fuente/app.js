@@ -833,7 +833,7 @@
   }
 
   function inicio() {
-    const bans = (T.banners || []).filter(b => b && b.imagen);
+    const bans = []; // banners quitados del inicio (la sección Regreso a clases va arriba)
     const pers = PERS(), categs = CATEG().length ? CATEG() : CATS;
     const DEST = (Array.isArray(T.destacadas) && T.destacadas.filter(d => d && d.cat).length ? T.destacadas.filter(d => d && d.cat)
       : [{ titulo: "Novedades", cat: "__nuevos" }]).filter(d => d.cat !== "sanrio").slice(0, 3);
@@ -873,12 +873,12 @@
 
       <section class="seccion rc-sec"><div class="rc-cuad" aria-label="Regreso a clases">
         <div class="rc-anillas" aria-hidden="true">${"<i></i>".repeat(15)}</div>
-        <div class="rc-hoja">
+        <div class="rc-hoja"><svg class="rc-dibujo rc-d1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z"/></svg><svg class="rc-dibujo rc-d2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>
           <div class="rc-txt"><span class="rc-etq">TEMPORADA 2027</span>
             <h2 class="rc-tit">Regreso a <span>clases</span></h2>
             <p class="rc-sub">Un nuevo año, muchas cosas bonitas.</p>
             <a class="rc-btn" href="#/catalogo/papeleria">Ver colección <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-          <div class="rc-foto">${(() => { const l = PRODS.filter(p => (p.categorias || []).includes("papeleria") && hayStock(p) && p.imagenes && p.imagenes[0]).slice(0, 12);
+          <div class="rc-foto"><i class="rc-cinta" aria-hidden="true"></i>${(() => { const l = PRODS.filter(p => (p.categorias || []).includes("papeleria") && hayStock(p) && p.imagenes && p.imagenes[0]).slice(0, 12);
             if (l.length < 4) return ""; const it = l.map(p => `<a href="#/producto/${p.id}" tabindex="-1"><img src="${mini(foto(p), 300)}" alt="${esc(p.nombre)}" width="300" height="300" loading="lazy" decoding="async"></a>`).join("");
             return `<div class="rc-ven"><div class="rc-pista">${it}${it}</div></div>`; })()}</div>
         </div></div>
