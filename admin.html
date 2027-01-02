@@ -4089,8 +4089,8 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
     KITS.forEach(kt => { const n = kitN(kt); if (n <= 0) return;
       const ps = kt.items.map(id => base.find(i => !i.en_scoop && i.id === id)), precio = ps.reduce((a, i) => a + num(i.precio), 0) - kt.dto, combos = [];
       for (let u = 0; u < n; u++) combos.push([]);
-      kt.items.forEach(id => { let u = 0; base.forEach(i => { if (i.en_scoop || i.id !== id) return; while (u < n && num(i.cant) > 0) { combos[u].push(`${kt.etq[id] || i.nombre}${i.variante ? " " + i.variante : ""}`); i.cant = num(i.cant) - 1; u++; }
-        if (String(i.desc_nota || "") === PAQ_NOTA) { i.desc = 0; i.desc_nota = ""; }
+      kt.items.forEach(id => { let u = 0; base.forEach(i => { if (i.en_scoop || i.id !== id) return; const c0 = num(i.cant); while (u < n && num(i.cant) > 0) { combos[u].push(`${kt.etq[id] || i.nombre}${i.variante ? " " + i.variante : ""}`); i.cant = num(i.cant) - 1; u++; }
+        if (String(i.desc_nota || "") === PAQ_NOTA && num(i.cant) !== c0) { i.desc = 0; i.desc_nota = ""; }
         if (id === kt.en && String(i.desc_nota || "").startsWith(kt.nombre)) { i.desc = Math.max(0, num(i.desc) - n * kt.dto); i.desc_nota = ""; } }); });
       const grupos = {}; combos.forEach(c => { const t = c.join(" + "); grupos[t] = (grupos[t] || 0) + 1; });
       Object.keys(grupos).forEach(t => kitFilas.push({ nombre: kt.nombre, sub: t, cant: grupos[t], precio, dto: kt.dto }));
@@ -4101,7 +4101,8 @@ Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.
     base.forEach(i => { if (i.en_scoop || !i.id) return; const p = PRODS.find(x => x.id === i.id); if (!p || !Array.isArray(p.paquetes) || !p.paquetes.length) return;
       const g = packs[i.id] = packs[i.id] || { p, lineas: [] }; g.lineas.push(i); });
     Object.keys(packs).forEach(id => { const g = packs[id], q = g.lineas.reduce((a, i) => a + num(i.cant), 0);
-      if (q > 1 && g.lineas.some(i => i.desc_nota === PAQ_NOTA)) g.lineas.forEach(i => enPack.add(i)); else delete packs[id]; });
+      const minPaq = Math.min(...g.p.paquetes.map(t => +t.cant).filter(n => n >= 1)), sueltas = g.lineas.some(i => num(i.cant) < minPaq);
+      if (q > 1 && sueltas && g.lineas.some(i => i.desc_nota === PAQ_NOTA)) g.lineas.forEach(i => enPack.add(i)); else delete packs[id]; });
     // Combo de juegos de mesa: una sola fila con el porcentaje y el descuento por unidad
     const comboL = base.filter(i => !i.en_scoop && i.id && esJuegoMesa(i.id) && i.desc_nota === COMBO_NOTA && num(i.desc) > 0);
     const enCombo = new Set(comboL);
