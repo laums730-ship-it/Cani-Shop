@@ -3679,7 +3679,9 @@ const im=document.getElementById("c");(im.complete?Promise.resolve():new Promise
       const p = PRODS.find(x => x.id === id), paq = p && Array.isArray(p.paquetes) ? p.paquetes : []; if (!paq.length) return;
       const ks = por[id], q = ks.reduce((a, k) => a + num(ED.items[k].cant), 0) - enKits(id), base = num(p.precio);
       const dto = Math.round((base * q - costoPaq(base, paq, q)) * 100) / 100;
-      const el = ks.filter(k => !num(ED.items[k].desc) || ED.items[k].desc_nota === PAQ_NOTA);
+      // lo que ya va dentro de un kit no entra al precio por paquete: los kits se llevan las primeras líneas completas
+      let kc = enKits(id);
+      const el = ks.filter(k => { const c = num(ED.items[k].cant), usa = Math.min(c, kc); kc -= usa; return usa < c && (!num(ED.items[k].desc) || ED.items[k].desc_nota === PAQ_NOTA); });
       plan.push({ ks, el, k0: el[0], dto, nota: PAQ_NOTA });
     });
     // combo de juegos de mesa (igual que la tienda): 2 juegos = 10%, 3 juegos = 15%, 4 o más = 20%, sobre el total de TODOS los juegos
